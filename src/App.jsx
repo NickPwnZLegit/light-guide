@@ -10,15 +10,22 @@ export default function App() {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('all');
   const [networkFilter, setNetworkFilter] = useState('all');
+  const [sortBy, setSortBy] = useState('featured');
   const [selectedProject, setSelectedProject] = useState(null);
   const [mobileMenu, setMobileMenu] = useState(false);
-  const filteredProjects = useMemo(() => projects.filter(p => {
+  const filteredProjects = useMemo(() => {
+    const matches = projects.filter(p => {
     const matchesCategory = category === 'all' || p.categoryIds.includes(category);
     const matchesNetwork = networkFilter === 'all' || p.networkId === networkFilter;
     const q = query.trim().toLowerCase();
     const matchesQuery = !q || [p.name, p.summary, p.description].join(' ').toLowerCase().includes(q);
     return matchesCategory && matchesNetwork && matchesQuery;
-  }), [query, category, networkFilter]);
+    });
+    if (sortBy === 'az') matches.sort((a, b) => a.name.localeCompare(b.name));
+    if (sortBy === 'za') matches.sort((a, b) => b.name.localeCompare(a.name));
+    if (sortBy === 'network') matches.sort((a, b) => (networkById(a.networkId)?.name || '').localeCompare(networkById(b.networkId)?.name || ''));
+    return matches;
+  }, [query, category, networkFilter, sortBy]);
   const networkById = id => networks.find(n => n.id === id);
   const openProject = project => { setSelectedProject(project); window.scrollTo({top:0,behavior:'smooth'}); };
 
@@ -42,7 +49,7 @@ export default function App() {
         <div className="category-grid">{categories.map(c => <button key={c.id} className={category === c.id ? 'category-tile active' : 'category-tile'} onClick={() => {setCategory(category === c.id ? 'all' : c.id);document.getElementById('discover')?.scrollIntoView({behavior:'smooth'});}}><span>{c.name}</span><small>{c.description}</small><ArrowUpRight size={17}/></button>)}</div>
       </div></section>
       <section className="page-wrap section" id="discover"><div className="section-heading"><div><span className="eyebrow">PROJECT DIRECTORY</span><h2>Discover projects</h2></div><span className="result-count">{filteredProjects.length} projects</span></div>
-        <div className="filters"><label className="search-box"><Search size={18}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search projects or topics..." /></label><select value={networkFilter} onChange={e=>setNetworkFilter(e.target.value)} aria-label="Filter by network"><option value="all">All networks</option>{networks.map(n=><option key={n.id} value={n.id}>{n.name}</option>)}</select><button className="clear-filter" onClick={()=>{setQuery('');setCategory('all');setNetworkFilter('all');}}>Clear filters</button></div>
+        <div className="filters"><label className="search-box"><Search size={18}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search projects or topics..." /></label><select value={networkFilter} onChange={e=>setNetworkFilter(e.target.value)} aria-label="Filter by network"><option value="all">All networks</option>{networks.map(n=><option key={n.id} value={n.id}>{n.name}</option>)}</select><select value={sortBy} onChange={e=>setSortBy(e.target.value)} aria-label="Sort projects"><option value="featured">Curated order</option><option value="az">Name: A to Z</option><option value="za">Name: Z to A</option><option value="network">Group by network</option></select><button className="clear-filter" onClick={()=>{setQuery('');setCategory('all');setNetworkFilter('all');setSortBy('featured');}}>Clear filters</button></div>
         {category !== 'all' && <div className="active-filter">Category: {categories.find(c=>c.id===category)?.name} <button onClick={()=>setCategory('all')}>×</button></div>}
         <div className="project-grid">{filteredProjects.map(p=><ProjectCard key={p.id} project={p} networkName={networkById(p.networkId)?.name} onOpen={()=>openProject(p)}/>)}</div>{filteredProjects.length===0 && <div className="empty-state">No projects match those filters. Try another search.</div>}
       </section>
