@@ -1,6 +1,5 @@
-// Public Lightchain entries are seeded from the official Lightchain dApp Hub.
-// Each entry links to its own launch destination where verified. Where the app URL could
-// not be independently confirmed, the card links to its LightApps app page as a launch directory.
+// Public directory entries must be part of the Lightchain ecosystem.
+// Seeded entries are sourced from the official Lightchain dApp Hub.
 const hub = 'https://hub.lightchain.ai/';
 const make = (id,name,categoryIds,summary,description,website,status='Listed in official Lightchain dApp Hub',documentation='') => ({
   id, networkId:'lightchain', name, categoryIds, summary, description, status,
@@ -23,26 +22,5 @@ export const projects = [
   make('lcai-faucet','LCAI Faucet',['wallets','infrastructure','education'],'Official faucet for testnet LCAI used in development and testing.','Official Lightchain faucet for testnet development tokens.','https://lightfaucet.ai/','Official Lightchain tool'),
   make('lightchain-explorer','Lightchain Explorer',['analytics','infrastructure'],'Official explorer for blocks, transactions, contracts, wallets, and network activity.','Official Lightchain block explorer.','https://mainnet.lightscan.app/','Official Lightchain tool'),
   make('worker-explorer','Worker Explorer',['ai','analytics','infrastructure'],'Explore Lightchain AI workers, stakes, supported models, and node details.','Official Lightchain worker explorer.','https://workers.lightchain.ai/','Official Lightchain tool'),
-  make('lightchain-ide','Lightchain IDE',['education','infrastructure'],'Browser-based workspace to write, compile, test, and deploy Lightchain smart contracts.','Official Lightchain browser-based IDE.','https://deploy.lightchain.ai/','Official Lightchain tool'),
-  {
-    id:'light-of-hope-social',networkId:'developer-test-fixtures',name:'Light of Hope Social Network',categoryIds:['social','communities','impact'],
-    summary:'An empathy-first social community centered on hope, empathy, and mutual support.',
-    description:'Developer-authorized test fixture used to exercise Guide project discovery and profile features. It is not listed as a Lightchain-approved project.',
-    status:'Developer-authorized test project',available:['Public project website and community mission information.'],planned:['Further social-network features and community experiences.'],
-    website:'https://light-of-hope.net',documentation:'',listingType:'developer-test',sourceLabel:'Guide developer authorization',sourceUrl:''
-  },
-  {
-    id:'pwnz',networkId:'developer-test-fixtures',name:'PwnZ',categoryIds:['gaming','communities'],
-    summary:'Gaming and social community for players, creators, and gaming experiences.',
-    description:'Developer-authorized test fixture used to exercise Guide gaming and project-profile features. It is not listed as a Lightchain-approved project.',
-    status:'Developer-authorized test project',available:['Public project website and development information.'],planned:['Expanded gaming and creator experiences.'],
-    website:'https://pwnz.live',documentation:'',listingType:'developer-test',sourceLabel:'Guide developer authorization',sourceUrl:''
-  },
-  {
-    id:'eden-network',networkId:'developer-test-fixtures',name:'EdenNetwork',categoryIds:['identity','infrastructure','communities'],
-    summary:'Identity, governance, and ecosystem infrastructure research.',
-    description:'Developer-authorized test fixture used to exercise Guide identity and project-profile features. It is not listed as a Lightchain-approved project.',
-    status:'Developer-authorized test project',available:['Public project information and design direction.'],planned:['Privacy-preserving membership and identity capabilities.','Ecosystem governance features.'],
-    website:'https://edennetwork.live',documentation:'',listingType:'developer-test',sourceLabel:'Guide developer authorization',sourceUrl:''
-  }
+  make('lightchain-ide','Lightchain IDE',['education','infrastructure'],'Browser-based workspace to write, compile, test, and deploy Lightchain smart contracts.','Official Lightchain browser-based IDE.','https://deploy.lightchain.ai/','Official Lightchain tool')
 ];
