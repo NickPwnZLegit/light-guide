@@ -47,3 +47,24 @@
 .ask-guide-form button:disabled{opacity:.35;cursor:not-allowed}
 .ask-guide-disclaimer{padding:0 18px 14px;margin:0;color:#85839b;font-size:9px;line-height:1.6}
 @media(max-width:560px){.ask-guide-heading h2{font-size:29px}.ask-guide-toolbar{align-items:flex-start;flex-direction:column}.model-controls{width:100%}.model-controls select{flex:1;max-width:none}.ask-guide-messages{padding:14px;min-height:220px}.chat-message{max-width:96%}.ask-guide-form{padding:11px}.ask-guide-disclaimer{padding:0 12px 12px}}
+
+
+/* Category-first directory layout */
+.brand-button{border:0;background:none;color:inherit;padding:0;cursor:pointer}
+.compact-hero{min-height:390px;padding-top:35px;padding-bottom:28px}
+.home-search{display:flex;align-items:center;gap:11px;max-width:540px;margin-top:25px;padding:0 15px;border:1px solid rgba(98,216,244,.24);border-radius:9px;background:rgba(20,20,39,.82);color:var(--cyan);box-shadow:0 10px 35px rgba(0,0,0,.15)}
+.home-search input{width:100%;padding:15px 0;background:transparent;border:0;outline:0;color:#fff;font:12px 'DM Sans'}
+.home-search:focus-within{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(98,216,244,.08)}
+.category-home{padding-top:46px;padding-bottom:55px}
+.category-tile{min-height:88px;display:flex;flex-direction:column;justify-content:center}
+.category-tile span{margin-bottom:6px}
+.category-tile small{font-size:10px;color:var(--green)}
+.category-page{min-height:65vh;padding-top:35px;padding-bottom:75px}
+.category-page-heading{padding:48px 0 26px;max-width:700px}
+.category-page-heading h1{font:600 clamp(38px,5vw,58px)/1.05 'Space Grotesk';letter-spacing:-2px;margin:14px 0}
+.category-page-heading p{font-size:14px;line-height:1.8;color:var(--muted);max-width:600px}
+.category-page-toolbar{display:flex;gap:12px;margin-bottom:22px}
+.category-page-toolbar select{background:var(--panel);border:1px solid var(--line);border-radius:7px;color:#e6e1f6;padding:0 13px;font-size:11px}
+.category-page-toolbar .search-box{min-height:44px}
+.network-directory{padding-top:45px}
+@media(max-width:560px){.compact-hero{padding-top:45px}.category-home{padding-top:36px}.category-page-toolbar{flex-direction:column}.category-page-toolbar select{height:42px}.category-page-heading{padding-top:38px}}
