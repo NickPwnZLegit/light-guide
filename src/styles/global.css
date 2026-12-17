@@ -494,3 +494,10 @@ a.scanner-row:hover{background:rgba(98,216,244,.06)}
  .category-page .project-card-footer,.search-results .project-card-footer{padding:11px 14px}
  .category-page .project-card h3,.search-results .project-card h3{font-size:18px!important}
 }
+
+
+.category-page .project-card-tags .loh-ecosystem-tag,.search-results .project-card-tags .loh-ecosystem-tag{
+  color:#8deaff;border-color:rgba(98,216,244,.48);
+  background:linear-gradient(100deg,rgba(98,216,244,.13),rgba(167,139,250,.13));
+  letter-spacing:.055em;font-weight:700;
+}
