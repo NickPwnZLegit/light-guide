@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Search, Network, ArrowUpRight, Menu, X, Sparkles } from 'lucide-react';
+import { Search, Network, ArrowUpRight, Menu, X } from 'lucide-react';
 import { categories } from './data/categories';
 import { networks } from './data/networks';
 import { projects } from './data/projects';
@@ -12,7 +12,6 @@ import ProjectSubmission from './components/ProjectSubmission';
 
 export default function App() {
   const [query, setQuery] = useState('');
-  const [networkFilter, setNetworkFilter] = useState('all');
   const [sortBy, setSortBy] = useState('featured');
   const [selectedProject, setSelectedProject] = useState(null);
   const [selectedCategory, setSelectedCategory] = useState(null);
@@ -48,7 +47,7 @@ export default function App() {
       </nav>
       <button className="menu-button" onClick={() => setMobileMenu(!mobileMenu)} aria-label="Toggle navigation">{mobileMenu ? <X/> : <Menu/>}</button>
     </header>
-    {activePage === 'scanner' ? <main className="page-wrap standalone-page"><DexScanner/></main> : activePage === 'submit' ? <main className="page-wrap standalone-page"><ProjectSubmission categories={categories} networks={networks}/></main> : selectedProject ? <main className="page-wrap"><ProjectDetail project={selectedProject} network={networkById(selectedProject.networkId)} categories={categories} onBack={() => {setSelectedProject(null);setSelectedCategory(selectedCategory);}}/></main> :
+    {activePage === 'scanner' ? <main className="page-wrap standalone-page"><DexScanner/></main> : activePage === 'submit' ? <main className="page-wrap standalone-page"><ProjectSubmission categories={categories}/></main> : selectedProject ? <main className="page-wrap"><ProjectDetail project={selectedProject} network={networkById(selectedProject.networkId)} categories={categories} onBack={() => {setSelectedProject(null);setSelectedCategory(selectedCategory);}}/></main> :
     selectedCategory ? <main className="page-wrap category-page">
       <button className="back-link" onClick={() => setSelectedCategory(null)}>← All categories</button>
       <div className="category-page-heading"><span className="eyebrow">BROWSE BY INTEREST</span><h1>{selectedCategory.name}</h1><p>{selectedCategory.description}</p><span className="result-count">{categoryProjects.length} listed {categoryProjects.length === 1 ? 'project' : 'projects'}</span></div>
@@ -67,7 +66,7 @@ export default function App() {
       <section className="category-band" id="categories"><div className="page-wrap section category-home"><div className="section-heading"><div><span className="eyebrow">FIND YOUR STARTING POINT</span><h2>Browse categories</h2></div><p>Choose a subject to see only<br/>the projects that belong there.</p></div>
         <div className="category-grid">{categories.map(c => <button key={c.id} className="category-tile" onClick={() => {setSelectedCategory(c);setQuery('');setSortBy('featured');window.scrollTo({top:0,behavior:'smooth'});}}><span>{c.name}</span><small>{projects.filter(p=>p.categoryIds.includes(c.id)).length} listed {projects.filter(p=>p.categoryIds.includes(c.id)).length===1?'project':'projects'}</small><ArrowUpRight size={17}/></button>)}</div>
       </div></section>}
-      <section className="page-wrap section network-directory" id="networks"><div className="section-heading"><div><span className="eyebrow">NETWORK DIRECTORY</span><h2>Explore networks</h2></div><p>Independent ecosystems and<br/>their associated projects.</p></div><div className="network-grid">{networks.map(n=><article className={n.featured?'network-card featured':'network-card'} key={n.id}><div className="network-card-head"><span className="network-symbol"><Network size={21}/></span>{n.featured&&<span className="flagship">FEATURED EXAMPLE</span>}</div><h3>{n.name}</h3><p>{n.tagline}</p><span className="network-status">{n.status}</span></article>)}</div></section>
+      <section className="page-wrap section network-directory" id="networks"><div className="section-heading"><div><span className="eyebrow">NETWORK DIRECTORY</span><h2>Explore networks</h2></div><p>Independent ecosystems and<br/>their associated projects.</p></div><div className="network-grid">{networks.map(n=><article className={n.featured?'network-card featured':'network-card'} key={n.id}><div className="network-card-head"><span className="network-symbol"><Network size={21}/></span>{n.featured&&<span className="flagship">PRIMARY ECOSYSTEM</span>}</div><h3>{n.name}</h3><p>{n.tagline}</p><span className="network-status">{n.status}</span></article>)}</div></section>
       <section className="page-wrap section" id="ask-guide"><AskGuide/></section>
       <section className="guide-band" id="about"><div className="page-wrap guide-inner"><div className="guide-icon">✦</div><div><span className="eyebrow">INFORMATION WITH CONTEXT</span><h2>Explore with <em>clarity.</em></h2><p>Light of Hope Guide is an independent informational directory built around public project information. A listing is not an endorsement or verification of every project claim.</p></div><aside className="guide-note"><b>Public information only</b><span>No member accounts, private records, wallet credentials, or connections to production community databases.</span></aside></div></section>
     </main>}
