@@ -19,7 +19,10 @@ export default function ReviewerPortal() {
     } catch(e){setError(e.message||'Unable to load review queue.');}
     finally{setBusy(false);}
   }
-  async function downloadFile(file) {\n    try { const response=await fetch('/api/submission-file?role='+role+'&pathname='+encodeURIComponent(file.pathname),{headers:{authorization:'Bearer '+token}}); if(!response.ok) throw new Error('Private file download failed.'); const blob=await response.blob(); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download=file.name||'evidence'; a.click(); URL.revokeObjectURL(url); } catch(e){setError(e.message||'Unable to download file.');}\n  }\n  async function decide(id,decision) {
+  async function downloadFile(file) {
+    try { const response=await fetch('/api/submission-file?role='+role+'&pathname='+encodeURIComponent(file.pathname),{headers:{authorization:'Bearer '+token}}); if(!response.ok) throw new Error('Private file download failed.'); const blob=await response.blob(); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download=file.name||'evidence'; a.click(); URL.revokeObjectURL(url); } catch(e){setError(e.message||'Unable to download file.');}
+  }
+  async function decide(id,decision) {
     setBusy(true);setError('');setMessage('');
     try {
       const response=await fetch('/api/submissions',{method:'PATCH',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify({id,role,decision,note:notes[id]||''})});
@@ -39,7 +42,7 @@ export default function ReviewerPortal() {
       <div className="review-card-head"><div><span className="eyebrow">{item.network==='mainnet'?'LIGHTCHAIN MAINNET':'LIGHTCHAIN TESTNET'} · {item.chainId}</span><h2>{item.name}</h2></div><span className={'review-status '+item.reviewStatus}>{item.reviewStatus.toUpperCase()}</span></div>
       <p>{item.description}</p><p><a href={item.url} target="_blank" rel="noreferrer">{item.url} <ExternalLink size={13}/></a></p>
       <dl><dt>Contract</dt><dd><code>{item.contract}</code></dd><dt>Evidence transaction</dt><dd><code>{item.transaction}</code></dd><dt>Submitted</dt><dd>{new Date(item.submittedAt).toLocaleString()}</dd></dl>
-      <div className="review-files"><b>Supporting evidence</b>{item.files?.length?item.files.map(file=><div className=\"review-file-row\" key={file.pathname}><span>{file.name} · {(file.size/1024/1024).toFixed(2)} MB</span><button type=\"button\" onClick={()=>downloadFile(file)}><Download size={14}/> Download securely</button></div>):<small>No files attached.</small>}</div>
+      <div className="review-files"><b>Supporting evidence</b>{item.files?.length?item.files.map(file=><div className="review-file-row" key={file.pathname}><span>{file.name} · {(file.size/1024/1024).toFixed(2)} MB</span><button type="button" onClick={()=>downloadFile(file)}><Download size={14}/> Download securely</button></div>):<small>No files attached.</small>}</div>
       <div className="review-decisions"><span>Guide Developer: {item.approvals?.developer?.decision||'Pending'}</span><span>Lightchain: {item.approvals?.lightchain?.decision||'Pending'}</span></div>
       {item.approvals?.[role]?<p className="reviewer-message">Your role's decision is already recorded and cannot be changed.</p>:<><label>Review note<textarea rows={3} value={notes[item.id]||''} onChange={e=>setNotes(current=>({...current,[item.id]:e.target.value}))} placeholder="Record verification findings or reasons for rejection."/></label><div className="review-actions"><button type="button" disabled={busy} onClick={()=>decide(item.id,'approve')}><CheckCircle2 size={16}/> Approve</button><button type="button" disabled={busy} onClick={()=>decide(item.id,'reject')}><XCircle size={16}/> Reject</button></div></>}
     </article>)}</div>
