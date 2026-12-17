@@ -28,7 +28,7 @@ export default function App() {
     if (!q) return [];
     return projects.filter(p => [p.name,p.summary,p.description,...p.categoryIds].join(' ').toLowerCase().includes(q));
   }, [query]);
-  const openProject = project => { setSelectedProject(project); setSelectedCategory(null); window.scrollTo({top:0,behavior:'smooth'}); };
+  const openProject = project => { setSelectedProject(project); window.scrollTo({top:0,behavior:'smooth'}); };
   const goHome = () => { setSelectedProject(null); setSelectedCategory(null); setQuery(''); window.scrollTo({top:0,behavior:'smooth'}); };
 
   return <div className="app-shell">
