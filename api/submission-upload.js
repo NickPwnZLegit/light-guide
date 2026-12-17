@@ -1,43 +1,42 @@
-import { issueSignedToken, presignUrl } from '@vercel/blob';
-import { randomUUID } from 'node:crypto';
-
+import { handleUpload } from '@vercel/blob/client';
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
-const ALLOWED_TYPES = new Set([
-  'image/jpeg', 'image/png', 'image/webp', 'application/pdf', 'text/plain'
-]);
-
-function send(res, status, body) { return res.status(status).json(body); }
-function safeName(name) {
-  return String(name || 'file').normalize('NFKD').replace(/[^a-zA-Z0-9._-]/g, '-').replace(/-+/g, '-').slice(0, 90) || 'file';
-}
-export default async function handler(req, res) {
-  res.setHeader('Cache-Control', 'no-store');
-  if (req.method !== 'POST') return send(res, 405, { error: 'Method not allowed' });
-  try {
-    const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
-    const { submissionId, fileName, contentType, size } = body;
-    if (!/^[0-9a-f-]{36}$/i.test(String(submissionId || ''))) return send(res, 400, { error: 'Invalid submission reference.' });
-    if (!ALLOWED_TYPES.has(contentType)) return send(res, 415, { error: 'File type not allowed. Use JPG, PNG, WebP, PDF, or TXT.' });
-    if (!Number.isInteger(size) || size < 1 || size > MAX_FILE_BYTES) return send(res, 413, { error: 'Each file must be 10 MB or smaller.' });
-    const pathname = 'submissions/' + submissionId + '/files/' + randomUUID() + '-' + safeName(fileName);
-    const validUntil = Date.now() + 15 * 60 * 1000;
-    const token = await issueSignedToken({
-      pathname,
-      operations: ['put'],
-      validUntil,
-      allowedContentTypes: [contentType],
-      maximumSizeInBytes: MAX_FILE_BYTES,
-      allowOverwrite: false
+const ALLOWED_TYPES = ['image/jpeg','image/png','image/webp','application/pdf','text/plain'];
+function send(res,status,body){return res.status(status).json(body);}
+export default async function handler(req,res){
+  res.setHeader('Cache-Control','no-store');
+  if(req.method!=='POST') return send(res,405,{error:'Method not allowed'});
+  try{
+    const body=typeof req.body==='string'?JSON.parse(req.body):(req.body||{});
+    const result=await handleUpload({
+      request:req,
+      body,
+      onBeforeGenerateToken:async(pathname,clientPayload)=>{
+        let payload={};
+        try{payload=JSON.parse(clientPayload||'{}');}catch{}
+        const id=String(payload.submissionId||'');
+        if(!/^[0-9a-f-]{36}$/i.test(id)||!pathname.startsWith('submissions/'+id+'/files/')) throw new Error('Invalid submission upload path.');
+        const type=String(payload.contentType||'');
+        const size=Number(payload.size);
+        if(!ALLOWED_TYPES.includes(type)||!Number.isInteger(size)||size<1||size>MAX_FILE_BYTES) throw new Error('File type or size is not allowed.');
+        return {
+          allowedContentTypes:[type],
+          maximumSizeInBytes:MAX_FILE_BYTES,
+          validUntil:Date.now()+10*60*1000,
+          addRandomSuffix:true,
+          allowOverwrite:false,
+          tokenPayload:JSON.stringify({submissionId:id,contentType:type,size})
+        };
+      },
+      onUploadCompleted:async({blob,tokenPayload})=>{
+        let payload={};
+        try{payload=JSON.parse(tokenPayload||'{}');}catch{}
+        if(!blob.pathname.startsWith('submissions/'+payload.submissionId+'/files/')) throw new Error('Upload path verification failed.');
+        if(blob.contentType!==payload.contentType) throw new Error('Uploaded content type did not match.');
+      }
     });
-    const { presignedUrl } = await presignUrl(token, {
-      pathname,
-      operation: 'put',
-      access: 'private',
-      validUntil
-    });
-    return send(res, 200, { pathname, presignedUrl, expiresAt: validUntil });
-  } catch (error) {
-    console.error('submission upload token error', error);
-    return send(res, 500, { error: 'Unable to prepare secure upload. Please try again.' });
+    return send(res,200,result);
+  }catch(error){
+    console.error('private blob upload handler',error);
+    return send(res,400,{error:error?.message||'Unable to authorize upload.'});
   }
 }
