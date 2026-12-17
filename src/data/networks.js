@@ -1,8 +1,25 @@
-// Public directory network profiles. Listings do not imply endorsement.
+// Lightchain is the primary ecosystem. The three developer-authorized entries are isolated as test fixtures.
 export const networks = [
-  { id:'light-of-hope', name:'Light of Hope', tagline:'An empathy-first community and connected project ecosystem.', description:'The flagship demonstration for the Guide. Light of Hope brings together community initiatives, identity research, gaming, education, and digital tools.', status:'Flagship demonstration', approval:'Founder-provided demonstration entry', website:'https://light-of-hope.net', featured:true, projectIds:['eden-network','pwnz','lightvault','loh-pantry','loh-library','hope-labs'] },
-  { id:'cronos', name:'Cronos', tagline:'EVM-compatible blockchain ecosystem with DeFi, consumer apps, and infrastructure.', description:'Cronos EVM is an Ethereum-compatible network. Its official ecosystem directory organizes apps into Finance, Consumer, and Infrastructure.', status:'Public ecosystem directory', approval:'Public network information', website:'https://cronos.com/network/', featured:true, projectIds:['vvs-finance','wolf-swap','mm-finance','ferro','crona-swap','cro-trade','stargate','obsidian-finance','tectonic','ebisus-bay'] },
-  { id:'multi-chain', name:'Multi-chain Tools', tagline:'Tools and data services spanning multiple blockchain networks.', description:'A cross-network grouping for public market data, analytics, and discovery tools.', status:'Public tools directory', approval:'Public information', website:'https://dexscreener.com/', featured:false, projectIds:['dexscreener'] },
-  { id:'lightchain', name:'Lightchain', tagline:'AI and blockchain ecosystem.', description:'A network directory entry reserved for official Lightchain network information and authorized projects.', status:'Awaiting approved public profile', approval:'Not yet confirmed in this directory', website:'https://lightchain.ai', featured:false, projectIds:[] },
-  { id:'lunar-network', name:'Lunar Network', tagline:'Network profile awaiting authorized information.', description:'A directory placeholder for Lunar Network and projects whose information and participation have been authorized.', status:'Awaiting authorized information', approval:'Not yet confirmed in this directory', website:'', featured:false, projectIds:[] },
+  {
+    id:'lightchain',
+    name:'Lightchain',
+    tagline:'The primary ecosystem directory for approved Lightchain dApps, tools, and infrastructure.',
+    description:'The Guide prioritizes Lightchain. Public listings are sourced from the official Lightchain dApp Hub or added after explicit Lightchain approval. Official hub presence is a directory-source status, not a security audit or endorsement.',
+    status:'Primary ecosystem',
+    approval:'Official Lightchain dApp Hub source',
+    website:'https://hub.lightchain.ai/',
+    featured:true,
+    projectIds:['filament','gaim-arcade','lightapps','lightnode','lighttable','lyricsai','node-builder','orcalearn','orcamail','smart-contract-explainer','lightchain-bridge','lcai-faucet','lightchain-explorer','worker-explorer','lightchain-ide']
+  },
+  {
+    id:'developer-test-fixtures',
+    name:'Developer Test Projects',
+    tagline:'Three explicitly authorized test entries maintained by the Guide developer.',
+    description:'These entries are included by developer authorization solely to test Guide discovery, project profiles, and DApp functionality. They are not represented as Lightchain-approved projects and are not part of the official Lightchain dApp Hub.',
+    status:'Developer-authorized test fixtures',
+    approval:'Authorized by the Guide developer; not Lightchain approval',
+    website:'https://light-of-hope.net',
+    featured:false,
+    projectIds:['light-of-hope-social','pwnz','eden-network']
+  }
 ];
