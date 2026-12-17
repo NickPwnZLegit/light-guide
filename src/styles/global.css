@@ -68,3 +68,59 @@
 .category-page-toolbar .search-box{min-height:44px}
 .network-directory{padding-top:45px}
 @media(max-width:560px){.compact-hero{padding-top:45px}.category-home{padding-top:36px}.category-page-toolbar{flex-direction:column}.category-page-toolbar select{height:42px}.category-page-heading{padding-top:38px}}
+
+
+/* DEX scanner and publisher submission surfaces */
+.standalone-page{min-height:72vh;padding-top:42px;padding-bottom:80px}
+.dex-scanner{padding:30px 0}
+.scanner-heading{display:flex;justify-content:space-between;align-items:center;gap:25px;padding:38px 0 30px}
+.scanner-heading h1,.submission-heading h1{font:600 clamp(42px,6vw,64px)/1.05 'Space Grotesk';letter-spacing:-2.5px;margin:14px 0}
+.scanner-heading h1 em,.submission-heading h1 em{font-style:normal;background:linear-gradient(100deg,var(--purple),var(--cyan),var(--green));-webkit-background-clip:text;background-clip:text;color:transparent}
+.scanner-heading p,.submission-heading p{font-size:14px;line-height:1.8;color:var(--muted);max-width:690px}
+.scanner-icon{width:70px;height:70px;border:1px solid var(--line);border-radius:20px;display:grid;place-items:center;color:var(--green);background:linear-gradient(145deg,rgba(117,227,177,.12),rgba(98,216,244,.1))}
+.scanner-controls{display:grid;grid-template-columns:1fr 190px auto;gap:10px;margin:20px 0 12px}
+.scanner-search{display:flex;align-items:center;gap:10px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--cyan)}
+.scanner-search input{width:100%;min-width:0;padding:14px 0;border:0;outline:0;background:none;color:white;font-size:12px}
+.scanner-controls select,.submission-form select{background:var(--panel);border:1px solid var(--line);border-radius:8px;color:#eee;padding:0 12px;font-size:12px;min-height:46px}
+.scanner-submit{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:13px 18px;border:0;border-radius:8px;background:linear-gradient(110deg,var(--purple),var(--cyan),var(--green));color:#090914;font-size:12px;font-weight:700;cursor:pointer}
+.scanner-submit:disabled{opacity:.5;cursor:not-allowed}
+.scanner-meta{display:flex;justify-content:space-between;gap:15px;color:var(--muted);font-size:10px;padding:10px 0 22px}
+.scanner-meta span:first-child{display:flex;align-items:center;gap:8px}
+.scanner-empty,.scanner-error{padding:28px;text-align:center;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:12px;line-height:1.7}
+.scanner-error{color:#ffaaa9;border-color:rgba(255,120,120,.3)}
+.scanner-results-title{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;padding:18px 4px}
+.scanner-results-title b{color:#f3efff}
+.scanner-table-wrap{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:rgba(15,15,29,.75)}
+.scanner-table{width:100%}
+.scanner-row{display:grid;grid-template-columns:1.5fr .9fr 1fr 1fr .7fr 28px;gap:12px;align-items:center;padding:14px 16px;border-top:1px solid var(--line);font-size:11px;color:#e9e5f5}
+a.scanner-row:hover{background:rgba(98,216,244,.06)}
+.scanner-head{border:0;background:rgba(167,139,250,.07);color:var(--muted);font-size:9px;text-transform:uppercase;letter-spacing:.8px}
+.scanner-pair{display:flex;flex-direction:column;gap:5px}
+.scanner-pair small{font-size:9px;color:var(--muted);text-transform:uppercase}
+.scanner-open{color:var(--cyan);display:flex}
+.positive{color:var(--green)}.negative{color:#ff9999}
+.scanner-warning,.submission-policy{display:flex;align-items:flex-start;gap:13px;margin-top:22px;padding:17px;border:1px solid rgba(255,190,100,.2);border-radius:9px;background:rgba(120,82,32,.09);color:#f1c88f}
+.scanner-warning p,.submission-policy p{margin:0;font-size:11px;line-height:1.75;color:var(--muted)}
+.scanner-warning b,.submission-policy b{color:#f4d6a6}
+.scanner-warning svg,.submission-policy svg{flex:none;margin-top:2px}
+.scanner-source{font-size:10px;color:var(--muted);margin-top:14px}.scanner-source a{color:var(--cyan);text-decoration:underline}
+.submission-page{max-width:850px;margin:0 auto;padding:30px 0 60px}
+.submission-heading{padding:30px 0}
+.submission-form{display:grid;gap:17px;padding:25px;border:1px solid var(--line);border-radius:13px;background:linear-gradient(145deg,rgba(26,25,47,.95),rgba(16,16,29,.96))}
+.submission-form>label{display:grid;gap:8px;color:#e9e5f5;font-size:12px;font-weight:600}
+.submission-form input:not([type=checkbox]),.submission-form textarea{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:8px;background:rgba(8,8,18,.7);color:white;font:12px 'DM Sans';outline:none}
+.submission-form textarea{resize:vertical;line-height:1.6}
+.submission-form input:focus,.submission-form textarea:focus,.submission-form select:focus{border-color:var(--cyan)}
+.submission-form fieldset{border:1px solid var(--line);border-radius:9px;padding:15px}
+.submission-form legend{padding:0 7px;color:#e9e5f5;font-size:12px;font-weight:600}
+.submission-categories{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.submission-check{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:11px}
+.submission-check input{accent-color:var(--green);width:15px;height:15px}
+.submission-error{color:#ffaaa9;font-size:11px;margin:0}
+.submission-draft{margin-top:22px;padding:22px;border:1px solid rgba(117,227,177,.25);border-radius:12px;background:rgba(28,63,53,.13)}
+.draft-heading{display:flex;align-items:center;gap:10px;color:var(--green)}
+.submission-draft p{font-size:11px;color:var(--muted);line-height:1.7}
+.submission-draft pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:15px;border-radius:8px;background:rgba(0,0,0,.25);color:#e6e1f6;font:11px/1.7 monospace}
+.submission-policy{border-color:rgba(98,216,244,.2);background:rgba(35,80,92,.09);color:var(--cyan)}
+.submission-policy b{color:var(--cyan)}
+@media(max-width:700px){.scanner-controls{grid-template-columns:1fr}.scanner-controls select,.scanner-submit{min-height:44px}.scanner-meta{flex-direction:column}.scanner-table-wrap{overflow-x:auto}.scanner-table{min-width:670px}.scanner-heading{padding-top:20px}.scanner-icon{width:52px;height:52px;flex:none}.submission-categories{grid-template-columns:1fr}.submission-form{padding:17px}}
