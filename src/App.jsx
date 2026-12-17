@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Search, Network, ArrowUpRight, Menu, X } from 'lucide-react';
+import { Search, Network, ArrowUpRight, Menu, X, Gamepad2, Users, Heart, Wallet, Repeat2, Landmark, Sprout, GitBranch, BarChart3, Image, Rocket, BookOpen, BrainCircuit, Fingerprint, Server, Handshake, Building2 } from 'lucide-react';
 import { categories } from './data/categories';
 import { networks } from './data/networks';
 import { projects } from './data/projects';
@@ -56,16 +56,22 @@ export default function App() {
       {categoryProjects.filter(p => !query.trim() || [p.name,p.summary,p.description].join(' ').toLowerCase().includes(query.toLowerCase())).length===0 && <div className="empty-state">No projects are listed here yet. Try another category or check back as the directory grows.</div>}
     </main> :
     <main>
-      <section className="page-wrap section ask-guide-top"><AskGuide/></section>
-      <section className="hero page-wrap compact-hero">
-        <div className="hero-copy"><span className="eyebrow"><span className="live-dot"/> AN INDEPENDENT PROJECT DIRECTORY</span><h1>Explore what<br/><em>moves you.</em></h1><p>Find communities, tools, learning resources, and projects across emerging ecosystems. Start with a category. Follow what interests you.</p>
-          <label className="home-search"><Search size={19}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search projects, tools, or communities..." aria-label="Search the directory"/></label>
-        </div>
-        <div className="orbit-art" aria-hidden="true"><div className="orbit orbit-one"></div><div className="orbit orbit-two"></div><div className="orbit orbit-three"></div><div className="orbit-core">✦<small>DISCOVER</small></div><span className="orbit-node node-a">GAMING</span><span className="orbit-node node-b">TOOLS</span><span className="orbit-node node-c">COMMUNITY</span></div>
+      <section className="page-wrap section ask-guide-top"><AskGuide/>
+      <section className="discovery-strip">
+        <div className="discovery-copy"><span className="eyebrow">YOUR NEXT DISCOVERY STARTS HERE</span><h1>Explore what <em>moves you.</em></h1><p>Find communities, tools, learning resources, and projects across the Lightchain ecosystem.</p></div>
+        <label className="home-search"><Search size={19}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search projects, tools, or communities..." aria-label="Search the directory"/></label>
+      </section>
+      </section>
+      <section className="discovery-strip">
+        <div className="discovery-copy"><span className="eyebrow">YOUR NEXT DISCOVERY STARTS HERE</span><h1>Explore what <em>moves you.</em></h1><p>Find communities, tools, learning resources, and projects across the Lightchain ecosystem.</p></div>
+        <label className="home-search"><Search size={19}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search projects, tools, or communities..." aria-label="Search the directory"/></label>
       </section>
       {query.trim() ? <section className="page-wrap section search-results"><div className="section-heading"><div><span className="eyebrow">DIRECTORY SEARCH</span><h2>Matching projects</h2></div><span className="result-count">{searchResults.length} results</span></div><div className="project-grid">{searchResults.map(p=><ProjectCard key={p.id} project={p} networkName={networkById(p.networkId)?.name} onOpen={()=>openProject(p)}/>)}</div>{!searchResults.length && <div className="empty-state">No matches yet. Try a broader search or browse a category below.</div>}</section> :
       <section className="category-band" id="categories"><div className="page-wrap section category-home"><div className="section-heading"><div><span className="eyebrow">FIND YOUR STARTING POINT</span><h2>Browse categories</h2></div><p>Choose a subject to see only<br/>the projects that belong there.</p></div>
-        <div className="category-grid">{categories.map(c => <button key={c.id} className="category-tile" onClick={() => {setSelectedCategory(c);setQuery('');setSortBy('featured');window.scrollTo({top:0,behavior:'smooth'});}}><span>{c.name}</span><small>{projects.filter(p=>p.categoryIds.includes(c.id)).length} listed {projects.filter(p=>p.categoryIds.includes(c.id)).length===1?'project':'projects'}</small><ArrowUpRight size={17}/></button>)}</div>
+        <div className="category-grid">{categories.map(c => <button key={c.id} className={"category-tile category-" + c.id} onClick={() => {setSelectedCategory(c);setQuery('');setSortBy('featured');window.scrollTo({top:0,behavior:'smooth'});}}>
+          <span className="category-icon">{(() => { const icons = { gaming:Gamepad2, social:Users, food:Heart, wallets:Wallet, dex:Repeat2, lending:Landmark, staking:Sprout, bridges:GitBranch, derivatives:BarChart3, nft:Image, launchpads:Rocket, analytics:Search, education:BookOpen, ai:BrainCircuit, identity:Fingerprint, infrastructure:Server, impact:Handshake, communities:Building2 }; const Icon = icons[c.id] || Network; return <Icon size={21}/>; })()}</span>
+          <span className="category-name">{c.name}</span><small>{projects.filter(p=>p.categoryIds.includes(c.id)).length} listed {projects.filter(p=>p.categoryIds.includes(c.id)).length===1?'project':'projects'}</small><ArrowUpRight className="category-arrow" size={17}/>
+        </button>)}</div>
       </div></section>}
       <section className="page-wrap section network-directory" id="networks"><div className="section-heading"><div><span className="eyebrow">NETWORK DIRECTORY</span><h2>Explore networks</h2></div><p>Independent ecosystems and<br/>their associated projects.</p></div><div className="network-grid">{networks.map(n=><article className={n.featured?'network-card featured':'network-card'} key={n.id}><div className="network-card-head"><span className="network-symbol"><Network size={21}/></span>{n.featured&&<span className="flagship">PRIMARY ECOSYSTEM</span>}</div><h3>{n.name}</h3><p>{n.tagline}</p><span className="network-status">{n.status}</span></article>)}</div></section>
       <section className="guide-band" id="about"><div className="page-wrap guide-inner"><div className="guide-icon">✦</div><div><span className="eyebrow">INFORMATION WITH CONTEXT</span><h2>Explore with <em>clarity.</em></h2><p>Light of Hope Guide is an independent informational directory built around public project information. A listing is not an endorsement or verification of every project claim.</p></div><aside className="guide-note"><b>Public information only</b><span>No member accounts, private records, wallet credentials, or connections to production community databases.</span></aside></div></section>
