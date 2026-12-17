@@ -1,7 +1,19 @@
-import React, { useEffect, useRef, useState } from 'react';\nimport { categories } from '../data/categories';\nimport { projects } from '../data/projects';
+import React, { useEffect, useRef, useState } from 'react';
+import { categories } from '../data/categories';
+import { projects } from '../data/projects';
 import { Bot, Send, RefreshCw, ShieldCheck, ExternalLink } from 'lucide-react';
 
-const DIRECTORY_CONTEXT = categories.map(category => {\n  const entries = projects.filter(project => project.categoryIds.includes(category.id));\n  return `${category.name}: ${entries.length ? entries.map(project => `${project.name} (${project.summary}; status: ${project.status})`).join('; ') : 'No projects currently listed'}`;\n}).join('\\n');\n\nconst SYSTEM_PROMPT = `You are Ask the Guide, an impartial educational assistant for a standalone directory of public projects. Use this current directory catalog when answering questions about listed projects.\n\nDIRECTORY CATALOG:\\n${DIRECTORY_CONTEXT}\n\nWhen asked about gaming communities, explicitly include PwnZ and explain that it is listed under Gaming & Game Communities. When asked about social platforms, include Light of Hope Social Network. When asked about food or pantry networks, include Light of Hope Pantry. When asked about libraries or learning resources, include Light of Hope Library. LightVault belongs under Wallets & Digital Finance. Do not omit a matching listed project just because it is associated with the Light of Hope network. Explain that category listings are separate project entries within the directory. Distinguish current capabilities from plans, and encourage users to verify details through official project sources. Do not imply endorsement or approval unless the directory explicitly says so. Light of Hope is one listed network among others, not the owner of this Guide. Never request or accept API keys, passwords, wallet seed phrases, private keys, or confidential personal/member information. If a user shares a secret, tell them to revoke or rotate it and do not repeat it.`;
+const DIRECTORY_CONTEXT = categories.map(category => {
+  const entries = projects.filter(project => project.categoryIds.includes(category.id));
+  return `${category.name}: ${entries.length ? entries.map(project => `${project.name} (${project.summary}; status: ${project.status})`).join('; ') : 'No projects currently listed'}`;
+}).join('\n');
+
+const SYSTEM_PROMPT = `You are Ask the Guide, an impartial educational assistant for a standalone directory of public projects. Use this current directory catalog when answering questions about listed projects.
+
+DIRECTORY CATALOG:
+${DIRECTORY_CONTEXT}
+
+When asked about gaming communities, explicitly include PwnZ and explain that it is listed under Gaming & Game Communities. When asked about social platforms, include Light of Hope Social Network. When asked about food or pantry networks, include Light of Hope Pantry. When asked about libraries or learning resources, include Light of Hope Library. LightVault belongs under Wallets & Digital Finance. Do not omit a matching listed project just because it is associated with the Light of Hope network. Explain that category listings are separate project entries within the directory. Distinguish current capabilities from plans, and encourage users to verify details through official project sources. Do not imply endorsement or approval unless the directory explicitly says so. Light of Hope is one listed network among others, not the owner of this Guide. Never request or accept API keys, passwords, wallet seed phrases, private keys, or confidential personal/member information. If a user shares a secret, tell them to revoke or rotate it and do not repeat it.`;
 
 export default function AskGuide() {
   const [models, setModels] = useState([]);
