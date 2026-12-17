@@ -1,7 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';\nimport { categories } from '../data/categories';\nimport { projects } from '../data/projects';
 import { Bot, Send, RefreshCw, ShieldCheck, ExternalLink } from 'lucide-react';
 
-const SYSTEM_PROMPT = `You are Ask the Guide, an impartial educational assistant for a standalone directory of public blockchain, AI, technology, and community projects. Explain concepts clearly, distinguish verified public facts from plans or claims, and encourage users to confirm current details through official project sources. Do not imply that a listing is an endorsement or that a project is approved unless the Guide explicitly says so. Light of Hope is one listed project among others, not the owner of this Guide. Do not claim affiliation, endorsement, or approval by Lightchain, Lunar, or Duna beyond the Guide's documented public information. Never request or accept API keys, passwords, wallet seed phrases, private keys, or confidential personal/member information. If a user shares a secret, tell them to revoke or rotate it and do not repeat it.`;
+const DIRECTORY_CONTEXT = categories.map(category => {\n  const entries = projects.filter(project => project.categoryIds.includes(category.id));\n  return `${category.name}: ${entries.length ? entries.map(project => `${project.name} (${project.summary}; status: ${project.status})`).join('; ') : 'No projects currently listed'}`;\n}).join('\\n');\n\nconst SYSTEM_PROMPT = `You are Ask the Guide, an impartial educational assistant for a standalone directory of public projects. Use this current directory catalog when answering questions about listed projects.\n\nDIRECTORY CATALOG:\\n${DIRECTORY_CONTEXT}\n\nWhen asked about gaming communities, explicitly include PwnZ and explain that it is listed under Gaming & Game Communities. When asked about social platforms, include Light of Hope Social Network. When asked about food or pantry networks, include Light of Hope Pantry. When asked about libraries or learning resources, include Light of Hope Library. LightVault belongs under Wallets & Digital Finance. Do not omit a matching listed project just because it is associated with the Light of Hope network. Explain that category listings are separate project entries within the directory. Distinguish current capabilities from plans, and encourage users to verify details through official project sources. Do not imply endorsement or approval unless the directory explicitly says so. Light of Hope is one listed network among others, not the owner of this Guide. Never request or accept API keys, passwords, wallet seed phrases, private keys, or confidential personal/member information. If a user shares a secret, tell them to revoke or rotate it and do not repeat it.`;
 
 export default function AskGuide() {
   const [models, setModels] = useState([]);
@@ -69,11 +69,11 @@ export default function AskGuide() {
 
   return <section className="ask-guide-section" id="ask-guide">
     <div className="ask-guide-heading">
-      <div><span className="eyebrow">LIGHTCHAIN AI · TESTNET</span><h2>Ask the <em>Guide.</em></h2><p>Explore projects, technology, and ecosystem concepts with an AI-powered guide.</p></div>
+      <div><span className="eyebrow">LIGHTCHAIN AI · MAINNET</span><h2>Ask the <em>Guide.</em></h2><p>Explore projects, technology, and ecosystem concepts with an AI-powered guide.</p></div>
       <span className="ai-mark"><Bot size={25}/></span>
     </div>
     <div className="ask-guide-panel">
-      <div className="ask-guide-toolbar"><span className={status === 'ready' ? 'api-status online' : 'api-status'}><i/> {status === 'ready' ? 'Testnet connected' : status === 'loading' ? 'Checking API…' : status === 'empty' ? 'No models available' : 'Connection unavailable'}</span>
+      <div className="ask-guide-toolbar"><span className={status === 'ready' ? 'api-status online' : 'api-status'}><i/> {status === 'ready' ? 'Mainnet connected' : status === 'loading' ? 'Checking API…' : status === 'empty' ? 'No models available' : 'Connection unavailable'}</span>
         <div className="model-controls"><label htmlFor="guide-model">Model</label><select id="guide-model" value={model} onChange={e => setModel(e.target.value)} disabled={!models.length || loading}>{models.map(item => <option key={item.id} value={item.id}>{item.id}</option>)}</select><button type="button" className="icon-action" onClick={loadModels} disabled={loading} aria-label="Refresh models"><RefreshCw size={15}/></button></div>
       </div>
       <div className="ask-guide-messages" aria-live="polite">
@@ -85,7 +85,7 @@ export default function AskGuide() {
       {error && <div className="ask-guide-error" role="alert">{error}</div>}
       {job && <div className="job-proof"><ShieldCheck size={16}/><span>Lightchain job submitted</span>{job.job_id && <code>{job.job_id}</code>}{job.tx_hash && <a href={`https://testnet.lightscan.app/tx/${job.tx_hash}`} target="_blank" rel="noreferrer">View transaction <ExternalLink size={12}/></a>}</div>}
       <form className="ask-guide-form" onSubmit={sendMessage}><textarea value={draft} onChange={e => setDraft(e.target.value)} placeholder="Ask a question about a project or technology…" rows={2} maxLength={4000} disabled={status !== 'ready' || loading}/><button type="submit" disabled={!draft.trim() || !model || status !== 'ready' || loading} aria-label="Send question"><Send size={17}/></button></form>
-      <p className="ask-guide-disclaimer">Testnet experiment. AI responses can be inaccurate and are not endorsements. Do not enter secrets, wallet credentials, or private information. Requests may consume the API key's prepaid LCAI balance.</p>
+      <p className="ask-guide-disclaimer">Mainnet integration preview. AI responses can be inaccurate and are not endorsements. Do not enter secrets, wallet credentials, or private information. Requests may consume the API key's prepaid LCAI balance.</p>
     </div>
   </section>;
 }
