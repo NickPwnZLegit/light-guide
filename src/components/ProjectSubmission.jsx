@@ -24,7 +24,7 @@ export default function ProjectSubmission({categories}) {
       'Description: '+form.description.trim(),
       'Contact: '+(form.contact.trim()||'Not provided'),
       '',
-      'Approval requirement: This submission is a request for Lightchain review. It will not appear in the public directory unless it is present in the official Lightchain dApp Hub or explicit Lightchain approval is confirmed. Submitting does not imply approval, verification, endorsement, or publication.'
+      'Approval requirement: This submission is a request for Lightchain review. It will not appear in the public directory unless it is already listed in the official Lightchain dApp Hub or both the Guide developer and Lightchain explicitly approve it. Submitting does not imply approval, verification, endorsement, or publication.'
     ].join('\n');
     setDraft(text);
   }
@@ -43,6 +43,6 @@ export default function ProjectSubmission({categories}) {
       <button className="scanner-submit" type="submit"><Send size={16}/> Prepare Lightchain submission</button>
     </form>
     {draft&&<div className="submission-draft"><div className="draft-heading"><CheckCircle2 size={20}/><b>Submission draft prepared</b></div><p>This prototype does not transmit or store submissions. Copy the draft and submit it through Lightchain's designated review channel.</p><pre>{draft}</pre><button className="scanner-submit" type="button" onClick={copy}><ClipboardCopy size={16}/>{copied?'Copied':'Copy submission'}</button></div>}
-    <aside className="submission-policy"><ShieldCheck size={20}/><p><b>Lightchain approval is required</b><br/>Only entries in the official Lightchain dApp Hub or projects with explicit Lightchain approval can become public listings. The Guide developer-authorized test fixtures are managed separately and cannot be self-submitted into the public directory.</p></aside>
+    <aside className="submission-policy"><ShieldCheck size={20}/><p><b>Lightchain approval is required</b><br/>Existing official Lightchain dApp Hub entries may be listed. New projects require explicit approval from both the Guide developer and Lightchain before publication. The Guide developer-authorized test fixtures are managed separately and cannot be self-submitted into the public directory.</p></aside>
   </section>;
 }
