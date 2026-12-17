@@ -1,10 +1,11 @@
 import React, { useMemo, useState } from 'react';
-import { Search, Network, ArrowUpRight, Menu, X } from 'lucide-react';
+import { Search, Network, ArrowUpRight, Menu, X, Sparkles, Send, RefreshCw } from 'lucide-react';
 import { categories } from './data/categories';
 import { networks } from './data/networks';
 import { projects } from './data/projects';
 import ProjectCard from './components/ProjectCard';
 import ProjectDetail from './components/ProjectDetail';
+import AskGuide from './components/AskGuide';
 
 export default function App() {
   const [query, setQuery] = useState('');
@@ -33,7 +34,7 @@ export default function App() {
     <header className="topbar">
       <a className="brand" href="#" onClick={() => setSelectedProject(null)}><span className="brand-mark">✦</span><span>LIGHT OF HOPE <b>GUIDE</b></span></a>
       <nav className={mobileMenu ? 'nav open' : 'nav'}>
-        <a href="#networks" onClick={() => setMobileMenu(false)}>Networks</a><a href="#categories" onClick={() => setMobileMenu(false)}>Categories</a><a href="#discover" onClick={() => setMobileMenu(false)}>Discover</a><a href="#about" onClick={() => setMobileMenu(false)}>About</a>
+        <a href="#networks" onClick={() => setMobileMenu(false)}>Networks</a><a href="#categories" onClick={() => setMobileMenu(false)}>Categories</a><a href="#discover" onClick={() => setMobileMenu(false)}>Discover</a><a href="#ask-guide" onClick={() => setMobileMenu(false)}>Ask the Guide</a><a href="#about" onClick={() => setMobileMenu(false)}>About</a>
       </nav>
       <button className="menu-button" onClick={() => setMobileMenu(!mobileMenu)} aria-label="Toggle navigation">{mobileMenu ? <X/> : <Menu/>}</button>
     </header>
@@ -48,6 +49,7 @@ export default function App() {
       <section className="category-band" id="categories"><div className="page-wrap section"><div className="section-heading"><div><span className="eyebrow">FOLLOW YOUR CURIOSITY</span><h2>Explore by interest</h2></div><p>Start with what interests you.<br/>Discover where it leads.</p></div>
         <div className="category-grid">{categories.map(c => <button key={c.id} className={category === c.id ? 'category-tile active' : 'category-tile'} onClick={() => {setCategory(category === c.id ? 'all' : c.id);document.getElementById('discover')?.scrollIntoView({behavior:'smooth'});}}><span>{c.name}</span><small>{c.description}</small><ArrowUpRight size={17}/></button>)}</div>
       </div></section>
+      <section className="page-wrap section" id="ask-guide"><AskGuide/></section>
       <section className="page-wrap section" id="discover"><div className="section-heading"><div><span className="eyebrow">PROJECT DIRECTORY</span><h2>Discover projects</h2></div><span className="result-count">{filteredProjects.length} projects</span></div>
         <div className="filters"><label className="search-box"><Search size={18}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search projects or topics..." /></label><select value={networkFilter} onChange={e=>setNetworkFilter(e.target.value)} aria-label="Filter by network"><option value="all">All networks</option>{networks.map(n=><option key={n.id} value={n.id}>{n.name}</option>)}</select><select value={sortBy} onChange={e=>setSortBy(e.target.value)} aria-label="Sort projects"><option value="featured">Curated order</option><option value="az">Name: A to Z</option><option value="za">Name: Z to A</option><option value="network">Group by network</option></select><button className="clear-filter" onClick={()=>{setQuery('');setCategory('all');setNetworkFilter('all');setSortBy('featured');}}>Clear filters</button></div>
         {category !== 'all' && <div className="active-filter">Category: {categories.find(c=>c.id===category)?.name} <button onClick={()=>setCategory('all')}>×</button></div>}
