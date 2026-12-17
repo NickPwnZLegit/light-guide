@@ -1,4 +1,4 @@
-const API_BASE = "https://chat-api.testnet.lightchain.ai/v1";
+const API_BASE = "https://chat-api.mainnet.lightchain.ai/v1";
 
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
@@ -19,12 +19,14 @@ export default async function handler(req, res) {
     if (!response.ok) {
       return res.status(response.status === 401 ? 503 : response.status).json({
         error: response.status === 401
-          ? "The configured Lightchain API key was rejected. Check the server configuration."
+          ? "The configured Lightchain Mainnet API key was rejected. Check the server configuration."
           : "Lightchain model discovery is temporarily unavailable.",
+        providerCode: payload?.error?.code || undefined,
+        providerMessage: typeof payload?.error?.message === "string" ? payload.error.message.slice(0, 240) : undefined,
       });
     }
     return res.status(200).json({ data: payload.data || [] });
   } catch {
-    return res.status(502).json({ error: "Could not reach the Lightchain Testnet API." });
+    return res.status(502).json({ error: "Could not reach the Lightchain Mainnet API." });
   }
 }
