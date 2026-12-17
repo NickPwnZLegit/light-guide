@@ -16,6 +16,9 @@ export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store, private');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   if (req.method !== 'POST') return send(res, 405, { error: 'Method not allowed.' });
+  if (process.env.PROJECT_SUBMISSIONS_ENABLED !== 'true') {
+    return send(res, 503, { error: 'Project submission uploads are not open yet.' });
+  }
 
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
