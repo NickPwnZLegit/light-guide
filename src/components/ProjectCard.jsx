@@ -11,7 +11,7 @@ export default function ProjectCard({ project, networkName, onOpen }) {
     <button className="project-card-main" onClick={onOpen} aria-label={`Explore ${project.name} profile`}>
       <div className="card-topline">
         <span className="card-network"><span className="card-network-dot"/>{networkName || 'Lightchain ecosystem'}</span>
-        <span className={isTest ? 'project-status test-status' : 'project-status official-status'}>{isTest ? 'DEVELOPER TEST' : 'HUB LISTED'}</span>
+        <span className={isTest ? 'project-status test-status' : 'project-status official-status'}>{isTest ? 'NOT LIGHTCHAIN-APPROVED' : 'HUB LISTED'}</span>
       </div>
       <div className="project-card-title-row">
         <span className="project-icon"><Icon size={24}/></span>
@@ -19,7 +19,7 @@ export default function ProjectCard({ project, networkName, onOpen }) {
       </div>
       <h3>{project.name}</h3>
       <p>{project.summary}</p>
-      <div className="project-card-tags">{labels.map(label=><span key={label}>{label.replaceAll('-',' ')}</span>)}</div>
+      <div className="project-card-tags">{isTest && <span className="loh-ecosystem-tag">LIGHT OF HOPE ECOSYSTEM</span>}{labels.map(label=><span key={label}>{label.replaceAll('-',' ')}</span>)}</div>
     </button>
     <div className="project-card-footer">
       <button className="card-profile-link" onClick={onOpen}>View project profile <ArrowUpRight size={15}/></button>
