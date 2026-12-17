@@ -220,3 +220,14 @@ a.scanner-row:hover{background:rgba(98,216,244,.06)}
 /* Remove oversized decorative glow bubbles from category buttons */
 .category-tile::before{content:none;display:none}
 .category-tile:hover::before{opacity:0;transform:none}
+
+
+/* Category discovery heading and compact emblem treatment */
+.category-search{width:min(420px,46%);flex:none;margin:0}
+.section-heading h2 em{font-style:normal;background:linear-gradient(100deg,var(--purple),var(--cyan),var(--green));-webkit-background-clip:text;background-clip:text;color:transparent}
+.category-tile::before,.category-tile:hover::before{content:none!important;display:none!important;filter:none!important;opacity:0!important}
+.category-icon{position:relative;z-index:1;width:44px;height:44px;min-width:44px;border-radius:50%;display:grid;place-items:center;margin:0 0 12px!important;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.13),rgba(167,139,250,.13) 60%,rgba(12,14,27,.95));border:1px solid var(--category-accent-solid,var(--purple));box-shadow:0 0 0 4px rgba(167,139,250,.055),inset 0 1px 5px rgba(255,255,255,.08);color:var(--category-accent-solid,var(--purple))}
+.category-icon svg{position:static!important;right:auto!important;top:auto!important;width:21px;height:21px;color:inherit}
+.category-tile .category-arrow{position:absolute!important;right:14px!important;top:17px!important}
+@media(max-width:800px){.category-search{width:100%;max-width:none}}
+@media(max-width:560px){.category-icon{width:39px;height:39px;min-width:39px;margin-bottom:9px!important}.category-search{margin-top:0}}
