@@ -154,3 +154,20 @@ a.scanner-row:hover{background:rgba(98,216,244,.06)}
 .category-tile:focus-visible{outline:2px solid var(--category-accent-solid,var(--cyan));outline-offset:3px}
 @media(max-width:800px){.discovery-strip{align-items:stretch;flex-direction:column}.discovery-strip .home-search{width:100%;max-width:none}}
 @media(max-width:560px){.ask-guide-top{padding-top:18px;padding-bottom:20px}.discovery-strip{padding:20px 17px;gap:17px;margin-top:18px}.discovery-copy h1{font-size:31px}.category-grid{gap:9px}.category-tile{min-height:137px;padding:14px 12px 13px}.category-icon{width:35px;height:35px;margin-bottom:10px}.category-tile .category-name{font-size:11px}.category-tile small{font-size:9px}}
+
+
+/* Lightchain-only scanner and developer evidence intake */
+.scanner-statusbar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin:12px 0 18px}
+.scanner-statusbar .scanner-meta{flex:1;padding:0}
+.scanner-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
+.scanner-stats article{padding:16px;border:1px solid var(--line);border-radius:10px;background:linear-gradient(145deg,rgba(26,25,47,.92),rgba(14,16,29,.96));display:grid;gap:8px}
+.scanner-stats small{color:var(--muted);font-size:10px}
+.scanner-stats b{font:600 16px 'Space Grotesk';color:var(--green)}
+.scanner-table .scanner-row{grid-template-columns:1.5fr .9fr .9fr 30px}
+.submission-evidence{padding:15px;border:1px solid rgba(98,216,244,.2);border-radius:9px;background:rgba(35,80,92,.09)}
+.submission-evidence b{color:var(--cyan);font-size:12px}
+.submission-evidence p{font-size:11px;line-height:1.6;color:var(--muted);margin:7px 0 0}
+.network-status b{display:flex;align-items:center;gap:8px;color:var(--green)}
+.submission-upload-note{display:flex;gap:11px;align-items:flex-start;padding:14px;border:1px dashed var(--line);border-radius:9px;color:var(--cyan)}
+.submission-upload-note span{font-size:10px;line-height:1.65;color:var(--muted)}
+@media(max-width:700px){.scanner-statusbar{align-items:stretch;flex-direction:column}.scanner-stats{grid-template-columns:1fr}.scanner-table .scanner-row{grid-template-columns:1.5fr .8fr .8fr 25px}}
