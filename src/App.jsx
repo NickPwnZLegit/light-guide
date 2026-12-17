@@ -8,6 +8,7 @@ import ProjectDetail from './components/ProjectDetail';
 import AskGuide from './components/AskGuide';
 import DexScanner from './components/DexScanner';
 import ProjectSubmission from './components/ProjectSubmission';
+import ReviewerPortal from './components/ReviewerPortal';
 
 
 export default function App() {
@@ -43,11 +44,12 @@ export default function App() {
         <a href="#ask-guide" onClick={() => {setActivePage("home");setMobileMenu(false);}}>Ask the Guide</a>
         <a href="#dex-scanner" onClick={() => {setActivePage("scanner");setSelectedProject(null);setSelectedCategory(null);setMobileMenu(false);}}>DEX Scanner</a>
         <a href="#submit-project" onClick={() => {setActivePage("submit");setSelectedProject(null);setSelectedCategory(null);setMobileMenu(false);}}>Submit a Project</a>
+        <a href="#review-queue" onClick={() => {setActivePage("review");setSelectedProject(null);setSelectedCategory(null);setMobileMenu(false);}}>Review Queue</a>
         <a href="#about" onClick={() => setMobileMenu(false)}>About</a>
       </nav>
       <button className="menu-button" onClick={() => setMobileMenu(!mobileMenu)} aria-label="Toggle navigation">{mobileMenu ? <X/> : <Menu/>}</button>
     </header>
-    {activePage === 'scanner' ? <main className="page-wrap standalone-page"><DexScanner/></main> : activePage === 'submit' ? <main className="page-wrap standalone-page"><ProjectSubmission categories={categories}/></main> : selectedProject ? <main className="page-wrap"><ProjectDetail project={selectedProject} network={networkById(selectedProject.networkId)} categories={categories} onBack={() => {setSelectedProject(null);setSelectedCategory(selectedCategory);}}/></main> :
+    {activePage === 'scanner' ? <main className="page-wrap standalone-page"><DexScanner/></main> : activePage === 'submit' ? <main className="page-wrap standalone-page"><ProjectSubmission categories={categories}/></main> : activePage === 'review' ? <main className="page-wrap standalone-page"><ReviewerPortal/></main> : selectedProject ? <main className="page-wrap"><ProjectDetail project={selectedProject} network={networkById(selectedProject.networkId)} categories={categories} onBack={() => {setSelectedProject(null);setSelectedCategory(selectedCategory);}}/></main> :
     selectedCategory ? <main className="page-wrap category-page">
       <button className="back-link" onClick={() => setSelectedCategory(null)}>← All categories</button>
       <div className="category-page-heading"><span className="eyebrow">BROWSE BY INTEREST</span><h1>{selectedCategory.name}</h1><p>{selectedCategory.description}</p><span className="result-count">{categoryProjects.length} listed {categoryProjects.length === 1 ? 'project' : 'projects'}</span></div>
