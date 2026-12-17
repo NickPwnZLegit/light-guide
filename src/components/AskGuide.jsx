@@ -48,7 +48,7 @@ export default function AskGuide() {
       const response = await fetch('/api/lightchain/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ model, messages: [{ role: 'system', content: SYSTEM_PROMPT }, ...next] }),
+        body: JSON.stringify({ model, messages: [{ role: 'system', content: SYSTEM_PROMPT }, ...next], conversation_id: 'guide-' + (window.crypto?.randomUUID?.() || Date.now()) }),
       });
       const data = await response.json();
       if (!response.ok) {
@@ -82,7 +82,7 @@ export default function AskGuide() {
         <div ref={bottomRef}/>
       </div>
       {error && <div className="ask-guide-error" role="alert">{error}</div>}
-      {job && <div className="job-proof"><ShieldCheck size={16}/><span>Lightchain job submitted</span>{job.job_id && <code>{job.job_id}</code>}{job.tx_hash && <a href={`https://testnet.lightchaing.org/tx/${job.tx_hash}`} target="_blank" rel="noreferrer">View transaction <ExternalLink size={12}/></a>}</div>}
+      {job && <div className="job-proof"><ShieldCheck size={16}/><span>Lightchain job submitted</span>{job.job_id && <code>{job.job_id}</code>}{job.tx_hash && <a href={`https://testnet.lightscan.app/tx/${job.tx_hash}`} target="_blank" rel="noreferrer">View transaction <ExternalLink size={12}/></a>}</div>}
       <form className="ask-guide-form" onSubmit={sendMessage}><textarea value={draft} onChange={e => setDraft(e.target.value)} placeholder="Ask a question about a project or technology…" rows={2} maxLength={4000} disabled={status !== 'ready' || loading}/><button type="submit" disabled={!draft.trim() || !model || status !== 'ready' || loading} aria-label="Send question"><Send size={17}/></button></form>
       <p className="ask-guide-disclaimer">Testnet experiment. AI responses can be inaccurate and are not endorsements. Do not enter secrets, wallet credentials, or private information. Requests may consume the API key's prepaid LCAI balance.</p>
     </div>
