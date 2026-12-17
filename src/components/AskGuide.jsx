@@ -79,7 +79,7 @@ export default function AskGuide() {
     }
   }
 
-  return <section className="ask-guide-section" id="ask-guide">
+  return <section className="ask-guide-section">
     <div className="ask-guide-heading">
       <div><span className="eyebrow">LIGHTCHAIN AI · MAINNET</span><h2>Ask the <em>Guide.</em></h2><p>Explore projects, technology, and ecosystem concepts with an AI-powered guide.</p></div>
       <span className="ai-mark"><Bot size={25}/></span>
