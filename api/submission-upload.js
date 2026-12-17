@@ -1,4 +1,5 @@
 import { handleUpload } from '@vercel/blob/client';
+import { head } from '@vercel/blob';
 
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf', 'text/plain'];
@@ -52,9 +53,16 @@ export default async function handler(req, res) {
 
         if (!validId(payload.submissionId) ||
             !blob.pathname.startsWith('submissions/' + payload.submissionId + '/files/') ||
-            blob.contentType !== payload.contentType ||
-            Number(blob.size) !== Number(payload.size)) {
+            blob.contentType !== payload.contentType) {
           throw new Error('Uploaded file metadata did not match the authorized request.');
+        }
+
+        const metadata = await head(blob.pathname);
+        if (metadata.contentType !== payload.contentType ||
+            metadata.size !== Number(payload.size) ||
+            metadata.size < 1 ||
+            metadata.size > MAX_FILE_BYTES) {
+          throw new Error('Uploaded file size or content type did not match the authorized request.');
         }
       }
     });
