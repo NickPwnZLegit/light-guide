@@ -1,4 +1,4 @@
-const API_BASE = "https://chat-api.testnet.lightchain.ai/v1";
+const API_BASE = "https://chat-api.mainnet.lightchain.ai/v1";
 const MAX_MESSAGES = 12;
 const MAX_MESSAGE_CHARS = 8000;
 const MAX_TOTAL_CHARS = 24000;
@@ -42,7 +42,7 @@ export default async function handler(req, res) {
     });
     if (!modelResponse.ok) {
       return res.status(modelResponse.status === 401 ? 503 : 502).json({
-        error: modelResponse.status === 401 ? "The configured Lightchain API key was rejected." : "Could not verify available Lightchain models.",
+        error: modelResponse.status === 401 ? "The configured Lightchain Mainnet API key was rejected." : "Could not verify available Lightchain models.",
       });
     }
     const modelPayload = await modelResponse.json();
@@ -66,13 +66,13 @@ export default async function handler(req, res) {
       const providerMessage = payload?.error?.message;
       return res.status(status).json({
         error: status === 402
-          ? "The Lightchain prepaid test balance cannot cover this request. Check the incentive credits and payment status."
+          ? "The program-sponsored LCAI spending cap or available balance may have been reached. Contact the incentive program team to verify it."
           : status === 429
             ? "The Lightchain API rate limit was reached. Please wait and try again."
             : status === 404
               ? "The selected model is no longer available. Refresh the model list."
               : status === 401
-                ? "The configured Lightchain API key was rejected."
+                ? "The configured Lightchain Mainnet API key was rejected."
                 : "The Lightchain request could not be completed.",
         providerCode: payload?.error?.code || undefined,
         providerMessage: typeof providerMessage === "string" ? providerMessage.slice(0, 240) : undefined,
@@ -89,7 +89,7 @@ export default async function handler(req, res) {
   } catch (error) {
     const timedOut = error?.name === "TimeoutError";
     return res.status(timedOut ? 504 : 502).json({
-      error: timedOut ? "The Lightchain request timed out. Please try again." : "Could not reach the Lightchain Testnet API.",
+      error: timedOut ? "The Lightchain request timed out. Please try again." : "Could not reach the Lightchain Mainnet API.",
     });
   }
 }
