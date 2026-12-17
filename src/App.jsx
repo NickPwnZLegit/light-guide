@@ -6,6 +6,9 @@ import { projects } from './data/projects';
 import ProjectCard from './components/ProjectCard';
 import ProjectDetail from './components/ProjectDetail';
 import AskGuide from './components/AskGuide';
+import DexScanner from './components/DexScanner';
+import ProjectSubmission from './components/ProjectSubmission';
+
 
 export default function App() {
   const [query, setQuery] = useState('');
@@ -14,6 +17,7 @@ export default function App() {
   const [selectedProject, setSelectedProject] = useState(null);
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [mobileMenu, setMobileMenu] = useState(false);
+  const [activePage, setActivePage] = useState('home');
   const networkById = id => networks.find(n => n.id === id);
   const categoryProjects = useMemo(() => {
     if (!selectedCategory) return [];
@@ -29,20 +33,22 @@ export default function App() {
     return projects.filter(p => [p.name,p.summary,p.description,...p.categoryIds].join(' ').toLowerCase().includes(q));
   }, [query]);
   const openProject = project => { setSelectedProject(project); window.scrollTo({top:0,behavior:'smooth'}); };
-  const goHome = () => { setSelectedProject(null); setSelectedCategory(null); setQuery(''); window.scrollTo({top:0,behavior:'smooth'}); };
+  const goHome = () => { setSelectedProject(null); setSelectedCategory(null); setActivePage('home'); setQuery(''); window.scrollTo({top:0,behavior:'smooth'}); };
 
   return <div className="app-shell">
     <header className="topbar">
       <button className="brand brand-button" onClick={goHome}><span className="brand-mark">✦</span><span>LIGHT OF HOPE <b>GUIDE</b></span></button>
       <nav className={mobileMenu ? 'nav open' : 'nav'}>
-        <a href="#categories" onClick={() => {setSelectedProject(null);setSelectedCategory(null);setMobileMenu(false);}}>Categories</a>
-        <a href="#networks" onClick={() => {setSelectedProject(null);setSelectedCategory(null);setMobileMenu(false);}}>Networks</a>
-        <a href="#ask-guide" onClick={() => setMobileMenu(false)}>Ask the Guide</a>
+        <a href="#categories" onClick={() => {setSelectedProject(null);setSelectedCategory(null);setActivePage("home");setMobileMenu(false);}}>Categories</a>
+        <a href="#networks" onClick={() => {setSelectedProject(null);setSelectedCategory(null);setActivePage("home");setMobileMenu(false);}}>Networks</a>
+        <a href="#ask-guide" onClick={() => {setActivePage("home");setMobileMenu(false);}}>Ask the Guide</a>
+        <a href="#dex-scanner" onClick={() => {setActivePage("scanner");setSelectedProject(null);setSelectedCategory(null);setMobileMenu(false);}}>DEX Scanner</a>
+        <a href="#submit-project" onClick={() => {setActivePage("submit");setSelectedProject(null);setSelectedCategory(null);setMobileMenu(false);}}>Submit a Project</a>
         <a href="#about" onClick={() => setMobileMenu(false)}>About</a>
       </nav>
       <button className="menu-button" onClick={() => setMobileMenu(!mobileMenu)} aria-label="Toggle navigation">{mobileMenu ? <X/> : <Menu/>}</button>
     </header>
-    {selectedProject ? <main className="page-wrap"><ProjectDetail project={selectedProject} network={networkById(selectedProject.networkId)} categories={categories} onBack={() => {setSelectedProject(null);setSelectedCategory(selectedCategory);}}/></main> :
+    {activePage === 'scanner' ? <main className="page-wrap standalone-page"><DexScanner/></main> : activePage === 'submit' ? <main className="page-wrap standalone-page"><ProjectSubmission categories={categories} networks={networks}/></main> : selectedProject ? <main className="page-wrap"><ProjectDetail project={selectedProject} network={networkById(selectedProject.networkId)} categories={categories} onBack={() => {setSelectedProject(null);setSelectedCategory(selectedCategory);}}/></main> :
     selectedCategory ? <main className="page-wrap category-page">
       <button className="back-link" onClick={() => setSelectedCategory(null)}>← All categories</button>
       <div className="category-page-heading"><span className="eyebrow">BROWSE BY INTEREST</span><h1>{selectedCategory.name}</h1><p>{selectedCategory.description}</p><span className="result-count">{categoryProjects.length} listed {categoryProjects.length === 1 ? 'project' : 'projects'}</span></div>
