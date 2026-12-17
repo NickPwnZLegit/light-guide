@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { upload } from '@vercel/blob/client';
 import { CheckCircle2, Send, ShieldCheck, FileUp, UploadCloud, X, Clock3 } from 'lucide-react';
 
 const MAX_FILES = 5;
@@ -38,12 +39,14 @@ export default function ProjectSubmission({categories}) {
       const uploaded=[];
       for(const item of files) {
         const {file}=item;
-        const signed=await fetch('/api/submission-upload',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({submissionId:id,fileName:file.name,contentType:file.type,size:file.size})});
-        const signedData=await signed.json();
-        if(!signed.ok) throw new Error(signedData.error||'Unable to prepare a secure file upload.');
-        const put=await fetch(signedData.presignedUrl,{method:'PUT',headers:{'content-type':file.type},body:file});
-        if(!put.ok) throw new Error('A supporting file could not be uploaded. Please retry the submission.');
-        uploaded.push({pathname:signedData.pathname,name:file.name,contentType:file.type,size:file.size});
+        const result=await upload('submissions/'+id+'/files/'+file.name,file,{
+          access:'private',
+          handleUploadUrl:'/api/submission-upload',
+          clientPayload:JSON.stringify({submissionId:id,contentType:file.type,size:file.size}),
+          contentType:file.type,
+          onUploadProgress:()=>{}
+        });
+        uploaded.push({pathname:result.pathname,name:file.name,contentType:file.type,size:file.size});
       }
       const response=await fetch('/api/submissions',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...form,id,files:uploaded})});
       const result=await response.json();
