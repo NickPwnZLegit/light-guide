@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Search, Network, ArrowUpRight, Menu, X, Gamepad2, Users, Heart, Wallet, Repeat2, Landmark, Sprout, GitBranch, BarChart3, Image, Rocket, BookOpen, BrainCircuit, Fingerprint, Server, Handshake, Building2 } from 'lucide-react';
 import { categories } from './data/categories';
 import { networks } from './data/networks';
@@ -8,7 +8,59 @@ import ProjectDetail from './components/ProjectDetail';
 import AskGuide from './components/AskGuide';
 import DexScanner from './components/DexScanner';
 import ProjectSubmission from './components/ProjectSubmission';
+import ReviewerPortal from './components/ReviewerPortal';
 
+
+
+function LightchainDexPreview({ onOpenScanner }) {
+  const [snapshot, setSnapshot] = useState(null);
+  const [status, setStatus] = useState('loading');
+  useEffect(() => {
+    let active = true;
+    fetch('/api/lightchain-pools')
+      .then(async response => {
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error || 'Mainnet data is temporarily unavailable.');
+        if (payload.chainId !== 9200) throw new Error('Unexpected chain identity. Data blocked.');
+        if (active) { setSnapshot(payload); setStatus('ready'); }
+      })
+      .catch(() => { if (active) setStatus('unavailable'); });
+    return () => { active = false; };
+  }, []);
+  return <>
+    <style>{`
+      .home-dex-preview{position:relative;overflow:hidden;margin:34px auto 18px;padding:24px;border:1px solid rgba(98,216,244,.35);border-radius:16px;background:radial-gradient(ellipse at 8% 0%,rgba(98,216,244,.11),transparent 48%),linear-gradient(135deg,rgba(13,28,48,.96),rgba(20,14,42,.96));box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 14px 35px rgba(0,0,0,.2)}
+      .home-dex-head{display:flex;justify-content:space-between;align-items:flex-start;gap:18px}
+      .home-dex-title{font:600 clamp(21px,3vw,28px) 'Space Grotesk';margin:8px 0;color:#f4f1ff}
+      .home-dex-sub{margin:0;color:#aeb9d5;font-size:11px;line-height:1.7}
+      .home-dex-badge{white-space:nowrap;border:1px solid rgba(117,227,177,.3);border-radius:20px;padding:6px 9px;color:#8deabb;font-size:9px;letter-spacing:.08em}
+      .home-dex-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:19px 0}
+      .home-dex-metric{padding:13px;border:1px solid rgba(130,139,205,.2);border-radius:9px;background:rgba(6,12,26,.35)}
+      .home-dex-metric small{display:block;color:#9da9c4;font-size:9px;letter-spacing:.08em;text-transform:uppercase}
+      .home-dex-metric b{display:block;margin-top:7px;color:#f4f1ff;font:600 17px 'Space Grotesk';overflow-wrap:anywhere}
+      .home-dex-foot{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+      .home-dex-note{color:#aeb9d5;font-size:10px;line-height:1.6}
+      .home-dex-action{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 14px;border:1px solid rgba(98,216,244,.4);border-radius:8px;background:linear-gradient(100deg,rgba(98,216,244,.15),rgba(167,139,250,.15));color:#9cecff;font-size:11px;font-weight:700;cursor:pointer}
+      .home-dex-action:hover{border-color:#8deaff;box-shadow:0 0 18px rgba(98,216,244,.12)}
+      @media(max-width:560px){.home-dex-preview{padding:17px;margin:24px auto 12px}.home-dex-head{flex-direction:column}.home-dex-metrics{gap:7px}.home-dex-metric{padding:10px}.home-dex-metric b{font-size:14px}.home-dex-badge{white-space:normal}}
+    `}</style>
+    <section className="page-wrap home-dex-preview" aria-labelledby="home-dex-title">
+      <div className="home-dex-head">
+        <div><span className="eyebrow">LIVE NETWORK SNAPSHOT · CHAIN 9200</span><h2 id="home-dex-title" className="home-dex-title">Lightchain Mainnet DEX</h2><p className="home-dex-sub">A compact readout from Lightchain's own V2 factory. Mainnet only, no cross-chain figures.</p></div>
+        <span className="home-dex-badge">LIGHTCHAIN MAINNET</span>
+      </div>
+      <div className="home-dex-metrics">
+        <div className="home-dex-metric"><small>Registered pools</small><b>{status === 'ready' ? snapshot.totalPools.toLocaleString() : status === 'loading' ? 'Loading…' : 'Unavailable'}</b></div>
+        <div className="home-dex-metric"><small>Latest block</small><b>{status === 'ready' ? snapshot.blockNumber.toLocaleString() : '—'}</b></div>
+        <div className="home-dex-metric"><small>Data source</small><b>On-chain RPC</b></div>
+      </div>
+      <div className="home-dex-foot">
+        <span className="home-dex-note">{status === 'ready' ? (snapshot.totalPools > 0 ? snapshot.returned + ' recent pools currently readable.' : 'The factory currently reports no registered V2 pools.') : status === 'loading' ? 'Checking the Lightchain Mainnet factory…' : 'Mainnet data could not be reached. No substitute network data is shown.'}</span>
+        <button type="button" className="home-dex-action" onClick={onOpenScanner}>Open full DEX Scanner <ArrowUpRight size={15}/></button>
+      </div>
+    </section>
+  </>;
+}
 
 export default function App() {
   const [query, setQuery] = useState('');
@@ -43,11 +95,12 @@ export default function App() {
         <a href="#ask-guide" onClick={() => {setActivePage("home");setMobileMenu(false);}}>Ask the Guide</a>
         <a href="#dex-scanner" onClick={() => {setActivePage("scanner");setSelectedProject(null);setSelectedCategory(null);setMobileMenu(false);}}>DEX Scanner</a>
         <a href="#submit-project" onClick={() => {setActivePage("submit");setSelectedProject(null);setSelectedCategory(null);setMobileMenu(false);}}>Submit a Project</a>
+        <a href="#review-queue" onClick={() => {setActivePage("review");setSelectedProject(null);setSelectedCategory(null);setMobileMenu(false);}}>Review Queue</a>
         <a href="#about" onClick={() => setMobileMenu(false)}>About</a>
       </nav>
       <button className="menu-button" onClick={() => setMobileMenu(!mobileMenu)} aria-label="Toggle navigation">{mobileMenu ? <X/> : <Menu/>}</button>
     </header>
-    {activePage === 'scanner' ? <main className="page-wrap standalone-page"><DexScanner/></main> : activePage === 'submit' ? <main className="page-wrap standalone-page"><ProjectSubmission categories={categories}/></main> : selectedProject ? <main className="page-wrap"><ProjectDetail project={selectedProject} network={networkById(selectedProject.networkId)} categories={categories} onBack={() => {setSelectedProject(null);setSelectedCategory(selectedCategory);}}/></main> :
+    {activePage === 'scanner' ? <main className="page-wrap standalone-page"><DexScanner/></main> : activePage === 'submit' ? <main className="page-wrap standalone-page"><ProjectSubmission categories={categories}/></main> : activePage === 'review' ? <main className="page-wrap standalone-page"><ReviewerPortal/></main> : selectedProject ? <main className="page-wrap"><ProjectDetail project={selectedProject} network={networkById(selectedProject.networkId)} categories={categories} onBack={() => {setSelectedProject(null);setSelectedCategory(selectedCategory);}}/></main> :
     selectedCategory ? <main className="page-wrap category-page">
       <button className="back-link" onClick={() => setSelectedCategory(null)}>← All categories</button>
       <div className="category-page-heading"><span className="eyebrow">BROWSE BY INTEREST</span><h1>{selectedCategory.name}</h1><p>{selectedCategory.description}</p><span className="result-count">{categoryProjects.length} listed {categoryProjects.length === 1 ? 'project' : 'projects'}</span></div>
@@ -56,21 +109,16 @@ export default function App() {
       {categoryProjects.filter(p => !query.trim() || [p.name,p.summary,p.description].join(' ').toLowerCase().includes(query.toLowerCase())).length===0 && <div className="empty-state">No projects are listed here yet. Try another category or check back as the directory grows.</div>}
     </main> :
     <main>
-      <section className="page-wrap section ask-guide-top"><AskGuide/>
-      <section className="discovery-strip">
-        <div className="discovery-copy"><span className="eyebrow">YOUR NEXT DISCOVERY STARTS HERE</span><h1>Explore what <em>moves you.</em></h1><p>Find communities, tools, learning resources, and projects across the Lightchain ecosystem.</p></div>
-        <label className="home-search"><Search size={19}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search projects, tools, or communities..." aria-label="Search the directory"/></label>
-      </section>
-      </section>
+      <section className="page-wrap section ask-guide-top"><AskGuide/></section>
       {query.trim() ? <section className="page-wrap section search-results"><div className="section-heading"><div><span className="eyebrow">DIRECTORY SEARCH</span><h2>Matching projects</h2></div><span className="result-count">{searchResults.length} results</span></div><div className="project-grid">{searchResults.map(p=><ProjectCard key={p.id} project={p} networkName={networkById(p.networkId)?.name} onOpen={()=>openProject(p)}/>)}</div>{!searchResults.length && <div className="empty-state">No matches yet. Try a broader search or browse a category below.</div>}</section> :
-      <section className="category-band" id="categories"><div className="page-wrap section category-home"><div className="section-heading"><div><span className="eyebrow">FIND YOUR STARTING POINT</span><h2>Browse categories</h2></div><p>Choose a subject to see only<br/>the projects that belong there.</p></div>
+      <section className="category-band" id="categories"><div className="page-wrap section category-home"><div className="section-heading"><div><span className="eyebrow">FIND YOUR STARTING POINT</span><h2>Explore what <em>moves you.</em></h2></div><label className="home-search category-search"><Search size={19}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search projects, tools, or communities..." aria-label="Search the directory"/></label></div>
         <div className="category-grid">{categories.map(c => <button key={c.id} className={"category-tile category-" + c.id} onClick={() => {setSelectedCategory(c);setQuery('');setSortBy('featured');window.scrollTo({top:0,behavior:'smooth'});}}>
           <span className="category-icon">{(() => { const icons = { gaming:Gamepad2, social:Users, food:Heart, wallets:Wallet, dex:Repeat2, lending:Landmark, staking:Sprout, bridges:GitBranch, derivatives:BarChart3, nft:Image, launchpads:Rocket, analytics:Search, education:BookOpen, ai:BrainCircuit, identity:Fingerprint, infrastructure:Server, impact:Handshake, communities:Building2 }; const Icon = icons[c.id] || Network; return <Icon size={21}/>; })()}</span>
           <span className="category-name">{c.name}</span><small>{projects.filter(p=>p.categoryIds.includes(c.id)).length} listed {projects.filter(p=>p.categoryIds.includes(c.id)).length===1?'project':'projects'}</small><ArrowUpRight className="category-arrow" size={17}/>
         </button>)}</div>
       </div></section>}
       <section className="page-wrap section network-directory" id="networks"><div className="section-heading"><div><span className="eyebrow">NETWORK DIRECTORY</span><h2>Explore networks</h2></div><p>Independent ecosystems and<br/>their associated projects.</p></div><div className="network-grid">{networks.map(n=><article className={n.featured?'network-card featured':'network-card'} key={n.id}><div className="network-card-head"><span className="network-symbol"><Network size={21}/></span>{n.featured&&<span className="flagship">PRIMARY ECOSYSTEM</span>}</div><h3>{n.name}</h3><p>{n.tagline}</p><span className="network-status">{n.status}</span></article>)}</div></section>
-      <section className="guide-band" id="about"><div className="page-wrap guide-inner"><div className="guide-icon">✦</div><div><span className="eyebrow">INFORMATION WITH CONTEXT</span><h2>Explore with <em>clarity.</em></h2><p>Light of Hope Guide is an independent informational directory built around public project information. A listing is not an endorsement or verification of every project claim.</p></div><aside className="guide-note"><b>Public information only</b><span>No member accounts, private records, wallet credentials, or connections to production community databases.</span></aside></div></section>
+      <LightchainDexPreview onOpenScanner={() => {setActivePage("scanner");setSelectedProject(null);setSelectedCategory(null);window.scrollTo({top:0,behavior:"smooth"});}}/>\n      <section className="guide-band" id="about"><div className="page-wrap guide-inner"><div className="guide-icon">✦</div><div><span className="eyebrow">INFORMATION WITH CONTEXT</span><h2>Explore with <em>clarity.</em></h2><p>Light of Hope Guide is an independent informational directory built around public project information. A listing is not an endorsement or verification of every project claim.</p></div><aside className="guide-note"><b>Public information only</b><span>No member accounts, private records, wallet credentials, or connections to production community databases.</span></aside></div></section>
     </main>}
     <footer className="footer"><div className="page-wrap footer-inner"><span>LIGHT OF HOPE GUIDE</span><span>Discover responsibly. Verify details with official project sources.</span></div></footer>
   </div>;

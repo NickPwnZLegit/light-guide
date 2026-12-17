@@ -1,6 +1,5 @@
-// Public Lightchain entries are seeded from the official Lightchain dApp Hub.
-// Each entry links to its own launch destination where verified. Where the app URL could
-// not be independently confirmed, the card links to its LightApps app page as a launch directory.
+// Public directory entries must be part of the Lightchain ecosystem.
+// Seeded entries are sourced from the official Lightchain dApp Hub.
 const hub = 'https://hub.lightchain.ai/';
 const make = (id,name,categoryIds,summary,description,website,status='Listed in official Lightchain dApp Hub',documentation='') => ({
   id, networkId:'lightchain', name, categoryIds, summary, description, status,
@@ -23,26 +22,65 @@ export const projects = [
   make('lcai-faucet','LCAI Faucet',['wallets','infrastructure','education'],'Official faucet for testnet LCAI used in development and testing.','Official Lightchain faucet for testnet development tokens.','https://lightfaucet.ai/','Official Lightchain tool'),
   make('lightchain-explorer','Lightchain Explorer',['analytics','infrastructure'],'Official explorer for blocks, transactions, contracts, wallets, and network activity.','Official Lightchain block explorer.','https://mainnet.lightscan.app/','Official Lightchain tool'),
   make('worker-explorer','Worker Explorer',['ai','analytics','infrastructure'],'Explore Lightchain AI workers, stakes, supported models, and node details.','Official Lightchain worker explorer.','https://workers.lightchain.ai/','Official Lightchain tool'),
-  make('lightchain-ide','Lightchain IDE',['education','infrastructure'],'Browser-based workspace to write, compile, test, and deploy Lightchain smart contracts.','Official Lightchain browser-based IDE.','https://deploy.lightchain.ai/','Official Lightchain tool'),
+  make('lightchain-ide','Lightchain IDE',['education','infrastructure'],'Browser-based workspace to write, compile, test, and deploy Lightchain smart contracts.','Official Lightchain browser-based IDE.','https://deploy.lightchain.ai/','Official Lightchain tool')
+,
+
+  // Developer-authorized Light of Hope ecosystem test entries.
+  // These are not official Lightchain Hub listings or endorsements.
   {
-    id:'light-of-hope-social',networkId:'developer-test-fixtures',name:'Light of Hope Social Network',categoryIds:['social','communities','impact'],
-    summary:'An empathy-first social community centered on hope, empathy, and mutual support.',
-    description:'Developer-authorized test fixture used to exercise Guide project discovery and profile features. It is not listed as a Lightchain-approved project.',
-    status:'Developer-authorized test project',available:['Public project website and community mission information.'],planned:['Further social-network features and community experiences.'],
-    website:'https://light-of-hope.net',documentation:'',listingType:'developer-test',sourceLabel:'Guide developer authorization',sourceUrl:''
+    id:'light-of-hope-social',networkId:'lightchain',name:'Light of Hope Social Network',categoryIds:['social','communities','impact'],
+    summary:'An empathy-first community network focused on connection, giving, and shared hope.',
+    description:'Light of Hope is a community initiative built around empathy, mutual support, and practical ways to share hope. This developer-authorized test entry is not an official Lightchain dApp Hub listing. Verify current Lightchain integration and availability before relying on network-specific features.',
+    status:'Developer-authorized test entry · not an official Hub listing',available:['Public project information and community features as provided by Light of Hope.'],
+    planned:['Lightchain ecosystem integration and public project documentation, subject to development and verification.'],
+    website:'',listingType:'developer-test',sourceLabel:'Developer-authorized test entry'
   },
   {
-    id:'pwnz',networkId:'developer-test-fixtures',name:'PwnZ',categoryIds:['gaming','communities'],
-    summary:'Gaming and social community for players, creators, and gaming experiences.',
-    description:'Developer-authorized test fixture used to exercise Guide gaming and project-profile features. It is not listed as a Lightchain-approved project.',
-    status:'Developer-authorized test project',available:['Public project website and development information.'],planned:['Expanded gaming and creator experiences.'],
-    website:'https://pwnz.live',documentation:'',listingType:'developer-test',sourceLabel:'Guide developer authorization',sourceUrl:''
+    id:'pwnz',networkId:'lightchain',name:'PwnZ',categoryIds:['gaming','social','communities'],
+    summary:'Gaming and creator community for players, game builders, and tournaments.',
+    description:'PwnZ is the gaming and creator community connected to the Light of Hope ecosystem. This developer-authorized test entry is not an official Lightchain Hub listing or endorsement. Verify current Lightchain integration and availability.',
+    status:'Developer-authorized test entry · not an official Hub listing',available:['Public gaming-community project information.'],
+    planned:['Further Lightchain ecosystem integration and creator features, subject to development and verification.'],
+    website:'https://pwnz.live/',listingType:'developer-test',sourceLabel:'Developer-authorized test entry'
   },
   {
-    id:'eden-network',networkId:'developer-test-fixtures',name:'EdenNetwork',categoryIds:['identity','infrastructure','communities'],
-    summary:'Identity, governance, and ecosystem infrastructure research.',
-    description:'Developer-authorized test fixture used to exercise Guide identity and project-profile features. It is not listed as a Lightchain-approved project.',
-    status:'Developer-authorized test project',available:['Public project information and design direction.'],planned:['Privacy-preserving membership and identity capabilities.','Ecosystem governance features.'],
-    website:'https://edennetwork.live',documentation:'',listingType:'developer-test',sourceLabel:'Guide developer authorization',sourceUrl:''
-  }
+    id:'edennetwork',networkId:'lightchain',name:'EdenNetwork',categoryIds:['identity','infrastructure','communities'],
+    summary:'Identity and governance infrastructure for connected community projects.',
+    description:'EdenNetwork is the identity and governance layer being developed alongside the Light of Hope ecosystem. This developer-authorized test entry is not an official Lightchain Hub listing or endorsement. Verify current Lightchain integration and availability.',
+    status:'Developer-authorized test entry · not an official Hub listing',available:['Public project and technical information.'],
+    planned:['Identity and governance capabilities, subject to development and network verification.'],
+    website:'https://edennetwork.live/',listingType:'developer-test',sourceLabel:'Developer-authorized test entry'
+  },
+  {
+    id:'lightvault',networkId:'lightchain',name:'LightVault',categoryIds:['wallets','infrastructure'],
+    summary:'Non-custodial wallet experience being developed for the Light of Hope ecosystem.',
+    description:'LightVault is the non-custodial wallet project associated with Light of Hope. This developer-authorized test entry is not an official Lightchain Hub listing or endorsement. Check current availability and verified network support.',
+    status:'Developer-authorized test entry · not an official Hub listing',available:['Public wallet project information.'],
+    planned:['Lightchain network support and additional wallet functionality, subject to implementation and verification.'],
+    website:'',listingType:'developer-test',sourceLabel:'Developer-authorized test entry'
+  },
+  {
+    id:'loh-pantry',networkId:'lightchain',name:'Light of Hope Pantry',categoryIds:['food','impact','communities'],
+    summary:'A community resource network centered on giving, essential needs, and mutual support.',
+    description:'Light of Hope Pantry is a community resource initiative for sharing essential goods and support. This developer-authorized test entry is not an official Lightchain Hub listing or endorsement. Verify current Lightchain integration before relying on network-specific features.',
+    status:'Developer-authorized test entry · not an official Hub listing',available:['Public project information about community resource sharing.'],
+    planned:['Further ecosystem integration and resource-network features, subject to development and verification.'],
+    website:'',listingType:'developer-test',sourceLabel:'Developer-authorized test entry'
+  },
+  {
+    id:'loh-library',networkId:'lightchain',name:'Light of Hope Library',categoryIds:['education','communities'],
+    summary:'A shared knowledge space for learning resources, guides, and community knowledge.',
+    description:'Light of Hope Library is a community knowledge initiative for sharing educational resources and guides. This developer-authorized test entry is not an official Lightchain Hub listing or endorsement. Verify current Lightchain integration before relying on network-specific features.',
+    status:'Developer-authorized test entry · not an official Hub listing',available:['Public project information about shared learning and knowledge resources.'],
+    planned:['Further ecosystem integration and learning features, subject to development and verification.'],
+    website:'',listingType:'developer-test',sourceLabel:'Developer-authorized test entry'
+  },
+  {
+    id:'hope-labs',networkId:'lightchain',name:'Hope Labs',categoryIds:['ai','infrastructure','impact'],
+    summary:'Research and safety tooling focused on supportive AI systems and human-centered safeguards.',
+    description:'Hope Labs is the research and development initiative associated with Light of Hope. This developer-authorized test entry is not an official Lightchain Hub listing or endorsement. Verify current Lightchain integration before relying on network-specific features.',
+    status:'Developer-authorized test entry · not an official Hub listing',available:['Public research and project information.'],
+    planned:['Research tooling and ecosystem integration, subject to development and verification.'],
+    website:'',listingType:'developer-test',sourceLabel:'Developer-authorized test entry'
+  },
 ];

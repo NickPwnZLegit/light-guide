@@ -1,19 +1,21 @@
 # Light of Hope Guide
 
-A standalone, Lightchain-first discovery and education hub intended to support the Lightchain ecosystem and its builders.
+A standalone discovery and education hub for the Lightchain ecosystem and its builders.
 
 ## Directory governance
 
-- Lightchain is the primary ecosystem.
-- Public Lightchain project listings are limited to entries present in the official Lightchain dApp Hub (https://hub.lightchain.ai/) or projects with explicit Lightchain approval confirmed.
+- Every public project must be part of the Lightchain ecosystem. Projects belonging only to another chain are not eligible.
+- Current official Lightchain dApp Hub entries may be listed as hub-sourced entries.
+- New projects must provide verifiable evidence of Lightchain integration and receive explicit approval from both the Guide developer and Lightchain before publication.
+- Evidence may include a Lightchain mainnet/testnet contract address, a verifiable Lightchain transaction or deployment, or an official Lightchain ecosystem listing/integration reference.
+- Lightchain mainnet is chain ID 9200; testnet is chain ID 8200.
 - Official hub presence is a directory-source designation, not a security audit, endorsement, or guarantee.
-- Three isolated developer-authorized test fixtures are included for functionality testing only: Light of Hope, PwnZ, and EdenNetwork. They are not represented as Lightchain-approved or official hub projects.
-- All other submissions require Lightchain approval before publication.
-- Submissions in this prototype only generate a copyable draft. They are not stored, transmitted, approved, or published.
+- Submissions must never publish automatically. A submitted project remains pending until both approvals are recorded.
+- The developer submission workflow is currently a prototype; persistent intake, secure asset storage, identity/authorization, and reviewer actions require a configured backend.
 
 ## DEX Scanner
 
-The scanner is intentionally paused until a reliable Lightchain-compatible market-data source and chain identifier are confirmed. The previous generic DEX Screener endpoint returned cross-chain results; those must never be presented as Lightchain markets. Cronos and other non-Lightchain projects and market results are excluded.
+The scanner must show only pools and assets verified on Lightchain. Generic DEX Screener search results are cross-chain and must not be presented as Lightchain markets. The official Lightchain DEX source publishes its V2 factory/router configuration; the next implementation should read verified Lightchain pool contracts directly or use a trusted Lightchain-only indexer. Mainnet chain ID is 9200 and testnet is 8200. Do not silently substitute data from other networks.
 
 ## Safety and privacy
 
