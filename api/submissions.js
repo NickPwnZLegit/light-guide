@@ -67,7 +67,7 @@ async function verifyUploadedFiles(id, files) {
     const pathname = String(file?.pathname || '');
     if (!pathname.startsWith(PREFIX + id + '/files/')) return false;
     if (!/^submissions\/[0-9a-f-]{36}\/files\/[a-zA-Z0-9._-]{1,160}$/i.test(pathname)) return false;
-    const metadata = await head(pathname, { access: 'private' });
+    const metadata = await head(pathname);
     if (!metadata || metadata.size < 1 || metadata.size > MAX_FILE_BYTES) return false;
     if (!ALLOWED_TYPES.has(metadata.contentType)) return false;
     if (Number(file.size) !== metadata.size || String(file.contentType) !== metadata.contentType) return false;
@@ -91,6 +91,9 @@ export default async function handler(req, res) {
 
   try {
     if (req.method === 'POST') {
+      if (process.env.PROJECT_SUBMISSIONS_ENABLED !== 'true') {
+        return send(res, 503, { error: 'Public project submissions are not open yet.' });
+      }
       const body = parseBody(req);
       const {
         id, name, url, description, contact, status, categories,
