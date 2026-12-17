@@ -56,6 +56,7 @@ export default function App() {
       {categoryProjects.filter(p => !query.trim() || [p.name,p.summary,p.description].join(' ').toLowerCase().includes(query.toLowerCase())).length===0 && <div className="empty-state">No projects are listed here yet. Try another category or check back as the directory grows.</div>}
     </main> :
     <main>
+      <section className="page-wrap section ask-guide-top"><AskGuide/></section>
       <section className="hero page-wrap compact-hero">
         <div className="hero-copy"><span className="eyebrow"><span className="live-dot"/> AN INDEPENDENT PROJECT DIRECTORY</span><h1>Explore what<br/><em>moves you.</em></h1><p>Find communities, tools, learning resources, and projects across emerging ecosystems. Start with a category. Follow what interests you.</p>
           <label className="home-search"><Search size={19}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search projects, tools, or communities..." aria-label="Search the directory"/></label>
@@ -67,7 +68,6 @@ export default function App() {
         <div className="category-grid">{categories.map(c => <button key={c.id} className="category-tile" onClick={() => {setSelectedCategory(c);setQuery('');setSortBy('featured');window.scrollTo({top:0,behavior:'smooth'});}}><span>{c.name}</span><small>{projects.filter(p=>p.categoryIds.includes(c.id)).length} listed {projects.filter(p=>p.categoryIds.includes(c.id)).length===1?'project':'projects'}</small><ArrowUpRight size={17}/></button>)}</div>
       </div></section>}
       <section className="page-wrap section network-directory" id="networks"><div className="section-heading"><div><span className="eyebrow">NETWORK DIRECTORY</span><h2>Explore networks</h2></div><p>Independent ecosystems and<br/>their associated projects.</p></div><div className="network-grid">{networks.map(n=><article className={n.featured?'network-card featured':'network-card'} key={n.id}><div className="network-card-head"><span className="network-symbol"><Network size={21}/></span>{n.featured&&<span className="flagship">PRIMARY ECOSYSTEM</span>}</div><h3>{n.name}</h3><p>{n.tagline}</p><span className="network-status">{n.status}</span></article>)}</div></section>
-      <section className="page-wrap section" id="ask-guide"><AskGuide/></section>
       <section className="guide-band" id="about"><div className="page-wrap guide-inner"><div className="guide-icon">✦</div><div><span className="eyebrow">INFORMATION WITH CONTEXT</span><h2>Explore with <em>clarity.</em></h2><p>Light of Hope Guide is an independent informational directory built around public project information. A listing is not an endorsement or verification of every project claim.</p></div><aside className="guide-note"><b>Public information only</b><span>No member accounts, private records, wallet credentials, or connections to production community databases.</span></aside></div></section>
     </main>}
     <footer className="footer"><div className="page-wrap footer-inner"><span>LIGHT OF HOPE GUIDE</span><span>Discover responsibly. Verify details with official project sources.</span></div></footer>
