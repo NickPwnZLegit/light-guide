@@ -30,17 +30,17 @@ export default function DexScanner() {
     return () => { active = false; };
   }, []);
   return <section className="dex-scanner">
-    <div className="scanner-heading"><div><span className="eyebrow">LIGHTCHAIN MAINNET · CHAIN 9200</span><h1>DEX <em>Scanner</em></h1><p>Pool discovery from Lightchain's own V2 factory. No cross-chain search results.</p></div><div className="scanner-icon"><Activity size={28}/></div></div>
+    <div className="scanner-heading"><div><span className="eyebrow">LIGHTCHAIN MAINNET · CHAIN 9200</span><h1>DEX <em>Scanner</em></h1><p>Lightchain-native pool discovery, plus clearly separated LCAI markets on Ethereum and LBank.</p></div><div className="scanner-icon"><Activity size={28}/></div></div>
     <div className="scanner-controls scanner-statusbar"><div className="scanner-meta"><span><i className="connection-dot online"/> Direct on-chain read</span><span>{data ? 'Block ' + data.blockNumber.toLocaleString() : 'Awaiting network response'}</span></div><button className="scanner-submit" type="button" onClick={load} disabled={loading}><RefreshCw size={15}/>{loading?'Refreshing':'Refresh pools'}</button></div>
     {error && <div className="scanner-error">{error}<p>Only verified Lightchain Mainnet data is accepted. The scanner will not fall back to another network.</p></div>}
     {loading && !data && <div className="scanner-empty">Reading Lightchain factory and pool contracts…</div>}
     {data && <>
       <div className="scanner-stats"><article><small>Network</small><b>Lightchain Mainnet</b></article><article><small>Factory pools</small><b>{data.totalPools.toLocaleString()}</b></article><article><small>Displayed</small><b>{data.returned}</b></article></div>
-      <div className="scanner-results-title"><b>Recently indexed pools</b><span>Latest {data.returned} of {data.totalPools}</span></div>
+      <div className="scanner-results-title"><b>Lightchain Mainnet pools</b><span>Latest {data.returned} of {data.totalPools}</span></div>
       {data.pools.length ? <div className="scanner-table-wrap"><div className="scanner-table">
         <div className="scanner-row scanner-head"><span>Pair</span><span>Reserve 0</span><span>Reserve 1</span><span>Pool</span></div>
         {data.pools.map(pool=><div className="scanner-row" key={pool.pair}><span className="scanner-pair"><b>{pool.token0.symbol} / {pool.token1.symbol}</b><small>{pool.token0.address.slice(0,8)}… / {pool.token1.address.slice(0,8)}…</small></span><span>{pool.reserve0}</span><span>{pool.reserve1}</span><a className="scanner-open" href={explorer+pool.pair} target="_blank" rel="noreferrer" aria-label="View pool on Lightchain explorer"><ExternalLink size={15}/></a></div>)}
-      </div></div> : <div className="scanner-empty"><Waves size={22}/><p>The factory responded, but no readable pools were returned.</p></div>}
+      </div></div> : <div className="scanner-empty"><Waves size={22}/><p>The factory currently reports no registered V2 pools.</p></div>}
       <p className="scanner-source">Source: <a href={explorer+data.factory} target="_blank" rel="noreferrer">Lightchain V2 factory</a> · {data.source}</p>
       <p className="scanner-source">{data.note}</p>
     </>}
@@ -54,13 +54,7 @@ export default function DexScanner() {
             markets.ethereum.status === 'unavailable' ? <p>{markets.ethereum.message}</p> :
             markets.ethereum.pools.length ? markets.ethereum.pools.map(pool=><div className="market-pool" key={pool.pairAddress}>
               <b>{pool.baseToken.symbol}/{pool.quoteToken.symbol}</b><span>{pool.dex}</span>
-              <small>{pool.priceUsd ? '<p><b>Research boundary.</b> Pool reserves are not USD prices, market capitalization, liquidity quality, or a safety assessment. Verify token contracts independently. Never enter a seed phrase or private key.</p></div>
-  </section>;
-}
-+Number(pool.priceUsd).toLocaleString(undefined,{maximumFractionDigits:8}) : 'Price unavailable'} · 24h volume {pool.volume24hUsd == null ? '—' : '<p><b>Research boundary.</b> Pool reserves are not USD prices, market capitalization, liquidity quality, or a safety assessment. Verify token contracts independently. Never enter a seed phrase or private key.</p></div>
-  </section>;
-}
-+Number(pool.volume24hUsd).toLocaleString(undefined,{maximumFractionDigits:0})}</small>
+              <small>{pool.priceUsd ? '$' + Number(pool.priceUsd).toLocaleString(undefined,{maximumFractionDigits:8}) : 'Price unavailable'} · 24h volume {pool.volume24hUsd == null ? '—' : '$' + Number(pool.volume24hUsd).toLocaleString(undefined,{maximumFractionDigits:0})}</small>
               <a href={pool.pairUrl} target="_blank" rel="noreferrer">View pool <ExternalLink size={12}/></a>
             </div>) : <p>{markets.ethereum.message}</p>}
         </article>
