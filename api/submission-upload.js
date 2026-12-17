@@ -1,15 +1,7 @@
-import { issueSignedToken, presignUrl } from '@vercel/blob';
-import { randomUUID } from 'node:crypto';
+import { handleUpload } from '@vercel/blob/client';
 
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
-const ALLOWED_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'application/pdf', 'text/plain']);
-const EXTENSIONS = {
-  'image/jpeg': 'jpg',
-  'image/png': 'png',
-  'image/webp': 'webp',
-  'application/pdf': 'pdf',
-  'text/plain': 'txt'
-};
+const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf', 'text/plain'];
 
 function send(res, status, body) {
   return res.status(status).json(body);
@@ -22,43 +14,53 @@ function validId(value) {
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store, private');
   res.setHeader('X-Content-Type-Options', 'nosniff');
-
   if (req.method !== 'POST') return send(res, 405, { error: 'Method not allowed.' });
 
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
-    const id = String(body.submissionId || '');
-    const contentType = String(body.contentType || '');
-    const size = Number(body.size);
-    const originalName = String(body.name || 'evidence').slice(0, 120);
+    const result = await handleUpload({
+      request: req,
+      body,
+      onBeforeGenerateToken: async (pathname, clientPayload) => {
+        let payload;
+        try { payload = JSON.parse(clientPayload || '{}'); }
+        catch { throw new Error('Invalid upload request.'); }
 
-    if (!validId(id)) return send(res, 400, { error: 'Invalid submission reference.' });
-    if (!ALLOWED_TYPES.has(contentType) || !Number.isInteger(size) || size < 1 || size > MAX_FILE_BYTES) {
-      return send(res, 400, { error: 'File type or size is not allowed. Each file must be 10 MB or smaller.' });
-    }
+        const id = String(payload.submissionId || '');
+        const contentType = String(payload.contentType || '');
+        const size = Number(payload.size);
+        const pathPattern = new RegExp('^submissions/' + id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '/files/[a-zA-Z0-9._-]{1,160}$');
 
-    const safeBase = originalName.replace(/[^a-zA-Z0-9._-]/g, '_').replace(/\.+/g, '.').slice(0, 80) || 'evidence';
-    const pathname = 'submissions/' + id + '/files/' + randomUUID() + '-' + safeBase + '.' + EXTENSIONS[contentType];
+        if (!validId(id) || !pathPattern.test(pathname)) throw new Error('Invalid submission upload path.');
+        if (!ALLOWED_TYPES.includes(contentType) || !Number.isInteger(size) || size < 1 || size > MAX_FILE_BYTES) {
+          throw new Error('File type or size is not allowed.');
+        }
 
-    const signedToken = await issueSignedToken({
-      pathname,
-      operations: ['put']
+        return {
+          allowedContentTypes: [contentType],
+          maximumSizeInBytes: MAX_FILE_BYTES,
+          validUntil: Date.now() + 10 * 60 * 1000,
+          addRandomSuffix: true,
+          allowOverwrite: false,
+          tokenPayload: JSON.stringify({ submissionId: id, contentType, size })
+        };
+      },
+      onUploadCompleted: async ({ blob, tokenPayload }) => {
+        let payload;
+        try { payload = JSON.parse(tokenPayload || '{}'); }
+        catch { throw new Error('Invalid upload token metadata.'); }
+
+        if (!validId(payload.submissionId) ||
+            !blob.pathname.startsWith('submissions/' + payload.submissionId + '/files/') ||
+            blob.contentType !== payload.contentType ||
+            Number(blob.size) !== Number(payload.size)) {
+          throw new Error('Uploaded file metadata did not match the authorized request.');
+        }
+      }
     });
-    const { presignedUrl } = await presignUrl(signedToken, {
-      pathname,
-      operation: 'put',
-      access: 'private',
-      validUntil: Date.now() + 10 * 60 * 1000,
-      allowedContentTypes: [contentType],
-      maximumSizeInBytes: MAX_FILE_BYTES
-    });
-
-    return send(res, 200, {
-      uploadUrl: presignedUrl,
-      file: { pathname, name: originalName, contentType, size }
-    });
+    return send(res, 200, result);
   } catch (error) {
-    console.error('private blob upload signing failed', error);
-    return send(res, 500, { error: 'Unable to authorize a secure private upload.' });
+    console.error('private Blob upload handler', error);
+    return send(res, 400, { error: error?.message || 'Unable to authorize upload.' });
   }
 }
