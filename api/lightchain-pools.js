@@ -62,8 +62,20 @@ export default async function handler(req, res) {
   try {
     const chainId = await rpc('eth_chainId');
     if (BigInt(chainId) !== 9200n) return res.status(502).json({ error: 'RPC chain identity did not match Lightchain Mainnet (9200).' });
-    const [lengthHex, blockHex] = await Promise.all([call(FACTORY, '0x574f2ba3'), rpc('eth_blockNumber')]);
-    const total = Number(word(lengthHex));
+    const [factoryCode, lengthHex, blockHex] = await Promise.all([
+      rpc('eth_getCode', [FACTORY, 'latest']),
+      call(FACTORY, '0x574f2ba3'),
+      rpc('eth_blockNumber'),
+    ]);
+    if (!factoryCode || factoryCode === '0x') {
+      throw new Error('The configured Lightchain V2 factory has no contract bytecode at the verified address.');
+    }
+    if (!/^0x[0-9a-fA-F]{64}$/.test(lengthHex)) {
+      throw new Error('The Lightchain V2 factory returned an invalid allPairsLength response.');
+    }
+    const totalBig = word(lengthHex);
+    if (totalBig > 1000000n) throw new Error('Factory pool count exceeded the safety limit.');
+    const total = Number(totalBig);
     const from = Math.max(0, total - MAX_PAIRS);
     const indices = Array.from({ length: total - from }, (_, i) => from + i);
     const pairs = [];
@@ -83,6 +95,7 @@ export default async function handler(req, res) {
     return res.status(200).json({
       network: 'Lightchain Mainnet', chainId: 9200, factory: FACTORY,
       blockNumber: Number(BigInt(blockHex)), totalPools: total, returned: rows.length,
+      diagnostics: { factoryCodeBytes: (factoryCode.length - 2) / 2, allPairsLengthRaw: lengthHex },
       pools: rows.reverse(),
       source: 'Lightchain V2 factory and pool contracts (read-only on-chain calls)',
       note: 'Reserves are raw pool balances, not USD prices, valuations, or investment advice.',
