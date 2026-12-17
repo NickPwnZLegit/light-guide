@@ -215,3 +215,8 @@ a.scanner-row:hover{background:rgba(98,216,244,.06)}
 .review-actions button:first-child{border-color:rgba(100,230,170,.35);color:var(--green)}
 .review-actions button:last-child{border-color:rgba(255,120,120,.3);color:#ff9b9b}
 @media(max-width:700px){.reviewer-role{grid-template-columns:1fr}.review-card dl{grid-template-columns:1fr;gap:4px}.review-card dd{margin-bottom:8px}.review-card-head{flex-direction:column}}
+
+
+/* Remove oversized decorative glow bubbles from category buttons */
+.category-tile::before{content:none;display:none}
+.category-tile:hover::before{opacity:0;transform:none}
