@@ -62,10 +62,6 @@ export default function App() {
         <label className="home-search"><Search size={19}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search projects, tools, or communities..." aria-label="Search the directory"/></label>
       </section>
       </section>
-      <section className="discovery-strip">
-        <div className="discovery-copy"><span className="eyebrow">YOUR NEXT DISCOVERY STARTS HERE</span><h1>Explore what <em>moves you.</em></h1><p>Find communities, tools, learning resources, and projects across the Lightchain ecosystem.</p></div>
-        <label className="home-search"><Search size={19}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search projects, tools, or communities..." aria-label="Search the directory"/></label>
-      </section>
       {query.trim() ? <section className="page-wrap section search-results"><div className="section-heading"><div><span className="eyebrow">DIRECTORY SEARCH</span><h2>Matching projects</h2></div><span className="result-count">{searchResults.length} results</span></div><div className="project-grid">{searchResults.map(p=><ProjectCard key={p.id} project={p} networkName={networkById(p.networkId)?.name} onOpen={()=>openProject(p)}/>)}</div>{!searchResults.length && <div className="empty-state">No matches yet. Try a broader search or browse a category below.</div>}</section> :
       <section className="category-band" id="categories"><div className="page-wrap section category-home"><div className="section-heading"><div><span className="eyebrow">FIND YOUR STARTING POINT</span><h2>Browse categories</h2></div><p>Choose a subject to see only<br/>the projects that belong there.</p></div>
         <div className="category-grid">{categories.map(c => <button key={c.id} className={"category-tile category-" + c.id} onClick={() => {setSelectedCategory(c);setQuery('');setSortBy('featured');window.scrollTo({top:0,behavior:'smooth'});}}>
