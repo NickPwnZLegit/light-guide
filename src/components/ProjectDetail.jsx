@@ -15,7 +15,7 @@ export default function ProjectDetail({ project, network, categories, onBack }) 
         <h2>Explore categories</h2><div className="chips">{projectCategories.map(c => <span className="chip" key={c.id}>{c.name}</span>)}</div>
       </article>
       <aside className="panel link-panel"><h3>Continue exploring</h3><p>Visit the project's destination for its latest information and experiences.</p>
-        {project.website && <a className="primary-link" href={project.website} target="_blank" rel="noreferrer">Visit project <ExternalLink size={16}/></a>}
+        {project.website && <a className="primary-link" href={project.website} target="_blank" rel="noreferrer">{project.websiteLabel || 'Visit project'} <ExternalLink size={16}/></a>}
         {project.documentation && <a className="secondary-link" href={project.documentation} target="_blank" rel="noreferrer">Official documentation <ExternalLink size={15}/></a>}
         <p className="fineprint">Project descriptions are informational. Check the official destination for current details. Development plans are not guarantees of delivery.</p>
       </aside>
