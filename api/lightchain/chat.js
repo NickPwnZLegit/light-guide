@@ -14,7 +14,7 @@ export default async function handler(req, res) {
   if (!apiKey) return res.status(503).json({ error: "Lightchain AI is not configured yet." });
 
   try {
-    const { model, messages } = req.body || {};
+    const { model, messages, conversation_id } = req.body || {};
     if (typeof model !== "string" || !model.trim() || !Array.isArray(messages) || messages.length < 1 || messages.length > MAX_MESSAGES) {
       return res.status(400).json({ error: "Choose an available model and provide a short conversation." });
     }
@@ -22,7 +22,7 @@ export default async function handler(req, res) {
     let totalChars = 0;
     const safeMessages = [];
     for (const message of messages) {
-      if (!message || !["system", "user", "assistant"].includes(message.role) || typeof message.content !== "string") {
+      if (!message || !["system", "developer", "user", "assistant"].includes(message.role) || typeof message.content !== "string") {
         return res.status(400).json({ error: "Messages must contain supported text roles and string content." });
       }
       if (message.content.length > MAX_MESSAGE_CHARS) {
@@ -57,7 +57,7 @@ export default async function handler(req, res) {
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ model, messages: safeMessages }),
+      body: JSON.stringify({ model, messages: safeMessages, ...(typeof conversation_id === "string" && conversation_id.length <= 64 ? { conversation_id } : {}) }),
       signal: AbortSignal.timeout(120000),
     });
     const payload = await response.json().catch(() => ({}));
