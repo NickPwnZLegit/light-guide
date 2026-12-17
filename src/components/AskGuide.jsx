@@ -13,6 +13,7 @@ export default function AskGuide() {
   const [error, setError] = useState('');
   const [job, setJob] = useState(null);
   const bottomRef = useRef(null);
+  const conversationId = useRef('guide-' + (window.crypto?.randomUUID?.() || Date.now()));
 
   async function loadModels() {
     setStatus('loading');
@@ -48,7 +49,7 @@ export default function AskGuide() {
       const response = await fetch('/api/lightchain/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ model, messages: [{ role: 'system', content: SYSTEM_PROMPT }, ...next], conversation_id: 'guide-' + (window.crypto?.randomUUID?.() || Date.now()) }),
+        body: JSON.stringify({ model, messages: [{ role: 'system', content: SYSTEM_PROMPT }, ...next], conversation_id: conversationId.current }),
       });
       const data = await response.json();
       if (!response.ok) {
