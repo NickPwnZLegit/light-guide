@@ -4,7 +4,7 @@ export const networks = [
     id:'lightchain',
     name:'Lightchain',
     tagline:'The primary ecosystem directory for approved Lightchain dApps, tools, and infrastructure.',
-    description:'The Guide prioritizes Lightchain. Public listings are sourced from the official Lightchain dApp Hub or added after explicit Lightchain approval. Official hub presence is a directory-source status, not a security audit or endorsement.',
+    description:'The Guide prioritizes Lightchain. Current official Lightchain dApp Hub entries may be listed. New projects require explicit approval from both the Guide developer and Lightchain before publication. Official hub presence is a directory-source status, not a security audit or endorsement.',
     status:'Primary ecosystem',
     approval:'Official Lightchain dApp Hub source',
     website:'https://hub.lightchain.ai/',
