@@ -19,11 +19,19 @@ The scanner must show only pools and assets verified on Lightchain. Generic DEX 
 
 ## Safety and privacy
 
-The Guide is informational. It does not connect wallets, sign transactions, custody assets, or request private keys or seed phrases. Listings do not imply an audit or endorsement. Verify project domains, contracts, and status through official sources.
+The Guide is informational. Optional admin sign-in uses a wallet message. The Guide never requests transactions, custody, private keys or seed phrases. Listings do not imply an audit or endorsement. Verify project domains, contracts, and status through official sources.
 
 ## Lightchain AI
 
 Ask the Guide uses the Lightchain Developer API through server-side Vercel functions. API secrets must remain server-side and must never be committed or exposed in browser code.
+
+### Admin AI configuration
+
+- Set server-only GUIDE_AI_WALLETS to a JSON object mapping stable, unique person IDs to arrays of approved public EOA addresses. Group all of one person's wallets under one ID. An empty object locks everyone out. Remove an address to revoke access. Submission reviewer credentials grant no AI privileges.
+- Set GUIDE_AI_ORIGIN to the exact HTTPS origin without trailing slash for a custom domain. Otherwise use the deployment URL from VERCEL_URL. Signatures expire after five minutes and sessions after fifteen. Keep LIGHTCHAIN_API_KEY and the private BLOB_READ_WRITE_TOKEN server-side. Changing the Blob credential invalidates sessions and changes quota IDs.
+- Enable QR or mobile pairing with VITE_REOWN_PROJECT_ID for the Guide origin. Browser wallets work independently. Connect first to copy the public address. Only approved addresses can proceed to personal_sign. Balance reads use the Mainnet RPC (9200) and never pay for inference.
+- Five submitted AI questions per person per UTC day. Reservations include unsupported questions and downstream failures. Directory searches remain free. Private Blob stores single-use nonce records plus daily pseudonymous counts and aggregate Guide topic frequencies. Review retention of guide-ai/nonces and guide-ai/days periodically. No raw questions or answers are saved by this feature. The inference provider receives supported questions. Admin suggestions rank existing records only.
+- Run node --test and npm run build. Check signed access on a protected deployment with an approved test wallet before release.
 
 ## Development
 
@@ -39,3 +47,4 @@ npm run preview
 ## Program and ownership
 
 Confirm applicable Lightchain hackathon/program requirements for repository ownership, licensing, and transfer before treating the repository as a final submission.
+

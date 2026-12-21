@@ -1,0 +1,78 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {Wallet} from 'ethers';
+import {login,authorize,usage,balance} from '../lib/guide.js';
+import chat from '../api/lightchain/chat.js';
+import models from '../api/lightchain/models.js';
+
+function store() {
+  const files=new Map();
+  return {
+    async get(key) {
+      const row=files.get(key);
+      return row && {stream:row.value,blob:{etag:row.etag}};
+    },
+    async put(key,value,opt) {
+      assert.equal(opt.access,'private');
+      const row=files.get(key);
+      if (row && (!opt.ifMatch || row.etag!==opt.ifMatch)) throw Error('conflict');
+      files.set(key,{value,etag:String(Number(row?.etag||0)+1)});
+    }
+  };
+}
+const headers={host:'guide.example',origin:'https://guide.example'};
+const response=()=>({setHeader(){},status(s){this.code=s;return this},json(data){this.data=data}});
+test('both public entry points deny direct calls',async()=>{
+  for (const handler of [chat,models]) {
+    const res=response();
+    await handler({headers,method:handler===chat?'POST':'GET'},res);
+    assert.equal(res.code,403);
+  }
+});
+test('signatures, nonce replay, revocation, multiple wallets and domain isolation',async()=>{
+  const a=Wallet.createRandom(),b=Wallet.createRandom(),unknown=Wallet.createRandom();
+  process.env.GUIDE_AI_WALLETS=JSON.stringify({admin:[a.address,b.address]});
+  process.env.GUIDE_AI_ORIGIN=headers.origin;
+  process.env.BLOB_READ_WRITE_TOKEN='local-mock-only';
+  const db=store();
+  assert.equal(await login({headers,body:{address:unknown.address}},db),null);
+  const ids=[];
+  for (const wallet of [a,b]) {
+    const {challenge,message}=await login({headers,body:{address:wallet.address}},db);
+    const body={challenge,signature:await unknown.signMessage(message)};
+    assert.equal(await login({headers,body},db),null);
+    body.signature=await wallet.signMessage(message);
+    const {token}=await login({headers,body},db);
+    await assert.rejects(login({headers,body},db),/conflict/);
+    const req={headers:{...headers,authorization:'Bearer '+token}};
+    ids.push(authorize(req,response()).id);
+    assert.equal(authorize({headers:{...req.headers,host:'other.example'}},response()),null);
+    req.headers.authorization+='x';
+    assert.equal(authorize(req,response()),null);
+    req.headers.authorization='Bearer '+token;
+    const saved=process.env.GUIDE_AI_WALLETS;
+    delete process.env.GUIDE_AI_WALLETS;
+    assert.equal(authorize(req,response()),null);
+    process.env.GUIDE_AI_WALLETS=saved;
+  }
+  assert.equal(ids[0],ids[1]);
+});
+test('parallel reservations admit five per person per UTC date and rank topics',async()=>{
+  const db=store(), day=new Date('2026-12-21T23:59:59Z');
+  const results=await Promise.all(Array.from({length:12},()=>usage('person','DEX Scanner',db,day)));
+  assert.equal(results.filter(r=>r.accepted).length,5);
+  assert.equal((await usage('person',null,db,day)).remaining,0);
+  assert.equal((await usage('other',null,db,day)).remaining,5);
+  assert.deepEqual((await usage('other',null,db,day)).topics,[['DEX Scanner',5]]);
+  assert.equal((await usage('person',null,db,new Date(+day+1000))).remaining,5);
+});
+test('balance checks chain, retains precision, rejects testnet',async t=>{
+  let chain=9200;
+  t.mock.method(globalThis,'fetch',async(url,options)=>{
+    const {method}=JSON.parse(options.body);
+    return Response.json({result:method==='eth_chainId'?'0x'+chain.toString(16):'0xde0b6b3a7640001'});
+  });
+  assert.equal(await balance('wallet'),'1.000000000000000001');
+  chain=8200;
+  await assert.rejects(balance('wallet'),/Wrong network/);
+});

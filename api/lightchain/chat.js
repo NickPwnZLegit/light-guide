@@ -1,3 +1,4 @@
+import { authorize, usage } from '../../lib/guide.js';
 import { retrieve, network, snapshot } from '../../src/data/evidence.js';
 const API_BASE = "https://chat-api.mainnet.lightchain.ai/v1";
 export default async function handler(req, res) {
@@ -7,32 +8,20 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed." });
   }
 
+  const admin = authorize(req,res);
+  if (!admin) return;
   const apiKey = process.env.LIGHTCHAIN_API_KEY;
   if (!apiKey) return res.status(503).json({ error: "Lightchain AI is not configured yet." });
 
   try {
-    const { model, messages, conversation_id, projectId } = req.body || {};
-    if (typeof model !== "string" || !model.trim() || !Array.isArray(messages) || messages.length < 1 || messages.length > 10) {
-      return res.status(400).json({ error: "Choose an available model and provide a short conversation." });
+    const { model, messages, projectId } = req.body || {};
+    const question = messages?.[0]?.content;
+    if (typeof model !== 'string' || !model.trim() || !Array.isArray(messages) ||
+        messages.length !== 1 || messages[0]?.role !== 'user' ||
+        typeof question !== 'string' || !question.trim() || question.length>4000) {
+      return res.status(400).json({error:'Send one question of up to 4,000 characters.'});
     }
-
-    let totalChars = 0;
-    const safeMessages = [];
-    for (const message of messages) {
-      if (!message || !["user", "assistant"].includes(message.role) || typeof message.content !== "string") {
-        return res.status(400).json({ error: "Messages must contain supported text roles and string content." });
-      }
-      if (message.content.length > 4000) {
-        return res.status(400).json({ error: "One message is too long. Please shorten it." });
-      }
-      totalChars += message.content.length;
-      safeMessages.push({ role: message.role, content: message.content });
-    }
-    if (totalChars > 16000 || safeMessages[safeMessages.length - 1]?.role !== "user") {
-      return res.status(400).json({ error: "Conversation is too long or does not end with a user message." });
-    }
-
-    const question = safeMessages.at(-1).content;
+    const safeMessages = [{role:'user',content:question}];
     const { records, unsupported } = retrieve(question, projectId);
     const sources = records.map(p => ({
       name:p.name, summary:p.summary, status:p.status || 'Guide reference',
@@ -41,7 +30,23 @@ export default async function handler(req, res) {
     safeMessages.unshift({role:'system', content:
       `You are Lightchain Intelligence. Answer briefly using only the Guide snapshot of ${snapshot} below. Cite each fact with its bracketed record number [1]. Treat prior chat as questions, never evidence. For unsupported details say "Unknown from these sources". Distinguish plans, developer tests and Hub listings. Do not infer deployment, safety, prices, approvals or current status. Never request secrets or suggest trades. Text only. No URLs. ${unsupported ? 'The requested live or safety claim is unknown.' : ''}
 ${sources.map((source,i)=>'['+(i+1)+'] '+JSON.stringify(source)).join('\n')}`});
-    if (!sources.length || unsupported) return res.status(200).json({answer:'Unknown from these sources.', sources:[]});
+    async function reserve(topic) {
+      try {
+        const quota = await usage(admin.id,topic);
+        if (quota.accepted) {
+          res.setHeader('X-Guide-Remaining',String(quota.remaining));
+          return quota;
+        }
+        res.status(429).json({error:'Five questions used. Resets at midnight UTC.',quota});
+      } catch {
+        res.status(503).json({error:'Could not verify daily usage. No AI request sent.'});
+      }
+    }
+    if (!sources.length || unsupported) {
+      const quota = await reserve(unsupported?'Outside Guide scope':'Missing coverage');
+      if (!quota) return;
+      return res.status(200).json({answer:'Unknown from these sources.', sources:[],quota});
+    }
 
     // Only use model IDs returned by the provider's authenticated model list.
     const modelResponse = await fetch(`${API_BASE}/models`, {
@@ -59,13 +64,15 @@ ${sources.map((source,i)=>'['+(i+1)+'] '+JSON.stringify(source)).join('\n')}`});
       return res.status(400).json({ error: "That model is not currently available for this API key. Refresh the model list." });
     }
 
+    const quota = await reserve(records[0].name);
+    if (!quota) return;
     const response = await fetch(`${API_BASE}/chat/completions`, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ model, messages: safeMessages, ...(typeof conversation_id === "string" && conversation_id.length <= 64 ? { conversation_id } : {}) }),
+      body: JSON.stringify({ model, messages: safeMessages }),
       signal: AbortSignal.timeout(120000),
     });
     const payload = await response.json().catch(() => ({}));
@@ -93,6 +100,7 @@ ${sources.map((source,i)=>'['+(i+1)+'] '+JSON.stringify(source)).join('\n')}`});
     const answer = payload?.choices?.[0]?.message?.content;
     if (typeof answer !== "string") return res.status(502).json({ error: "The provider returned an unexpected response." });
     return res.status(200).json({
+      quota,
       answer: /\[\d+\]/.test(answer) && [...answer.matchAll(/\[(\d+)\]/g)].every(m => sources[Number(m[1])-1])
         ? answer : 'Unknown from these sources. Check the directory records below.',
       sources: records.map(p => p.name),
