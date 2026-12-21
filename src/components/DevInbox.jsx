@@ -1,3 +1,4 @@
+import Rewards from './Rewards';
 import React,{useEffect,useRef,useState} from 'react';
 import {Bell,RefreshCw} from 'lucide-react';
 import {signedReply} from './guideWallet';
@@ -79,5 +80,6 @@ export default function DevInbox({connection}) {
         <button disabled={busy || !drafts[row.id]?.trim()} onClick={()=>reply(row)}>Sign &amp; reply · Free</button>
       </article>)}
     </section>}
+    {board?.rewards?.length>0 && <Rewards pools={board.rewards}/>}
   </section>;
 }

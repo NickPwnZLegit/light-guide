@@ -25,3 +25,11 @@
 .dev-inbox header button:first-child{flex:1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}
 .dev-inbox header span{margin-left:auto;background:#163f43;color:#97ffe0;padding:4px 8px;border-radius:18px;font-size:12px}
 .dev-inbox .qa-list article p,.dev-inbox p{color:#f0efff;font-size:14px}
+.dev-rewards{margin-top:12px;padding:14px;border:1px solid #62dbc64a;border-radius:12px;background:#0c152b}
+.dev-rewards summary{font-weight:700;color:#92f6da;cursor:pointer}
+.dev-rewards select{width:100%;padding:10px;color:#eeeaff;background:#24284a;border:1px solid #716cac;border-radius:9px}
+.dev-rewards dl{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:13px}
+.dev-rewards dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;color:#94f3df}
+.dev-rewards h5{font-size:13px;margin:14px 0 4px}
+.dev-rewards button{margin:4px 6px 4px 0}
+.reward-demo{border-top:1px solid #8d80dc;margin-top:14px;padding-top:14px;color:#e3dbff}

@@ -91,3 +91,14 @@ test('wallet inbox filters answered threads and respects project reassignment',a
   assert.deepEqual((await inbox(next)).items.map(r=>r.project),['pwnz','pwnz']);
   assert.equal((await inbox(wallet)).assigned,false);
 });
+test('inbox counts each confirmed question once even after a free reply',async()=>{
+ const db=store(),path='guide-questions/v1/'+project+'.json';
+ db.list=async()=>({blobs:[{pathname:path}]});
+ const row={payment:'0x'+'ab'.repeat(32),created:100,reply:{text:'Answer'}};
+ await db.put(path,JSON.stringify([row,row]),{access:'private'});
+ const board=await questions({action:'inbox',wallet:dev.address},db,env);
+ assert.equal(board.rewards[0].project,project);
+ assert.equal(board.rewards[0].count,1);
+ assert.equal(board.rewards[0].earned,'97500000000000');
+ assert.equal(board.items.length,0);
+});
