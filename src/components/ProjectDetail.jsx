@@ -15,7 +15,7 @@ export default function ProjectDetail({ project, network, categories, onBack }) 
         <h2><Compass size={19}/> Development direction</h2><ul>{project.planned.map(x => <li key={x}>{x}</li>)}</ul>
         <h2>Explore categories</h2><div className="chips">{projectCategories.map(c => <span className="chip" key={c.id}>{c.name}</span>)}</div>
       </article>
-      <aside className="panel link-panel"><h3>Continue exploring</h3><a className="secondary-link" href="#ask-project" onClick={e=>{e.preventDefault();document.getElementById("ask-guide")?.scrollIntoView()}}>Ask the AI Guide ↓</a><p>Visit the project's destination for its latest information and experiences.</p>
+      <aside className="panel link-panel"><h3>Continue exploring</h3><a className="secondary-link" href="#ask-project" onClick={e=>{e.preventDefault();document.getElementById("ask-guide")?.scrollIntoView()}}>Ask the AI Guide ↓</a><p>{project.website ? 'Visit the project for the latest information.' : 'This preview entry has no external project link.'}</p>
         {project.website && <a className="primary-link" href={project.website} target="_blank" rel="noreferrer">{project.websiteLabel || 'Visit project'} <ExternalLink size={16}/></a>}
         {project.documentation && <a className="secondary-link" href={project.documentation} target="_blank" rel="noreferrer">Official documentation <ExternalLink size={15}/></a>}
         <AskDevs key={project.id} project={project.id}/>

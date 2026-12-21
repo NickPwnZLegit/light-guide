@@ -1,10 +1,11 @@
+import JobProof from './JobProof';
 import DevInbox from './DevInbox';
 import WalletBalances from './WalletBalances';
 import React, { useEffect, useRef, useState } from 'react';
 import { connectGuide, signIn, pairingEnabled } from './guideWallet';
 import { Evidence } from './Intelligence';
 import { retrieve } from '../data/evidence';
-import { Bot, Send, RefreshCw, ShieldCheck, ExternalLink } from 'lucide-react';
+import { Bot, Send, RefreshCw } from 'lucide-react';
 
 export default function AskGuide({project,onOpen}) {
   const [useAI,setUseAI] = useState(false);
@@ -88,7 +89,7 @@ export default function AskGuide({project,onOpen}) {
     setError('');
     setJob(null);
     if (!useAI && (!records.length || unsupported)) return reply('Unknown from these sources. The Guide cannot verify live claims or assess safety.');
-    if (!useAI) return reply('Matching directory information. Other details are unconfirmed.');
+    if (!useAI) return reply(records[0].summary+' [1]');
     setLoading(true);
     try {
       const response = await fetch('/api/lightchain/chat', {
@@ -108,7 +109,7 @@ export default function AskGuide({project,onOpen}) {
         throw err;
       }
       reply(data.answer,true,data.developerSources);
-      setJob(data.lightchain || null);
+      setJob(data.lightchain ? {...data.lightchain,input:text,project:project?.id||null,answer:data.answer,sources:data.sources,received:new Date().toISOString()} : null);
     } catch (err) {
       if (currentVersion!==version.current) return;
       reply("AI unavailable. Here are the directory records.");
@@ -155,7 +156,7 @@ export default function AskGuide({project,onOpen}) {
       </div>}
       <div className="guide-choice">
         {session && <label><input type="checkbox" checked={useAI} disabled={!model || loading} onChange={e=>setUseAI(e.target.checked)}/> Use Lightchain AI · sends text to the Mainnet API and counts topics for Guide suggestions</label>}
-        {(project?['What does this project do?', 'What is planned?']:['Mainnet vs Testnet','Gaming communities','How do I submit?']).map(q=><button key={q} onClick={()=>setDraft(q)}>{q}</button>)}
+        {(project?['What does this project do?', 'What is planned?']:['What is the difference between Lightchain Mainnet and Testnet?','Gaming communities','How do I submit?']).map(q=><button key={q} onClick={()=>setDraft(q)}>{q}</button>)}
       </div>
       <div className="ask-guide-messages" aria-live="polite">
         {messages.length === 0 && <div className="ask-guide-empty"><Bot size={30}/><b>Your questions start here.</b><span>Ask about a listed project, a blockchain concept, or how to get started exploring an ecosystem.</span></div>}
@@ -164,7 +165,7 @@ export default function AskGuide({project,onOpen}) {
         <div ref={bottomRef}/>
       </div>
       {error && <div className="ask-guide-error" role="alert">{error}</div>}
-      {job && <div className="job-proof"><ShieldCheck size={16}/><span>Lightchain job submitted</span>{job.job_id && <code>{job.job_id}</code>}{job.tx_hash && <a href={`https://mainnet.lightscan.app/tx/${job.tx_hash}`} target="_blank" rel="noreferrer">View transaction <ExternalLink size={12}/></a>}</div>}
+      {job && <JobProof job={job}/>}
       <form className="ask-guide-form" onSubmit={sendMessage}><textarea value={draft} onChange={e => setDraft(e.target.value)} placeholder="Ask a question about a project or technology…" rows={2} maxLength={4000} disabled={loading}/><button type="submit" disabled={!draft.trim() || (useAI && (!model || !session || status!=='ready' || (quota?.remaining===0 && quota.day===new Date().toISOString().slice(0,10)))) || loading} aria-label="Send question"><Send size={17}/></button></form>
       <p className="ask-guide-disclaimer">Mainnet integration preview. AI responses can be inaccurate and are not endorsements. Do not enter secrets, wallet credentials, or private information. Requests may consume the API key's prepaid LCAI balance.</p>
     </div>

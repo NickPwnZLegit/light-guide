@@ -35,7 +35,7 @@ export default function ReviewerPortal() {
   return <section className="reviewer-page">
     <div className="submission-heading"><span className="eyebrow">RESTRICTED ACCESS</span><h1>Project <em>review queue.</em></h1><p>Independent review roles. Each role can record one immutable decision per submission. Both approvals are required before a project can be considered approved.</p></div>
     <div className="reviewer-login">
-      <div className="reviewer-role"><label>Reviewer role<select value={role} onChange={e=>{setRole(e.target.value);setSubmissions([]);setMessage('');setError('');}}><option value="developer">Guide Developer</option><option value="lightchain">Lightchain Reviewer</option></select></label><label>Private access token<input type="password" autoComplete="off" value={token} onChange={e=>setToken(e.target.value)} placeholder="Paste your reviewer token"/></label><button className="scanner-submit" type="button" onClick={load} disabled={busy||!token.trim()}><LockKeyhole size={16}/> {busy?'Checking…':'Unlock review queue'}</button></div>
+      <div className="reviewer-role"><label>Reviewer role<select disabled={busy} value={role} onChange={e=>{setRole(e.target.value);setToken("");setNotes({});setSubmissions([]);setMessage('');setError('');}}><option value="developer">Guide Developer</option><option value="lightchain">Lightchain Reviewer</option></select></label><label>Private access token<input type="password" autoComplete="off" disabled={busy} value={token} onChange={e=>{setToken(e.target.value);setSubmissions([]);setNotes({});}} placeholder="Paste your reviewer token"/></label><button className="scanner-submit" type="button" onClick={load} disabled={busy||!token.trim()}><LockKeyhole size={16}/> {busy?'Checking…':'Unlock review queue'}</button></div>
     </div>
     {message&&<p className="reviewer-message">{message}</p>}{error&&<p className="submission-error">{error}</p>}
     <div className="reviewer-list">{submissions.map(item=><article className="review-card" key={item.id}>
@@ -49,3 +49,4 @@ export default function ReviewerPortal() {
     <aside className="submission-policy"><ShieldCheck size={20}/><p><b>Evidence review is not automatic.</b><br/>Reviewers must independently confirm the Lightchain deployment or integration. A valid-looking address and transaction hash alone do not prove that a project belongs to Lightchain. This portal records reviewer decisions but does not independently verify contracts.</p></aside>
   </section>;
 }
+

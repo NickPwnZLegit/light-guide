@@ -54,3 +54,7 @@
 .loh-asset dd{margin:5px 0 12px;font-family:monospace}
 .wallet-holdings .loh-buy{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 14px;border-radius:12px;background:#88f5d9;color:#062628;font-weight:750;text-decoration:none;text-align:center}
 .loh-buy:hover{filter:brightness(1.1)}
+.proof-card{margin:12px;padding:14px;background:#112b38;border:1px solid #477489;border-radius:12px;color:#c7eee6;font-size:14px;overflow-wrap:anywhere}
+.proof-card summary,.proof-card button{cursor:pointer}
+.proof-card button{background:#8be2d4;color:#112038;border:0;border-radius:8px;padding:10px;font:inherit}
+.proof-card a{color:#87ecff}

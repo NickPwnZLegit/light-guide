@@ -1,3 +1,4 @@
+import {jobProof} from '../../src/data/proof.js';
 import { developerEvidence } from '../../lib/questions.js';
 import * as blob from '@vercel/blob';
 import { authorize, usage } from '../../lib/guide.js';
@@ -110,7 +111,7 @@ ${sources.map((source,i)=>'['+(i+1)+'] '+JSON.stringify(source)).join('\n')}`});
       answer: /\[\d+\]/.test(answer) && [...answer.matchAll(/\[(\d+)\]/g)].every(m => Number(m[1])>=1 && Number(m[1])<=sources.length+replies.length)
         ? answer : 'Unknown from these sources. Check the directory records below.',
       sources: records.map(p => p.name),
-      lightchain: payload.lightchain || null,
+      lightchain: jobProof(payload,model),
     });
   } catch (error) {
     const timedOut = error?.name === "TimeoutError";

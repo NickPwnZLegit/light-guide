@@ -1,0 +1,19 @@
+import React from 'react';
+import {ShieldCheck,ExternalLink} from 'lucide-react';
+
+export default function JobProof({job}) {
+  function download() {
+    const url=URL.createObjectURL(new Blob([JSON.stringify(job,null,2)],{type:'application/json'}));
+    const a=document.createElement('a');
+    a.href=url; a.download='guide-inference.json'; a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  return <details className="proof-card">
+    <summary><ShieldCheck size={16}/> Mainnet inference · {job.model}</summary>
+    <p>Review the question before sharing this record.</p>
+    <p>{job.input}</p>
+    {job.job_id && <p>Job ID <code>{job.job_id}</code></p>}
+    {job.tx_hash && <p><a href={'https://mainnet.lightscan.app/tx/'+job.tx_hash} target="_blank" rel="noreferrer">View transaction <ExternalLink size={13}/></a></p>}
+    <button type="button" onClick={download}>Download inference record</button>
+  </details>;
+}

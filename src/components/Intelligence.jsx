@@ -14,8 +14,9 @@ export function Evidence({records,onOpen,replies=[]}) {
     <strong>[{i+1}] {p.name}</strong>
     <p>{p.summary}</p>{p.planned && <p>Plans · {p.planned.join(" ")}</p>}
     <small>{network(p)} · {p.sourceLabel || 'Guide notes'} · Snapshot {snapshot}</small>
+    {p.website && p.sourceUrl && <a href={p.website} target="_blank" rel="noreferrer">Project website ↗</a>}
     {p.id && <button onClick={()=>onOpen(p)}>View record →</button>}
-    {(p.sourceUrl || p.route || p.website) && <a href={p.sourceUrl || p.route || p.website}>{p.sourceUrl?'Hub':p.route?'Open tool':'Explorer'} ↗</a>}
+    {(p.sourceUrl || p.route || p.website) && <a href={p.sourceUrl || p.route || p.website}>{p.sourceUrl?'Hub':p.route?'Open tool':'Network documentation'} ↗</a>}
   </article>)}{replies.map((r,i)=><article key={r.id}>
     <strong>[{records.length+i+1}] {r.name} · Developer reply</strong>
     <small>{r.date} · UTC</small><p>{r.excerpt}</p>
