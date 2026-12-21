@@ -76,3 +76,25 @@ test('balance checks chain, retains precision, rejects testnet',async t=>{
   chain=8200;
   await assert.rejects(balance('wallet'),/Wrong network/);
 });
+
+import balances from '../api/lightchain/balances.js';
+import {loh,lcai} from '../src/data/assets.js';
+test('public wallet reads only fixed assets with token-specific precision and independent errors',async t=>{
+  const wallet=Wallet.createRandom().address;
+  t.mock.method(globalThis,'fetch',async(url,options)=>{
+    const {method,params}=JSON.parse(options.body);
+    const cronos=url.includes('cronos');
+    if (url.includes('lightchain')) throw Error('Offline');
+    if (method==='eth_chainId') return Response.json({result:cronos?'0x19':'0x1'});
+    assert.equal(method,'eth_call');
+    assert.equal(params[0].to,cronos?loh:lcai);
+    if (params[0].data==='0x313ce567') return Response.json({result:cronos?'0x2':'0x3'});
+    assert.equal(params[0].data,'0x70a08231'+wallet.slice(2).padStart(64,'0'));
+    return Response.json({result:'0x7b'});
+  });
+  const res=response();
+  await balances({method:'POST',body:{address:wallet}},res);
+  assert.deepEqual(res.data,{mainnet:null,ethereum:'0.123',cronos:'1.23'});
+  await balances({method:'POST',body:{address:'invalid'}},res);
+  assert.equal(res.code,400);
+});

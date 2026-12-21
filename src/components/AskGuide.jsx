@@ -1,3 +1,4 @@
+import WalletBalances from './WalletBalances';
 import React, { useEffect, useRef, useState } from 'react';
 import { connectGuide, signIn, pairingEnabled } from './guideWallet';
 import { Evidence } from './Intelligence';
@@ -17,7 +18,7 @@ export default function AskGuide({project,onOpen}) {
   const bottomRef = useRef(null);
   const [session,setSession] = useState(null);
   const [quota,setQuota] = useState(null);
-  const [balance,setBalance] = useState(null);
+
   const [connection,setConnection] = useState(null);
   const version = useRef(0);
   async function connect(pair) {
@@ -30,7 +31,7 @@ export default function AskGuide({project,onOpen}) {
     version.current++;
     if (connection?.pair && connection.wallet.session) connection.wallet.disconnect().catch(()=>{});
     setConnection(null);
-    setSession(null); setQuota(null); setBalance(null); setUseAI(false);
+    setSession(null); setQuota(null); setUseAI(false);
     setModels([]); setModel(''); setStatus('locked'); setLoading(false);
     setError(''); setMessages([]); setDraft(''); setJob(null);
   }
@@ -59,7 +60,7 @@ export default function AskGuide({project,onOpen}) {
       if (version.current!==currentVersion) return;
       if (response.status===403 && session) { disconnect(); setError(data.error); return; }
       if (!response.ok) throw new Error(data.error || 'Model discovery is unavailable.');
-      setQuota(data.quota); setBalance(data.lcai);
+      setQuota(data.quota);
       const available = Array.isArray(data.data) ? data.data : [];
       setModels(available); if(!available.length) setUseAI(false);
       setModel(current => available.some(item => item.id === current) ? current : (available[0]?.id || ''));
@@ -125,7 +126,7 @@ export default function AskGuide({project,onOpen}) {
     <div className="ask-guide-panel">
       <div className="guide-choice">
         {session ? <>
-          <strong>{session.address.slice(0,6)}…{session.address.slice(-4)} · {balance===null?'Balance unavailable':balance+' LCAI'} · Mainnet</strong>
+          <strong>{session.address.slice(0,6)}…{session.address.slice(-4)} · Admin</strong>
           {quota && <span>{quota.remaining} of 5 AI questions left · resets 00:00 UTC</span>}
           <button onClick={disconnect}>Sign out</button>
         </> : connection ? <>
@@ -137,8 +138,9 @@ export default function AskGuide({project,onOpen}) {
           <button disabled={loading || status==='loading'} onClick={()=>connect(false)}>Connect browser wallet</button>
           {pairingEnabled && <button disabled={loading || status==='loading'} onClick={()=>connect(true)}>WalletConnect</button>}
         </>}
-        <span>Sign a login message only. The project pays for AI.</span>
+        <span>Connect to view balances via public network providers. Only admins sign a login message. The project pays for AI.</span>
       </div>
+      {connection && <WalletBalances key={connection.address} address={connection.address}/>}
       {quota?.topics?.length>0 && <div className="guide-choice">
         <b>Today’s Guide topics</b>
         {quota.topics.map(([name,count])=>{

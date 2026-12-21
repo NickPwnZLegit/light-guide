@@ -37,3 +37,9 @@
 .steps,.guide-choice{padding:16px}
 }
 @media(prefers-reduced-motion:reduce){.orbits i:after{animation:none}html:root{scroll-behavior:auto}}
+.wallet-holdings{padding:16px 20px;background:#091829;color:#e7f6ff}
+.wallet-holdings div{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:12px 0;border-bottom:1px solid #b5ebff25}
+.wallet-holdings div>:first-child{flex:1 0 170px}
+.wallet-holdings b{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.wallet-holdings a,.wallet-holdings button{color:#84fadd;font-size:14px;background:none;border:none;cursor:pointer;text-decoration:underline}
+.wallet-holdings small{display:block;margin-top:12px;color:#b8cde4}
