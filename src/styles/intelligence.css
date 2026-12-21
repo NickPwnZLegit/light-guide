@@ -43,3 +43,14 @@
 .wallet-holdings b{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .wallet-holdings a,.wallet-holdings button{color:#84fadd;font-size:14px;background:none;border:none;cursor:pointer;text-decoration:underline}
 .wallet-holdings small{display:block;margin-top:12px;color:#b8cde4}
+.loh-asset{margin:18px 0;padding:clamp(14px,3vw,24px);border:1px solid #74fadc55;border-radius:18px;background:linear-gradient(130deg,#153c46,#161934 75%);overflow-wrap:anywhere}
+.loh-asset header{display:flex;align-items:center;gap:10px;color:#bde7e5;font-size:13px}
+.loh-asset header span{border:1px solid #78e5ce85;color:#94ffe7;border-radius:99px;padding:5px 10px;font-weight:800}
+.loh-asset h3{margin:14px 0 0;font-size:21px;color:#fff}
+.loh-asset strong{display:block;font-size:clamp(20px,4vw,28px);color:#93ffe7;font-variant-numeric:tabular-nums}
+.loh-asset p,.loh-asset small{font-size:14px;line-height:1.55;color:#d5e3f4;margin:12px 0 4px}
+.loh-asset details{margin:14px 0;font-size:14px}
+.loh-asset summary{cursor:pointer;padding:8px 0;color:#c5caff}
+.loh-asset dd{margin:5px 0 12px;font-family:monospace}
+.wallet-holdings .loh-buy{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 14px;border-radius:12px;background:#88f5d9;color:#062628;font-weight:750;text-decoration:none;text-align:center}
+.loh-buy:hover{filter:brightness(1.1)}
