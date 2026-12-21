@@ -9,13 +9,17 @@ const paths = [
   [Waves,'Read Mainnet data','Look up activity in the explorer, then inspect pools in the scanner.',['lightchain-explorer','scanner']]
 ];
 
-export function Evidence({records,onOpen}) {
+export function Evidence({records,onOpen,replies=[]}) {
   return <div className="evidence">{records.map((p,i)=><article key={p.name}>
     <strong>[{i+1}] {p.name}</strong>
     <p>{p.summary}</p>{p.planned && <p>Plans · {p.planned.join(" ")}</p>}
     <small>{network(p)} · {p.sourceLabel || 'Guide notes'} · Snapshot {snapshot}</small>
     {p.id && <button onClick={()=>onOpen(p)}>View record →</button>}
     {(p.sourceUrl || p.route || p.website) && <a href={p.sourceUrl || p.route || p.website}>{p.sourceUrl?'Hub':p.route?'Open tool':'Explorer'} ↗</a>}
+  </article>)}{replies.map((r,i)=><article key={r.id}>
+    <strong>[{records.length+i+1}] {r.name} · Developer reply</strong>
+    <small>{r.date} · UTC</small><p>{r.excerpt}</p>
+    <button onClick={()=>{location.hash='project/'+r.project;requestAnimationFrame(()=>document.querySelector('.ask-devs')?.scrollIntoView())}}>View public discussion →</button>
   </article>)}</div>;
 }
 

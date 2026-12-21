@@ -9,15 +9,15 @@ async function access(body) {
 
 const projectId = import.meta.env.VITE_REOWN_PROJECT_ID || import.meta.env.VITE_WALLETCONNECT_PROJECT_ID;
 export const pairingEnabled = Boolean(projectId);
-export async function connectGuide(pair=false) {
+export async function connectGuide(pair=false, payments=false) {
   let wallet = window.ethereum;
   if (pair) {
     const {EthereumProvider} = await import('@walletconnect/ethereum-provider');
     wallet = await EthereumProvider.init({
-      projectId,showQrModal:true,chains:[9200],methods:['personal_sign'],
+      projectId,showQrModal:true,chains:[9200],methods:payments?['personal_sign','eth_sendTransaction']:['personal_sign'],
       optionalMethods:['eth_accounts','eth_chainId'],events:['accountsChanged','chainChanged'],
       rpcMap:{9200:'https://rpc.mainnet.lightchain.ai'},
-      metadata:{name:'Light of Hope Guide',description:'Admin sign-in',url:location.origin,icons:[]}
+      metadata:{name:'Light of Hope Guide',description:'Lightchain wallet connection',url:location.origin,icons:[]}
     });
     if (!wallet.session) await wallet.connect();
   }

@@ -48,3 +48,11 @@ npm run preview
 
 Confirm applicable Lightchain hackathon/program requirements for repository ownership, licensing, and transfer before treating the repository as a final submission.
 
+
+### Ask the Devs
+
+Each listed project has a public discussion. Set GUIDE_DEFAULT_DEV to the current developer's public wallet address. GUIDE_PROJECT_DEVS optionally maps individual project IDs to replacement developer addresses (JSON object). A project assignment replaces the default for that project. A reply is a free, time-limited wallet signature over the exact answer, project, question ID and Guide origin. It grants no AI privileges. Use the deployment URL or set GUIDE_AI_ORIGIN to the exact public origin.
+
+New submissions default to paused. Keep GUIDE_QUESTIONS_ENABLED and GUIDE_QUESTION_TREASURY unset until a dedicated treasury is confirmed. Both an explicit true flag and a valid Mainnet recipient are required. The fee is 0.0001 native LCAI plus network gas. The payment includes a salted question reference. Only a confirmed receipt matching the wallet, project, content, recipient and fee can publish. Pending submissions use browser local storage to retry confirmation without resending funds. Test with a mock provider before enabling real transfers.
+
+Discussion data uses private Blob storage under guide-questions/v1/. Public views omit transaction hashes. Questions and replies are public and blockchain payments are traceable. AI retrieval can include up to three dated developer response excerpts for matched projects. Community questions are excluded from model evidence. This does not retrain the model.

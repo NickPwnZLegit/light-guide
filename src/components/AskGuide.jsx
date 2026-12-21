@@ -83,7 +83,7 @@ export default function AskGuide({project,onOpen}) {
     setMessages(next);
     setDraft('');
     const {records, unsupported} = retrieve(text,project?.id);
-    const reply = (content,ai=false) => setMessages([...next,{role:'assistant',content,records,ai}]);
+    const reply = (content,ai=false,developerSources=[]) => setMessages([...next,{role:'assistant',content,records,ai,developerSources}]);
     setError('');
     setJob(null);
     if (!useAI && (!records.length || unsupported)) return reply('Unknown from these sources. The Guide cannot verify live claims or assess safety.');
@@ -106,7 +106,7 @@ export default function AskGuide({project,onOpen}) {
         err.retryAfter = data.retryAfter;
         throw err;
       }
-      reply(data.answer,true);
+      reply(data.answer,true,data.developerSources);
       setJob(data.lightchain || null);
     } catch (err) {
       if (currentVersion!==version.current) return;
@@ -157,7 +157,7 @@ export default function AskGuide({project,onOpen}) {
       </div>
       <div className="ask-guide-messages" aria-live="polite">
         {messages.length === 0 && <div className="ask-guide-empty"><Bot size={30}/><b>Your questions start here.</b><span>Ask about a listed project, a blockchain concept, or how to get started exploring an ecosystem.</span></div>}
-        {messages.map((message, index) => <article key={index} className={message.role === 'user' ? 'chat-message user-message' : 'chat-message assistant-message'}><b>{message.role === 'user' ? 'You' : message.ai?'Lightchain AI':'Directory'}</b><p>{message.content}</p>{message.records && <Evidence records={message.records} onOpen={onOpen}/>}</article>)}
+        {messages.map((message, index) => <article key={index} className={message.role === 'user' ? 'chat-message user-message' : 'chat-message assistant-message'}><b>{message.role === 'user' ? 'You' : message.ai?'Lightchain AI':'Directory'}</b><p>{message.content}</p>{message.records && <Evidence records={message.records} onOpen={onOpen} replies={message.developerSources}/>}</article>)}
         {loading && <div className="chat-message assistant-message"><b>Ask the Guide</b><p className="thinking">Working on your answer…</p></div>}
         <div ref={bottomRef}/>
       </div>
