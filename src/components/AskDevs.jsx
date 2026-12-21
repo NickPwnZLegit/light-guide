@@ -4,12 +4,13 @@ import {MessagesSquare,RefreshCw} from 'lucide-react';
 import {useWallet} from './WalletContext';
 import {wordCount,validQuestion,fee} from '../data/questions';
 import '../styles/questions.css';
-import {signedReply} from './guideWallet';
+import {signedReply,signIn} from './guideWallet';
 
-async function api(project,body) {
+async function api(project,body,token) {
   const response=await fetch('/api/questions?project='+encodeURIComponent(project),body?
-    {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,project})}:{});
+    {method:'POST',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify({...body,project})}:{});
   const data=await response.json();
+  if (response.status===403 && token) throw Object.assign(Error(data.error),{expired:true});
   if (!response.ok) throw Error(data.error || 'Discussion unavailable.');
   return data;
 }
@@ -17,7 +18,9 @@ const stamp=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'nume
 export default function AskDevs({project}) {
   const {sync,enabled:shareBadges}=useBadges();
   const [board,setBoard]=useState(null);
-  const {connection,openWallet,disconnect}=useWallet();
+  const {connection,openWallet,disconnect,session,setSession}=useWallet();
+  const admin=!!session && connection?.address===session.address;
+  const requestId=useRef(null);
   const [draft,setDraft]=useState('');
   const [responses,setResponses]=useState({});
   const [busy,setBusy]=useState(false);
@@ -31,7 +34,7 @@ export default function AskDevs({project}) {
   async function run(task) {
     setBusy(true); setNotice('');
     try { await task(); }
-    catch(e) { setNotice(e.message || 'Request cancelled.'); }
+    catch(e) { if(e.expired)setSession(null);setNotice(e.message || 'Request cancelled.'); }
     finally { setBusy(false); }
   }
   const refresh=()=>run(async()=>setBoard(await api(project)));
@@ -58,6 +61,17 @@ export default function AskDevs({project}) {
   async function publish() {
     await checkWallet();
     const {wallet,address}=connection;
+    if(admin && !pending){
+      if(!validQuestion(draft))return;
+      requestId.current??=crypto.randomUUID();
+      const result=await api(project,{action:'admin-post',requestId:requestId.current,text:draft,shareBadges},session.token);
+      if(active.current!==connection)return;
+      requestId.current=null;
+      setBoard(result);setDraft('');setNotice('Admin question published. No fee charged.');
+      sync();
+      window.dispatchEvent(new Event('guide-question-posted'));
+      return;
+    }
     let payment=pending;
     if (!payment) {
       if (!board.enabled || !validQuestion(draft)) return;
@@ -74,7 +88,8 @@ export default function AskDevs({project}) {
     }
     await checkWallet();
     const result=await api(project,{...payment,shareBadges});
-    sync(payment.text,project);
+    sync();
+    window.dispatchEvent(new Event('guide-question-posted'));
     localStorage.removeItem(key(address));
     setBoard(result); setPending(null); setDraft(''); setNotice('Question published.');
   }
@@ -90,22 +105,27 @@ export default function AskDevs({project}) {
     <header><MessagesSquare size={18}/><h4>Ask the Devs</h4>
       <button aria-label="Refresh discussion" disabled={busy} onClick={refresh}><RefreshCw size={14}/></button>
     </header>
-    <p>Public Q&amp;A · {fee} LCAI per question plus gas. Developer replies are free.</p>
+    <p>Public Q&amp;A · {admin?'Verified admin · No question fee.':fee+' LCAI per question plus gas.'} Developer replies are free.</p>
     <textarea aria-label="Question for the developer" rows={3} maxLength={16000}
       placeholder={connection?'What would you like to know?':'Connect your wallet to write a question.'}
-      disabled={!connection || busy || !!pending} value={draft} onChange={e=>setDraft(e.target.value)}/>
+      disabled={!connection || busy || !!pending} value={draft} onChange={e=>{requestId.current=null;setDraft(e.target.value)}}/>
     <div className="qa-controls">
       <span className={count>250?'qa-limit':''} aria-live="polite">{count} / 250 words</span>
       <button disabled={busy} onClick={openWallet}>{connection?connection.address.slice(0,6)+'…'+connection.address.slice(-4):'Connect wallet'}</button>
     </div>
-    {connection && <button className="qa-send" disabled={busy || !board?.enabled || (!pending && !validQuestion(draft))}
-      onClick={()=>run(publish)}>{pending?'Check payment · no new fee':'Post question · '+fee+' LCAI'}</button>}
-    {!board?.enabled && <small>New questions are paused. No payment will be requested.</small>}
+    {connection && !admin && <button disabled={busy} onClick={()=>run(async()=>{
+      const auth=await signIn(connection);
+      await checkWallet();
+      setSession(auth);
+    })}>Sign in as admin</button>}
+    {connection && (admin || pending || board?.enabled) && <button className="qa-send" disabled={busy || !board || (!admin && !board.enabled) || (!pending && !validQuestion(draft))}
+      onClick={()=>run(publish)}>{pending?'Check payment · no new fee':admin?'Post public question · Free':'Post question · '+fee+' LCAI'}</button>}
+    {!admin && !board?.enabled && <small>Paid questions are paused. No payment will be requested.</small>}
     {notice && <p role="status">{notice}</p>}
     {board && <section className="qa-list" aria-label="Public discussion">
       <b>{board.threads.length ? 'Public questions ('+board.threads.length+')':'No questions yet'}</b>
       {board.threads.map(row=><article key={row.id}>
-        <small>Community question · {stamp(row.created)}</small>
+        <small>{row.adminPost?'Admin question':'Community question'} · {stamp(row.created)}</small>
         <BadgeStrip badges={row.badges}/><p>{row.text}</p>
         {row.reply ? <section><b>Developer reply · {stamp(row.reply.created)}</b><p>{row.reply.text}</p></section> :
           developer ? <><textarea aria-label="Developer reply" rows={3} maxLength={16000} placeholder="Write a public answer…" value={responses[row.id]||''}

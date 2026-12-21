@@ -33,10 +33,12 @@ export default function DevInbox({connection,onCount}) {
     const visible=()=>{if(!document.hidden) refresh()};
     document.addEventListener('visibilitychange',visible);
     window.addEventListener('guide-replied',refresh);
+    window.addEventListener('guide-question-posted',refresh);
     return ()=>{
       mounted.current=false; revision.current++;
       document.removeEventListener('visibilitychange',visible);
       window.removeEventListener('guide-replied',refresh);
+      window.removeEventListener('guide-question-posted',refresh);
     };
   },[address]);
   useEffect(()=>{

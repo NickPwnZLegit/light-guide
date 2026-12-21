@@ -102,3 +102,24 @@ test('inbox counts each confirmed question once even after a free reply',async()
  assert.equal(board.rewards[0].earned,'97500000000000');
  assert.equal(board.items.length,0);
 });
+
+import handler from '../api/questions.js';
+test('free admin questions require server authorization, respect limits, never charge and cannot duplicate',async()=>{
+  const db=store();
+  const input={action:'admin-post',project,text:'What is planned?',requestId:crypto.randomUUID(),admin:true,address:dev.address};
+  const res={setHeader(){},status(n){this.code=n;return this},json(){}};
+  await handler({method:'POST',headers:{},body:input},res);
+  assert.equal(res.code,403);
+  await assert.rejects(questions(input,db,env),/Verified admin/);
+  const post=body=>questions(body,db,env,()=>assert.fail('unexpected payment'),{address:dev.address});
+  await assert.rejects(post({...input,text:'word '.repeat(251)}),/250/);
+  await post(input);
+  const board=await post(input);
+  assert.equal(board.enabled,false);
+  assert.equal(board.threads.length,1);
+  assert.equal(board.threads[0].adminPost,true);
+  db.list=async()=>({blobs:[{pathname:'guide-questions/v1/'+project+'.json'}]});
+  const inbox=await questions({action:'inbox',wallet:dev.address},db,env);
+  assert.equal(inbox.items.length,1);
+  assert.ok(inbox.rewards.every(pool=>pool.count===0));
+});
