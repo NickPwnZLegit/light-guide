@@ -1,8 +1,7 @@
 import JobProof from './JobProof';
-import DevInbox from './DevInbox';
-import WalletBalances from './WalletBalances';
+import {useWallet} from './WalletContext';
 import React, { useEffect, useRef, useState } from 'react';
-import { connectGuide, signIn, pairingEnabled } from './guideWallet';
+import { signIn } from './guideWallet';
 import { Evidence } from './Intelligence';
 import { retrieve } from '../data/evidence';
 import { Bot, Send, RefreshCw } from 'lucide-react';
@@ -18,36 +17,18 @@ export default function AskGuide({project,onOpen}) {
   const [error, setError] = useState('');
   const [job, setJob] = useState(null);
   const bottomRef = useRef(null);
-  const [session,setSession] = useState(null);
+  const {session,setSession,connection,openWallet}=useWallet();
   const [quota,setQuota] = useState(null);
 
-  const [connection,setConnection] = useState(null);
-  const version = useRef(0);
-  async function connect(pair) {
-    setError(''); setStatus('loading');
-    try { setConnection(await connectGuide(pair)); }
-    catch (e) { setError(e.message || 'Connection cancelled.'); }
-    finally { setStatus('locked'); }
-  }
-  function disconnect() {
+  const version=useRef(0);
+  function disconnect(){setSession(null)}
+  useEffect(()=>{
     version.current++;
-    if (connection?.pair && connection.wallet.session) connection.wallet.disconnect().catch(()=>{});
-    setConnection(null);
-    setSession(null); setQuota(null); setUseAI(false);
-    setModels([]); setModel(''); setStatus('locked'); setLoading(false);
-    setError(''); setMessages([]); setDraft(''); setJob(null);
-  }
-  useEffect(()=>{
-    const wallet = connection?.wallet;
-    const events=['accountsChanged','chainChanged','disconnect'];
-    events.forEach(e=>wallet?.on?.(e,disconnect));
-    return ()=>events.forEach(e=>wallet?.removeListener?.(e,disconnect));
-  },[connection]);
-  useEffect(()=>{
-    if (!session) return;
-    const timer=setTimeout(disconnect,900000);
-    return ()=>clearTimeout(timer);
-  },[session]);
+    setQuota(null);setUseAI(false);setModels([]);setModel('');setStatus('locked');
+    setLoading(false);setError('');setMessages([]);setDraft('');setJob(null);
+    if(session)loadModels();
+    return ()=>{version.current++};
+  },[connection,session]);
 
   async function loadModels() {
     const currentVersion=version.current;
@@ -56,7 +37,7 @@ export default function AskGuide({project,onOpen}) {
     try {
       const auth = session || await signIn(connection);
       if (version.current!==currentVersion) return;
-      setSession(auth);
+      if(!session){setSession(auth);return;}
       const response = await fetch('/api/lightchain/models', { headers: { Authorization:'Bearer '+auth.token, Accept: 'application/json' } });
       const data = await response.json();
       if (version.current!==currentVersion) return;
@@ -127,23 +108,12 @@ export default function AskGuide({project,onOpen}) {
     </div>
     <div className="ask-guide-panel">
       <div className="guide-choice">
+        <button onClick={openWallet}>{connection?'Wallet · '+connection.address.slice(-4):'Connect wallet'}</button>
         {session ? <>
-          <strong>{session.address.slice(0,6)}…{session.address.slice(-4)} · Admin</strong>
           {quota && <span>{quota.remaining} of 5 AI questions left · resets 00:00 UTC</span>}
-          <button onClick={disconnect}>Sign out</button>
-        </> : connection ? <>
-          <code style={{overflowWrap:'anywhere',minWidth:0}}>{connection.address}</code>
-          <button onClick={async()=>{try {await navigator.clipboard.writeText(connection.address); setError('Address copied.');} catch {setError('Select and copy the address above.');}}}>Copy address</button>
-          <button disabled={loading || status==='loading'} onClick={loadModels}>Sign in as admin</button>
-          <button onClick={disconnect}>Disconnect</button>
-        </> : <>
-          <button disabled={loading || status==='loading'} onClick={()=>connect(false)}>Connect browser wallet</button>
-          {pairingEnabled && <button disabled={loading || status==='loading'} onClick={()=>connect(true)}>WalletConnect</button>}
-        </>}
-        <span>Connect to view balances via public network providers. Only admins sign a login message. The project pays for AI.</span>
+          <button onClick={disconnect}>Sign out of AI</button>
+        </> : connection && <button disabled={loading || status==='loading'} onClick={loadModels}>Sign in as admin</button>}
       </div>
-      {connection && <DevInbox key={"inbox-"+connection.address} connection={connection}/>}
-      {connection && <WalletBalances key={connection.address} address={connection.address}/>}
       {quota?.topics?.length>0 && <div className="guide-choice">
         <b>Today’s Guide topics</b>
         {quota.topics.map(([name,count])=>{

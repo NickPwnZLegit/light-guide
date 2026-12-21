@@ -11,7 +11,7 @@ async function request(body) {
   return result;
 }
 
-export default function DevInbox({connection}) {
+export default function DevInbox({connection,onCount}) {
   const [board,setBoard]=useState(null), [open,setOpen]=useState(false);
   const [drafts,setDrafts]=useState({}),[busy,setBusy]=useState(false);
   const [error,setError]=useState(''),[notice,setNotice]=useState('');
@@ -22,7 +22,7 @@ export default function DevInbox({connection}) {
     try {
       const result=await request({action:'inbox',wallet:address});
       if (id!==revision.current) return;
-      setBoard(result); setError('');
+      onCount(result.items.length);setBoard(result); setError('');
     } catch {
       if (id===revision.current) setError('Could not refresh questions. Try again.');
     }

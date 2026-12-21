@@ -67,3 +67,9 @@ New submissions default to paused. Keep GUIDE_QUESTIONS_ENABLED and GUIDE_QUESTI
 
 Discussion data uses private Blob storage under guide-questions/v1/. Public views omit transaction hashes. Questions and replies are public and blockchain payments are traceable. AI retrieval can include up to three dated developer response excerpts for matched projects. Community questions are excluded from model evidence. This does not retrain the model.
 
+
+## Guide wallet profile
+
+Use the header wallet to connect across Guide pages. The browser remembers the connection type and a device-local nickname per address. Restoration checks the provider for an existing account without requesting new permission. AI sessions remain in memory only. Disconnect clears the active session. Changing accounts requires reconnecting. Switching chains retains the wallet connection.
+
+LightVault listing parity includes ETH, USDC, Cronos LOH and planned Lightchain HOPE, EDEN and PWNZ. The Guide also shows native and Ethereum LCAI separately. The token list is a snapshot. Eden RealID linking is deferred until after submission. That integration should verify both the signed-in Eden identity and control of the linked wallet with user consent, then read the user's LightVault listings. Never infer identity from the local nickname.

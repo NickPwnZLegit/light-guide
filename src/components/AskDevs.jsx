@@ -1,6 +1,6 @@
 import React,{useEffect,useState,useRef} from 'react';
 import {MessagesSquare,RefreshCw} from 'lucide-react';
-import {connectGuide,pairingEnabled} from './guideWallet';
+import {useWallet} from './WalletContext';
 import {wordCount,validQuestion,fee} from '../data/questions';
 import '../styles/questions.css';
 import {signedReply} from './guideWallet';
@@ -15,7 +15,7 @@ async function api(project,body) {
 const stamp=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
 export default function AskDevs({project}) {
   const [board,setBoard]=useState(null);
-  const [connection,setConnection]=useState(null);
+  const {connection,openWallet,disconnect}=useWallet();
   const [draft,setDraft]=useState('');
   const [responses,setResponses]=useState({});
   const [busy,setBusy]=useState(false);
@@ -39,26 +39,18 @@ export default function AskDevs({project}) {
     window.addEventListener('guide-replied',sync);
     return ()=>window.removeEventListener('guide-replied',sync);
   },[project]);
-  function clear() {
-    active.current=null; setConnection(null); setDraft(''); setResponses({}); setPending(null); setNotice('');
-  }
   useEffect(()=>{
-    const wallet=connection?.wallet;
-    const events=['disconnect','chainChanged','accountsChanged'];
-    events.forEach(event=>wallet?.on?.(event,clear));
-    return ()=>events.forEach(event=>wallet?.removeListener?.(event,clear));
-  },[connection]);
-  async function connect(pair) {
-    const next=await connectGuide(pair,board?.enabled);
-    active.current=next;
-    setConnection(next);
-    const saved=JSON.parse(localStorage.getItem(key(next.address)) || 'null');
-    if (saved) { setPending(saved); setDraft(saved.text); }
-  }
+    active.current=connection;setDraft('');setResponses({});setPending(null);setNotice('');
+    if(connection)try{
+      const saved=JSON.parse(localStorage.getItem(key(connection.address))||'null');
+      if(saved){setPending(saved);setDraft(saved.text)}
+    }catch{}
+    return ()=>{active.current=null};
+  },[connection,project]);
   async function checkWallet() {
     const accounts=await connection.wallet.request({method:'eth_accounts'});
     if (active.current!==connection || accounts[0]?.toLowerCase()!==connection.address.toLowerCase()) {
-      clear(); throw Error('Reconnect the selected wallet.');
+      disconnect(); throw Error('Reconnect the selected wallet.');
     }
   }
   async function publish() {
@@ -101,10 +93,7 @@ export default function AskDevs({project}) {
       disabled={!connection || busy || !!pending} value={draft} onChange={e=>setDraft(e.target.value)}/>
     <div className="qa-controls">
       <span className={count>250?'qa-limit':''} aria-live="polite">{count} / 250 words</span>
-      {!connection ? <>
-        <button disabled={busy} onClick={()=>run(()=>connect(false))}>Connect wallet</button>
-        {pairingEnabled && <button disabled={busy} onClick={()=>run(()=>connect(true))}>WalletConnect</button>}
-      </> : <button onClick={()=>{clear();if(connection.pair) connection.wallet.disconnect().catch(()=>{})}}>Disconnect {connection.address.slice(0,6)}…{connection.address.slice(-4)}</button>}
+      <button disabled={busy} onClick={openWallet}>{connection?connection.address.slice(0,6)+'…'+connection.address.slice(-4):'Connect wallet'}</button>
     </div>
     {connection && <button className="qa-send" disabled={busy || !board?.enabled || (!pending && !validQuestion(draft))}
       onClick={()=>run(publish)}>{pending?'Check payment · no new fee':'Post question · '+fee+' LCAI'}</button>}

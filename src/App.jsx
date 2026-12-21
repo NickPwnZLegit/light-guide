@@ -1,3 +1,4 @@
+import {WalletButton} from './components/WalletContext';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Search, Network, ArrowUpRight, Menu, X, Gamepad2, Users, Heart, Wallet, Repeat2, Landmark, Sprout, GitBranch, BarChart3, Image, Rocket, BookOpen, BrainCircuit, Fingerprint, Server, Handshake, Building2 } from 'lucide-react';
 import { categories } from './data/categories';
@@ -112,6 +113,7 @@ export default function App() {
         {Object.entries({'learn':'Learn','ask-guide':'Ask the Guide',categories:'Directory','dex-scanner':'DEX Scanner','submit-project':'Submit',about:'About'}).map(([id,name])=>
           <a key={id} href={'#'+id} onClick={()=>{setMobileMenu(false);setQuery('');}}>{name}</a>)}
       </nav>
+      <WalletButton beforeOpen={()=>setMobileMenu(false)}/>
       <button className="menu-button" onClick={() => setMobileMenu(!mobileMenu)} aria-label="Toggle navigation">{mobileMenu ? <X/> : <Menu/>}</button>
     </header>
     {activePage === 'scanner' ? <main className="page-wrap standalone-page"><DexScanner/></main> : activePage === 'submit' ? <main className="page-wrap standalone-page"><ProjectSubmission categories={categories}/></main> : activePage === 'review' ? <main className="page-wrap standalone-page"><ReviewerPortal/></main> : selectedProject ? <main className="page-wrap"><ProjectDetail project={selectedProject} network={networkById(selectedProject.networkId)} categories={categories} onBack={()=>location.hash="categories"}/><AskGuide key={selectedProject.id} project={selectedProject} onOpen={openProject}/></main> :
