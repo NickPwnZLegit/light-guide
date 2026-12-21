@@ -1,3 +1,4 @@
+import {BadgeProvider,Achievements} from './Badges';
 import React,{createContext,useContext,useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {Wallet,X,Copy,Check,ChevronRight} from 'lucide-react';
@@ -18,8 +19,15 @@ export function WalletProvider({children}) {
   const [connection,set]=useState(null),[session,setAuth]=useState(null);
   const [chain,setChain]=useState(null),[count,setCount]=useState(0);
   const [error,warn]=useState(''),[busy,working]=useState(false);
+  const showBadges=useRef(false);
   const panel=useRef(null),generation=useRef(0),current=useRef(null);
-  const openWallet=()=>{warn('');panel.current.showModal()};
+  const openWallet=(focus)=>{
+    showBadges.current=focus==='badges';warn('');panel.current.showModal();
+    if(focus==='badges'){
+      const section=panel.current.querySelector('.medals');
+      if(section){section.open=true;section.scrollIntoView({block:'nearest'})}
+    }
+  };
   function reset(){
     generation.current++;current.current=null;set(null);setAuth(null);setCount(0);setChain(null);save(key,null);working(false);warn('');
   }
@@ -46,6 +54,7 @@ export function WalletProvider({children}) {
   },[]);
   useEffect(()=>{
     if(!connection)return;
+    if(showBadges.current){const section=panel.current.querySelector('.medals');if(section)section.open=true;showBadges.current=false}
     const {wallet,address}=connection;
     const changed=accounts=>{
       if(current.current===connection && accounts?.[0]?.toLowerCase()!==address.toLowerCase())reset();
@@ -81,6 +90,7 @@ export function WalletProvider({children}) {
     finally{working(false)}
   }
   return <Context.Provider value={{connection,session,setSession,openWallet,count,chain,disconnect}}>
+    <BadgeProvider connection={connection} session={session}>
     {children}
     {createPortal(<dialog className="wallet-sheet" ref={panel} aria-label="Wallet profile"
       onClick={e=>{if(e.target===panel.current)panel.current.close()}}>
@@ -92,6 +102,7 @@ export function WalletProvider({children}) {
             {chain!==9200 && <button disabled={busy} onClick={switchChain}>Switch to Lightchain</button>}
           </div>
           {error && <p role="alert">{error}</p>}
+          <Achievements/>
           <WalletBalances key={connection.address} address={connection.address}/>
           <DevInbox key={'dev'+connection.address} connection={connection} onCount={setCount}/>
           <button className="wallet-exit" onClick={disconnect}>Disconnect wallet</button>
@@ -105,6 +116,7 @@ export function WalletProvider({children}) {
         </>}
       </div>
     </dialog>,document.body)}
+    </BadgeProvider>
   </Context.Provider>;
 }
 function Profile({address}){

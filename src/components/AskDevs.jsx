@@ -1,3 +1,4 @@
+import {BadgeStrip,useBadges} from './Badges';
 import React,{useEffect,useState,useRef} from 'react';
 import {MessagesSquare,RefreshCw} from 'lucide-react';
 import {useWallet} from './WalletContext';
@@ -14,6 +15,7 @@ async function api(project,body) {
 }
 const stamp=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
 export default function AskDevs({project}) {
+  const {sync,enabled:shareBadges}=useBadges();
   const [board,setBoard]=useState(null);
   const {connection,openWallet,disconnect}=useWallet();
   const [draft,setDraft]=useState('');
@@ -71,7 +73,8 @@ export default function AskDevs({project}) {
       setPending(payment);
     }
     await checkWallet();
-    const result=await api(project,payment);
+    const result=await api(project,{...payment,shareBadges});
+    sync(payment.text,project);
     localStorage.removeItem(key(address));
     setBoard(result); setPending(null); setDraft(''); setNotice('Question published.');
   }
@@ -103,7 +106,7 @@ export default function AskDevs({project}) {
       <b>{board.threads.length ? 'Public questions ('+board.threads.length+')':'No questions yet'}</b>
       {board.threads.map(row=><article key={row.id}>
         <small>Community question · {stamp(row.created)}</small>
-        <p>{row.text}</p>
+        <BadgeStrip badges={row.badges}/><p>{row.text}</p>
         {row.reply ? <section><b>Developer reply · {stamp(row.reply.created)}</b><p>{row.reply.text}</p></section> :
           developer ? <><textarea aria-label="Developer reply" rows={3} maxLength={16000} placeholder="Write a public answer…" value={responses[row.id]||''}
             onChange={e=>setResponses({...responses,[row.id]:e.target.value})}/>

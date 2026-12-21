@@ -1,5 +1,5 @@
 import React,{useState} from 'react';
-import {retrieve,snapshot} from '../data/evidence';
+import {retrieve,snapshot,explain} from '../data/evidence';
 import {Evidence} from './Intelligence';
 
 const samples=[
@@ -18,7 +18,7 @@ export default function GuideDemo({onOpen}) {
     <div className="guide-choice">{samples.map(([name],i)=><button key={name} aria-pressed={i===index} onClick={()=>select(i)}>{name}</button>)}</div>
     <section aria-live="polite">
       <h2>{question}</h2>
-      <p>{unsupported?'Unknown from these sources. A directory listing cannot verify safety or a current price.':index===0?'Use Testnet (8200) for development and Mainnet (9200) for live activity. The faucet provides test tokens. [1] [2]':'Light of Hope Pantry focuses on sharing essentials. Its listing is a developer test entry. [1]'}</p>
+      <p>{unsupported?'Unknown from these sources. A directory listing cannot verify safety or a current price.':index===0?explain(question,records):'Light of Hope Pantry focuses on sharing essentials. Its listing is a developer test entry. [1]'}</p>
       {!unsupported && <Evidence records={records} onOpen={onOpen}/>}
     </section>
     <a href="#ask-guide">Ask your own question →</a>

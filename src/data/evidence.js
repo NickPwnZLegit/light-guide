@@ -4,7 +4,7 @@ import { categories } from './categories.js';
 // Date of the Guide snapshot, not a live check of external services.
 export const snapshot = '21 Dec 2026';
 const info = [
-  { name:'Lightchain networks', summary:'Lightchain Mainnet uses chain ID 9200. Testnet uses 8200 for development. Ethereum is an external network.', tags:'mainnet testnet chain id external ethereum 9200 8200', website:'https://docs.lightchain.ai/docs/getting-started/mainnet/mainnet-overview' },
+  { name:'Lightchain networks', summary:'Mainnet (9200) is the production network. Native LCAI has real value and pays transaction fees. Testnet (8200) is a separate development network. Its free faucet LCAI pays test gas, has no monetary value and cannot move to Mainnet. Each network has independent balances, contracts and transaction history. Check the wallet network and use the matching explorer.', testnetUrl:'https://docs.lightchain.ai/docs/getting-started/testnet/faucet', tags:'mainnet testnet chain id external ethereum 9200 8200', website:'https://docs.lightchain.ai/docs/getting-started/mainnet/mainnet-overview' },
   { name:'DEX Scanner', summary:'The Guide reads Lightchain Mainnet pool data. If the chain ID differs from 9200, the preview blocks the data. You cannot trade here.', tags:'dex scanner swap pools market trading', route:'#dex-scanner' },
   { name:'Directory review', summary:'New submissions require evidence of Lightchain integration and approval from both the Guide developer and Lightchain. Developer test entries are separate from Hub listings. A listing does not establish safety.', tags:'submit listing approval review verified endorsement project submission', route:'#submit-project' }
 ];
@@ -22,7 +22,7 @@ export function retrieve(question, projectId) {
   const terms = [...new Set(words(q).filter(w => !skip.has(w)))];
   const unsupported = /\b(safe|safest|audit\w*|price\w*|balance\w*|apy|apr|profit\w*|live|today|current|address\w*|scam|buy|sell|guarantee\w*)\b/.test(q);
   const project = projects.find(p => p.id === projectId);
-  if (!project && /\bmainnet\b/.test(q) && /\btestnet\b/.test(q))
+  if (/\b(main ?net|9200)\b/.test(q) && /\b(test ?net|8200)\b/.test(q))
     return {unsupported,records:[info[0],...['lcai-faucet','lightchain-explorer'].map(id=>projects.find(p=>p.id===id))]};
   const ranked = [...info,...projects].map(p => {
     const tags = p.tags || categories.filter(c => p.categoryIds.includes(c.id)).map(c=>c.name).join(' ');
@@ -32,4 +32,18 @@ export function retrieve(question, projectId) {
     return {p, score:score + ((' '+q+' ').includes(' '+words(p.name).join(' ')+' ') ? 30 : 0)};
   }).filter(x=>x.score).sort((a,b)=>b.score-a.score);
   return {unsupported, records:project ? [project] : ranked.slice(0,4).map(x=>x.p)};
+}
+
+export function explain(question,records) {
+  const p=records[0];
+  if(!p)return 'Unknown from these sources.';
+  if(p.name==='Lightchain networks' && records[1]?.id==='lcai-faucet')return [
+    'Choose Testnet to practice and Mainnet when you intend to use real LCAI. [1]',
+    'Testnet · 8200 — Get free test LCAI from the faucet to pay gas while trying a transfer or deploying a practice contract. These tokens have no monetary value and cannot be moved to Mainnet. [1] [2]',
+    'Mainnet · 9200 — This is the production network. Transfers use real LCAI, and transaction fees are paid in native LCAI. Check activity in the Mainnet explorer. [1] [3]',
+    'Example — If you receive 10 test LCAI and switch your wallet to Mainnet, those 10 tokens stay on Testnet. The same wallet address can show different balances. Check the chain ID before confirming a transaction. [1]'
+  ].join('\n\n');
+  if(p.id && /\b(planned|plans|roadmap|future)\b/i.test(question))return p.planned.join(' ')+' [1]';
+  if(p.id && /\b(available|features)\b/i.test(question))return p.available.join(' ')+' [1]';
+  return (p.description||p.summary)+' [1]';
 }

@@ -1,6 +1,6 @@
-async function access(body) {
-  const response = await fetch('/api/lightchain/access',{
-    method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)
+async function access(body,badges=false) {
+  const response = await fetch(badges?'/api/badges':'/api/lightchain/access',{
+    method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(badges?{...body,action:"login"}:body)
   });
   const data = await response.json();
   if (!response.ok) throw Error(data.error || 'Sign-in failed.');
@@ -45,12 +45,12 @@ export async function switchMainnet(wallet) {
   }
   throw Error('Select Lightchain Mainnet (9200) in your wallet. Your connection will stay open.');
 }
-export async function signIn({wallet,address}) {
+export async function signIn({wallet,address},badges=false) {
   if (Number(await wallet.request({method:'eth_chainId'}))!==9200) await switchMainnet(wallet);
-  const {challenge,message} = await access({address});
+  const {challenge,message} = await access({address},badges);
   const hex = '0x'+Array.from(new TextEncoder().encode(message),b=>b.toString(16).padStart(2,'0')).join('');
   const signature = await wallet.request({method:'personal_sign',params:[hex,address]});
-  const {token} = await access({challenge,signature});
+  const {token} = await access({challenge,signature},badges);
   return {address,token};
 }
 

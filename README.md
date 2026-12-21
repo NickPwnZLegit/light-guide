@@ -73,3 +73,11 @@ Discussion data uses private Blob storage under guide-questions/v1/. Public view
 Use the header wallet to connect across Guide pages. The browser remembers the connection type and a device-local nickname per address. Restoration checks the provider for an existing account without requesting new permission. AI sessions remain in memory only. Disconnect clears the active session. Changing accounts requires reconnecting. Switching chains retains the wallet connection.
 
 LightVault listing parity includes ETH, USDC, Cronos LOH and planned Lightchain HOPE, EDEN and PWNZ. The Guide also shows native and Ethereum LCAI separately. The token list is a snapshot. Eden RealID linking is deferred until after submission. That integration should verify both the signed-in Eden identity and control of the linked wallet with user consent, then read the user's LightVault listings. Never infer identity from the local nickname.
+
+## Wallet achievements
+
+Open Wallet → Achievements and enable badge sync. A free wallet signature creates a separate achievement session, or an active Guide admin session can be used. No AI or payment permission is granted by the badge signature. Enable it again after a reload to retrieve saved progress. Directory search remains available without signing in.
+
+Qualifying Directory and AI questions use the same progress counter. The server scores supported questions against matched records. It stores daily keyed fingerprints for duplicate detection and aggregate category and streak counts in private Blob storage. The original question is processed for matching and excluded from achievement storage. Each distinct normalized question per project counts once per UTC day, up to 100. Public developer questions can include a snapshot of up to three awards when sync is enabled. No historical chat reconstruction is attempted.
+
+Five questions complete a day. Seven consecutive completed days earn Weekly Streak. Missing a day resets the active streak but keeps earned awards. The primary record's categories each receive a point, with levels at 5, 10 and 25. Awards are informational and confer no privileges or financial benefits.

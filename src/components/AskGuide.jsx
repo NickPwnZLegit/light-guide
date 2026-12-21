@@ -1,12 +1,14 @@
+import {BadgePrompt,BadgeStrip,useBadges} from './Badges';
 import JobProof from './JobProof';
 import {useWallet} from './WalletContext';
 import React, { useEffect, useRef, useState } from 'react';
 import { signIn } from './guideWallet';
 import { Evidence } from './Intelligence';
-import { retrieve } from '../data/evidence';
+import { retrieve, explain } from '../data/evidence';
 import { Bot, Send, RefreshCw } from 'lucide-react';
 
 export default function AskGuide({project,onOpen}) {
+  const {data:progress,sync}=useBadges();
   const [useAI,setUseAI] = useState(false);
   const [models, setModels] = useState([]);
   const [model, setModel] = useState('');
@@ -57,7 +59,16 @@ export default function AskGuide({project,onOpen}) {
   }
 
 
-  useEffect(() => { if (messages.length) bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, [messages, loading]);
+  useEffect(()=>{
+    if(!messages.length)return;
+    const panel=bottomRef.current?.parentElement;
+    const last=panel?.querySelectorAll('.chat-message');
+    const answer=last?.[last.length-1];
+    if(!answer)return;
+    panel.scrollTop+=answer.getBoundingClientRect().top-panel.getBoundingClientRect().top-12;
+    if(panel.getBoundingClientRect().top<65 || panel.getBoundingClientRect().bottom>innerHeight)
+      panel.scrollIntoView({block:'start'});
+  },[messages,loading]);
 
   async function sendMessage(event) {
     event.preventDefault();
@@ -72,7 +83,7 @@ export default function AskGuide({project,onOpen}) {
     setError('');
 
     if (!useAI && (!records.length || unsupported)) return reply('Unknown from these sources. The Guide cannot verify live claims or assess safety.');
-    if (!useAI) return reply(records[0].summary+' [1]');
+    if (!useAI) {sync(text,project?.id);return reply(explain(text,records));}
     setLoading(true);
     try {
       const response = await fetch('/api/lightchain/chat', {
@@ -91,6 +102,7 @@ export default function AskGuide({project,onOpen}) {
         err.retryAfter = data.retryAfter;
         throw err;
       }
+      if(!unsupported && records.length && data.answer && !data.answer.startsWith('Unknown from'))sync(text,project?.id);
       reply(data.answer,true,data.developerSources,data.lightchain ? {...data.lightchain,input:text,project:project?.id||null,answer:data.answer,sources:[...(data.sources||[]),...(data.developerSources||[]).map(r=>r.name+" · developer reply "+r.date)],received:new Date().toISOString()} : null);
     } catch (err) {
       if (currentVersion!==version.current) return;
@@ -127,11 +139,12 @@ export default function AskGuide({project,onOpen}) {
       </div>}
       <div className="guide-choice">
         {session && <label><input type="checkbox" checked={useAI} disabled={!model || loading} onChange={e=>setUseAI(e.target.checked)}/> Use Lightchain AI · sends text to the Mainnet API and counts topics for Guide suggestions</label>}
-        {(project?['What does this project do?', 'What is planned?']:['What is the difference between Lightchain Mainnet and Testnet?','Gaming communities','How do I submit?']).map(q=><button key={q} onClick={()=>setDraft(q)}>{q}</button>)}
+        {(project?['What does this project do?', 'What is planned?']:['What is the difference between Lightchain Mainnet and Testnet?','Gaming communities','How do I submit?','What is LightVault?','Explore the DEX scanner']).map(q=><button key={q} onClick={()=>setDraft(q)}>{q}</button>)}
       </div>
-      <div className="ask-guide-messages" aria-live="polite">
+      <BadgePrompt open={()=>openWallet('badges')}/>
+      <div className="ask-guide-messages"  aria-live="polite">
         {messages.length === 0 && <div className="ask-guide-empty"><Bot size={30}/><b>Your questions start here.</b><span>Ask about a listed project, a blockchain concept, or how to get started exploring an ecosystem.</span></div>}
-        {messages.map((message, index) => <article key={index} className={message.role === 'user' ? 'chat-message user-message' : 'chat-message assistant-message'}><b>{message.role === 'user' ? 'You' : message.ai?'Lightchain AI':'Directory'}</b><p>{message.content}</p>{message.job && <JobProof job={message.job}/>}{message.records && <Evidence records={message.records} onOpen={onOpen} replies={message.developerSources}/>}</article>)}
+        {messages.map((message, index) => <article key={index} className={message.role === 'user' ? 'chat-message user-message' : 'chat-message assistant-message'}><b>{message.role === 'user' ? 'You' : message.ai?'Lightchain AI':'Directory'}</b>{message.role==='user' && <BadgeStrip badges={progress?.badges}/>}<p>{message.content}</p>{message.job && <JobProof job={message.job}/>}{message.records?.length>0 && <details className="guide-sources"><summary>View sources · {message.records.length+message.developerSources.length}</summary><Evidence records={message.records} onOpen={onOpen} replies={message.developerSources}/></details>}</article>)}
         {loading && <div className="chat-message assistant-message"><b>Ask the Guide</b><p className="thinking">Working on your answer…</p></div>}
         <div ref={bottomRef}/>
       </div>
