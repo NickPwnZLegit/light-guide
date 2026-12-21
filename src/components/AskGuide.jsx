@@ -1,3 +1,4 @@
+import DevInbox from './DevInbox';
 import WalletBalances from './WalletBalances';
 import React, { useEffect, useRef, useState } from 'react';
 import { connectGuide, signIn, pairingEnabled } from './guideWallet';
@@ -140,6 +141,7 @@ export default function AskGuide({project,onOpen}) {
         </>}
         <span>Connect to view balances via public network providers. Only admins sign a login message. The project pays for AI.</span>
       </div>
+      {connection && <DevInbox key={connection.address} connection={connection}/>}
       {connection && <WalletBalances key={connection.address} address={connection.address}/>}
       {quota?.topics?.length>0 && <div className="guide-choice">
         <b>Today’s Guide topics</b>

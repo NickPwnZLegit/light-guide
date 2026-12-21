@@ -77,3 +77,17 @@ test('only assigned developer can reply free after handoff, only reply becomes A
   assert.ok(!JSON.stringify(evidence).includes('UNTRUSTED'));
   assert.deepEqual(await developerEvidence([{id:'pwnz'}],'pantry',db),[]);
 });
+test('wallet inbox filters answered threads and respects project reassignment',async()=>{
+  const db=store();
+  const paths=[project,'pwnz'].map(id=>'guide-questions/v1/'+id+'.json');
+  db.list=async()=>({blobs:paths.map(pathname=>({pathname}))});
+  for (const path of paths) await db.put(path,JSON.stringify([
+    {id:'old',created:1,text:'First',payment:'hidden'},
+    {id:'done',created:2,text:'Answered',reply:{text:'Yes'}},
+    {id:'new',created:3,text:'Latest'}
+  ]),{access:'private'});
+  const inbox=who=>questions({action:'inbox',wallet:who.address},db,{...env,GUIDE_PROJECT_DEVS:JSON.stringify({pwnz:next.address})});
+  assert.deepEqual((await inbox(dev)).items.map(r=>[r.project,r.id,r.payment]),[[project,'new',undefined],[project,'old',undefined]]);
+  assert.deepEqual((await inbox(next)).items.map(r=>r.project),['pwnz','pwnz']);
+  assert.equal((await inbox(wallet)).assigned,false);
+});

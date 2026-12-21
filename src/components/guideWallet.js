@@ -35,3 +35,12 @@ export async function signIn({wallet,address}) {
   const {token} = await access({challenge,signature});
   return {address,token};
 }
+
+import {replyMessage} from '../data/questions';
+export async function signedReply({wallet,address},project,id,answer) {
+  const text=answer.trim(),issued=Date.now();
+  const bytes=new TextEncoder().encode(replyMessage(location.origin,project,id,text,issued));
+  const hex='0x'+Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+  const signature=await wallet.request({method:'personal_sign',params:[hex,address]});
+  return {action:'reply',project,id,text,issued,signature};
+}

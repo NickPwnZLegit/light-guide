@@ -1,8 +1,9 @@
 import React,{useEffect,useState,useRef} from 'react';
 import {MessagesSquare,RefreshCw} from 'lucide-react';
 import {connectGuide,pairingEnabled} from './guideWallet';
-import {wordCount,validQuestion,fee,replyMessage} from '../data/questions';
+import {wordCount,validQuestion,fee} from '../data/questions';
 import '../styles/questions.css';
+import {signedReply} from './guideWallet';
 
 async function api(project,body) {
   const response=await fetch('/api/questions?project='+encodeURIComponent(project),body?
@@ -33,6 +34,11 @@ export default function AskDevs({project}) {
   }
   const refresh=()=>run(async()=>setBoard(await api(project)));
   useEffect(()=>{refresh()},[project]);
+  useEffect(()=>{
+    const sync=e=>{if(e.detail===project) refresh()};
+    window.addEventListener('guide-replied',sync);
+    return ()=>window.removeEventListener('guide-replied',sync);
+  },[project]);
   function clear() {
     active.current=null; setConnection(null); setDraft(''); setResponses({}); setPending(null); setNotice('');
   }
@@ -79,12 +85,10 @@ export default function AskDevs({project}) {
   }
   async function reply(id) {
     await checkWallet();
-    const text=responses[id].trim(),issued=Date.now();
-    const bytes=new TextEncoder().encode(replyMessage(location.origin,project,id,text,issued));
-    const hex='0x'+Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
-    const signature=await connection.wallet.request({method:'personal_sign',params:[hex,connection.address]});
+    const body=await signedReply(connection,project,id,responses[id]);
     await checkWallet();
-    setBoard(await api(project,{action:'reply',text,id,issued,signature}));
+    setBoard(await api(project,body));
+    window.dispatchEvent(new CustomEvent('guide-replied',{detail:project}));
     setNotice('Developer reply published.');
   }
   return <section className="ask-devs" aria-label="Ask the Devs">

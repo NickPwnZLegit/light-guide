@@ -21,3 +21,7 @@
 .qa-list article section{padding-left:10px;border-left:2px solid #7aeac5}
 .qa-list article textarea{margin-bottom:8px}
 .link-panel .qa-list article p{font-size:13px;color:#e7e7ff}
+.ask-devs.dev-inbox{background:linear-gradient(120deg,#122944,#221937);padding:14px 18px;margin:0}
+.dev-inbox header button:first-child{flex:1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}
+.dev-inbox header span{margin-left:auto;background:#163f43;color:#97ffe0;padding:4px 8px;border-radius:18px;font-size:12px}
+.dev-inbox .qa-list article p,.dev-inbox p{color:#f0efff;font-size:14px}
