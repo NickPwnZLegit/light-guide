@@ -32,7 +32,7 @@ export default function Intelligence({onOpen}) {
       <span className="eyebrow">LIGHT OF HOPE GUIDE &nbsp; / &nbsp; V3</span>
       <h1>Lightchain<br/><em>Intelligence</em></h1>
       <p>Find a project, check its sources, or learn how to read the network.</p>
-      <a href="#ask-guide">Ask the Guide <ArrowUpRight size={17}/></a><a href="#categories">Browse directory</a>
+      <a href="#ask-guide">Ask the Guide <ArrowUpRight size={17}/></a><a href="#categories">Browse directory</a><a href="#demo">Try the demo</a>
     </div>
     <div className="paths" id="learn">{paths.map(([Icon,name],i)=><button key={name} aria-pressed={path===i} onClick={()=>setPath(i)}><Icon size={19}/>{name}</button>)}</div>
     <div className="steps"><p>{paths[path][2]}</p>{paths[path][3].map((id,i)=>{

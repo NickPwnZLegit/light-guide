@@ -15,7 +15,7 @@ export default function AskGuide({project,onOpen}) {
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState('locked');
   const [error, setError] = useState('');
-  const [job, setJob] = useState(null);
+  const previousAddress=useRef(null);
   const bottomRef = useRef(null);
   const {session,setSession,connection,openWallet}=useWallet();
   const [quota,setQuota] = useState(null);
@@ -25,7 +25,9 @@ export default function AskGuide({project,onOpen}) {
   useEffect(()=>{
     version.current++;
     setQuota(null);setUseAI(false);setModels([]);setModel('');setStatus('locked');
-    setLoading(false);setError('');setMessages([]);setDraft('');setJob(null);
+    setLoading(false);setError('');setMessages([]);
+    if(previousAddress.current && previousAddress.current!==connection?.address)setDraft('');
+    previousAddress.current=connection?.address;
     if(session)loadModels();
     return ()=>{version.current++};
   },[connection,session]);
@@ -66,9 +68,9 @@ export default function AskGuide({project,onOpen}) {
     setMessages(next);
     setDraft('');
     const {records, unsupported} = retrieve(text,project?.id);
-    const reply = (content,ai=false,developerSources=[]) => setMessages([...next,{role:'assistant',content,records,ai,developerSources}]);
+    const reply = (content,ai=false,developerSources=[],job=null) => setMessages([...next,{role:'assistant',content,records,ai,developerSources,job}]);
     setError('');
-    setJob(null);
+
     if (!useAI && (!records.length || unsupported)) return reply('Unknown from these sources. The Guide cannot verify live claims or assess safety.');
     if (!useAI) return reply(records[0].summary+' [1]');
     setLoading(true);
@@ -89,8 +91,7 @@ export default function AskGuide({project,onOpen}) {
         err.retryAfter = data.retryAfter;
         throw err;
       }
-      reply(data.answer,true,data.developerSources);
-      setJob(data.lightchain ? {...data.lightchain,input:text,project:project?.id||null,answer:data.answer,sources:data.sources,received:new Date().toISOString()} : null);
+      reply(data.answer,true,data.developerSources,data.lightchain ? {...data.lightchain,input:text,project:project?.id||null,answer:data.answer,sources:[...(data.sources||[]),...(data.developerSources||[]).map(r=>r.name+" · developer reply "+r.date)],received:new Date().toISOString()} : null);
     } catch (err) {
       if (currentVersion!==version.current) return;
       reply("AI unavailable. Here are the directory records.");
@@ -130,13 +131,13 @@ export default function AskGuide({project,onOpen}) {
       </div>
       <div className="ask-guide-messages" aria-live="polite">
         {messages.length === 0 && <div className="ask-guide-empty"><Bot size={30}/><b>Your questions start here.</b><span>Ask about a listed project, a blockchain concept, or how to get started exploring an ecosystem.</span></div>}
-        {messages.map((message, index) => <article key={index} className={message.role === 'user' ? 'chat-message user-message' : 'chat-message assistant-message'}><b>{message.role === 'user' ? 'You' : message.ai?'Lightchain AI':'Directory'}</b><p>{message.content}</p>{message.records && <Evidence records={message.records} onOpen={onOpen} replies={message.developerSources}/>}</article>)}
+        {messages.map((message, index) => <article key={index} className={message.role === 'user' ? 'chat-message user-message' : 'chat-message assistant-message'}><b>{message.role === 'user' ? 'You' : message.ai?'Lightchain AI':'Directory'}</b><p>{message.content}</p>{message.job && <JobProof job={message.job}/>}{message.records && <Evidence records={message.records} onOpen={onOpen} replies={message.developerSources}/>}</article>)}
         {loading && <div className="chat-message assistant-message"><b>Ask the Guide</b><p className="thinking">Working on your answer…</p></div>}
         <div ref={bottomRef}/>
       </div>
       {error && <div className="ask-guide-error" role="alert">{error}</div>}
-      {job && <JobProof job={job}/>}
-      <form className="ask-guide-form" onSubmit={sendMessage}><textarea value={draft} onChange={e => setDraft(e.target.value)} placeholder="Ask a question about a project or technology…" rows={2} maxLength={4000} disabled={loading}/><button type="submit" disabled={!draft.trim() || (useAI && (!model || !session || status!=='ready' || (quota?.remaining===0 && quota.day===new Date().toISOString().slice(0,10)))) || loading} aria-label="Send question"><Send size={17}/></button></form>
+
+      <form className="ask-guide-form" onSubmit={sendMessage}><textarea aria-label="Guide question" value={draft} onChange={e => setDraft(e.target.value)} placeholder="Ask a question about a project or technology…" rows={2} maxLength={4000} disabled={loading}/><button type="submit" disabled={!draft.trim() || (useAI && (!model || !session || status!=='ready' || (quota?.remaining===0 && quota.day===new Date().toISOString().slice(0,10)))) || loading} aria-label="Send question"><Send size={17}/></button></form>
       <p className="ask-guide-disclaimer">Mainnet integration preview. AI responses can be inaccurate and are not endorsements. Do not enter secrets, wallet credentials, or private information. Requests may consume the API key's prepaid LCAI balance.</p>
     </div>
   </section>;

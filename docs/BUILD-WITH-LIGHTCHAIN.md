@@ -10,7 +10,7 @@ Nick Peffley (@NickPwnZLegit) is the proposed maintainer after handoff. No repos
 
 ## Reproduce the directory walkthrough
 
-Use the [fresh installation instructions](../README.md). No account or API key is needed for directory search.
+Open the **Try the demo** link on the home page or append `#demo` to the deployment URL for three interactive directory examples. Use the [fresh installation instructions](../README.md). No account or API key is needed for directory search.
 
 1. Choose **Build on Testnet** and open **LCAI Faucet**. Verify its network and official destination. Continue exploring includes public project Q&A.
 2. Choose **Ask the Guide** in the navigation. Send the following sample.
@@ -26,7 +26,7 @@ The directory walkthrough demonstrates local retrieval. It does not exercise the
 
 1. On the exact preview deployment URL, open the Guide in a wallet browser with Lightchain Mainnet selected. Connect the approved wallet and select **Sign in as admin**. Verify the login message and origin. It requests no payment.
 2. Select an available model, enable **Use Lightchain AI** and ask the sample above once. This consumes a daily question and may consume project credits.
-3. Open **Mainnet inference** below the answer. Download the record. Check the model name, question, cited answer and job ID or transaction against the provider. A missing identifier or a fallback answer needs investigation before release. The file includes the question and answer. Use only public sample text.
+3. Open **Mainnet inference** inside the answer. Download the record. Check the model name, question, cited answer and job ID or transaction against the provider. A missing identifier or a fallback answer needs investigation before release. The file includes the question and answer. Use only public sample text.
 4. Add the verified model name and public identifier here. Attach the walkthrough and a live inference demonstration, confirm the final commit link and test access from a signed-out browser. Never publish credentials or a wallet session.
 
 ## Release checklist

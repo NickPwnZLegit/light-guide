@@ -1,3 +1,4 @@
+import GuideDemo from './components/GuideDemo';
 import {WalletButton} from './components/WalletContext';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Search, Network, ArrowUpRight, Menu, X, Gamepad2, Users, Heart, Wallet, Repeat2, Landmark, Sprout, GitBranch, BarChart3, Image, Rocket, BookOpen, BrainCircuit, Fingerprint, Server, Handshake, Building2 } from 'lucide-react';
@@ -94,7 +95,7 @@ export default function App() {
       setMobileMenu(false);
       setSelectedProject(target==='project' ? projects.find(p=>p.id===id) : null);
       setSelectedCategory(target==='category' ? categories.find(c=>c.id===id) : null);
-      setActivePage(({'dex-scanner':'scanner','submit-project':'submit','review-queue':'review'})[target] || 'home');
+      setActivePage(({demo:'demo','dex-scanner':'scanner','submit-project':'submit','review-queue':'review'})[target] || 'home');
       if(target!=='project') setQuery('');
       requestAnimationFrame(()=>requestAnimationFrame(()=>{
         const section = document.getElementById(target);
@@ -116,7 +117,7 @@ export default function App() {
       <WalletButton beforeOpen={()=>setMobileMenu(false)}/>
       <button className="menu-button" onClick={() => setMobileMenu(!mobileMenu)} aria-label="Toggle navigation">{mobileMenu ? <X/> : <Menu/>}</button>
     </header>
-    {activePage === 'scanner' ? <main className="page-wrap standalone-page"><DexScanner/></main> : activePage === 'submit' ? <main className="page-wrap standalone-page"><ProjectSubmission categories={categories}/></main> : activePage === 'review' ? <main className="page-wrap standalone-page"><ReviewerPortal/></main> : selectedProject ? <main className="page-wrap"><ProjectDetail project={selectedProject} network={networkById(selectedProject.networkId)} categories={categories} onBack={()=>location.hash="categories"}/><AskGuide key={selectedProject.id} project={selectedProject} onOpen={openProject}/></main> :
+    {activePage === 'demo' ? <GuideDemo onOpen={openProject}/> : activePage === 'scanner' ? <main className="page-wrap standalone-page"><DexScanner/></main> : activePage === 'submit' ? <main className="page-wrap standalone-page"><ProjectSubmission categories={categories}/></main> : activePage === 'review' ? <main className="page-wrap standalone-page"><ReviewerPortal/></main> : selectedProject ? <main className="page-wrap"><ProjectDetail project={selectedProject} network={networkById(selectedProject.networkId)} categories={categories} onBack={()=>location.hash="categories"}/><AskGuide key={selectedProject.id} project={selectedProject} onOpen={openProject}/></main> :
     selectedCategory ? <main className="page-wrap category-page">
       <button className="back-link" onClick={() => location.hash="categories"}>← All categories</button>
       <div className="category-page-heading"><span className="eyebrow">BROWSE BY INTEREST</span><h1>{selectedCategory.name}</h1><p>{selectedCategory.description}</p><span className="result-count">{categoryProjects.length} listed {categoryProjects.length === 1 ? 'project' : 'projects'}</span></div>

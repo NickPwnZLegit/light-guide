@@ -2,6 +2,13 @@ import React from 'react';
 import {ShieldCheck,ExternalLink} from 'lucide-react';
 
 export default function JobProof({job}) {
+  const [status,setStatus]=React.useState('');
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(job,null,2));
+      setStatus('Record copied.');
+    } catch {setStatus('Copy unavailable. Use the download button.')}
+  }
   function download() {
     const url=URL.createObjectURL(new Blob([JSON.stringify(job,null,2)],{type:'application/json'}));
     const a=document.createElement('a');
@@ -14,6 +21,8 @@ export default function JobProof({job}) {
     <p>{job.input}</p>
     {job.job_id && <p>Job ID <code>{job.job_id}</code></p>}
     {job.tx_hash && <p><a href={'https://mainnet.lightscan.app/tx/'+job.tx_hash} target="_blank" rel="noreferrer">View transaction <ExternalLink size={13}/></a></p>}
+    <button type="button" onClick={copy}>Copy record</button>
     <button type="button" onClick={download}>Download inference record</button>
+    <span role="status">{status}</span>
   </details>;
 }
