@@ -19,7 +19,7 @@ export default function ProjectCard({ project, networkName, onOpen }) {
       </div>
       <h3>{project.name}</h3>
       <p>{project.summary}</p>
-      <div className="project-card-tags">{isTest && <span className="loh-ecosystem-tag">LIGHT OF HOPE ECOSYSTEM</span>}{labels.map(label=><span key={label}>{label.replaceAll('-',' ')}</span>)}</div>
+      <div className="project-card-tags">{isTest && <span className="loh-ecosystem-tag">DEVELOPER TEST ENTRY</span>}{labels.map(label=><span key={label}>{label.replaceAll('-',' ')}</span>)}</div>
     </button>
     <div className="project-card-footer">
       <button className="card-profile-link" onClick={onOpen}>View project profile <ArrowUpRight size={15}/></button>

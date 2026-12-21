@@ -1,0 +1,38 @@
+import React, {useState} from 'react';
+import {Compass, ArrowUpRight, Blocks, Waves} from 'lucide-react';
+import {network,snapshot} from '../data/evidence';
+import {projects} from '../data/projects';
+
+const paths = [
+  [Compass,'Explore the community','Start with Light of Hope and see how its social network, pantry and library fit together.',['light-of-hope-social','loh-pantry','loh-library']],
+  [Blocks,'Build on Testnet','Explore the browser IDE and find the faucet for Testnet development tokens.',['lightchain-ide','lcai-faucet']],
+  [Waves,'Read Mainnet data','Look up activity in the explorer, then inspect pools in the scanner.',['lightchain-explorer','scanner']]
+];
+
+export function Evidence({records,onOpen}) {
+  return <div className="evidence">{records.map((p,i)=><article key={p.name}>
+    <strong>[{i+1}] {p.name}</strong>
+    <p>{p.summary}</p>{p.planned && <p>Plans · {p.planned.join(" ")}</p>}
+    <small>{network(p)} · {p.sourceLabel || 'Guide notes'} · Snapshot {snapshot}</small>
+    {p.id && <button onClick={()=>onOpen(p)}>View record →</button>}
+    {(p.sourceUrl || p.route || p.website) && <a href={p.sourceUrl || p.route || p.website}>{p.sourceUrl?'Hub':p.route?'Open tool':'Explorer'} ↗</a>}
+  </article>)}</div>;
+}
+
+export default function Intelligence({onOpen}) {
+  const [path,setPath] = useState(0);
+  return <section className="intel">
+    <div className="sky">
+      <div className="orbits" aria-hidden="true"><i/><i/><i/><b>✦</b></div>
+      <span className="eyebrow">LIGHT OF HOPE GUIDE &nbsp; / &nbsp; V3</span>
+      <h1>Lightchain<br/><em>Intelligence</em></h1>
+      <p>Find a project, check its sources, or learn how to read the network.</p>
+      <a href="#ask-guide">Ask the Guide <ArrowUpRight size={17}/></a><a href="#categories">Browse directory</a>
+    </div>
+    <div className="paths" id="learn">{paths.map(([Icon,name],i)=><button key={name} aria-pressed={path===i} onClick={()=>setPath(i)}><Icon size={19}/>{name}</button>)}</div>
+    <div className="steps"><p>{paths[path][2]}</p>{paths[path][3].map((id,i)=>{
+      const p = projects.find(item=>item.id===id);
+      return <button key={id} onClick={()=>p?onOpen(p):location.hash='dex-scanner'}>{i+1}. {p?.name || 'DEX Scanner'} ↗</button>;
+    })}</div>
+  </section>;
+}
