@@ -1,4 +1,4 @@
-# Light of Hope Guide
+# Light Guide
 
 A discovery and education tool for Lightchain. The free directory connects questions to dated sources. Approved wallets can use Lightchain Intelligence for text explanations grounded in those records.
 
@@ -49,7 +49,7 @@ Ask the Guide uses the Lightchain Developer API through server-side Vercel funct
 ### Admin AI configuration
 
 - Set server-only GUIDE_AI_WALLETS to a JSON object mapping stable, unique person IDs to arrays of approved public EOA addresses. Group all of one person's wallets under one ID. An empty object locks everyone out. Remove an address to revoke access. Submission reviewer credentials grant no AI privileges.
-- Set GUIDE_AI_ORIGIN to the exact HTTPS origin without trailing slash for a custom domain. Otherwise Production uses https://light-of-hope-guide.vercel.app and previews use VERCEL_URL. Challenges expire after five minutes, admin sessions after fifteen minutes, and free-access sessions after 24 hours. Keep LIGHTCHAIN_API_KEY and the private BLOB_READ_WRITE_TOKEN server-side. Changing the Blob credential invalidates sessions and changes quota IDs.
+- Set GUIDE_AI_ORIGIN to the exact HTTPS origin without trailing slash for a custom domain. Otherwise Production uses https://light-guide-lcai.vercel.app, accepts the previous https://light-of-hope-guide.vercel.app origin for compatibility, and previews use VERCEL_URL. Challenges expire after five minutes, admin sessions after fifteen minutes, and free-access sessions after 24 hours. Keep LIGHTCHAIN_API_KEY and the private BLOB_READ_WRITE_TOKEN server-side. Changing the Blob credential invalidates sessions and changes quota IDs.
 - Enable QR or mobile pairing with VITE_REOWN_PROJECT_ID for the Guide origin. Browser wallets work independently. Connect first to copy the public address. Only approved addresses can sign in as admins; any connected EOA can sign a separate free-access message. Balance reads use the Mainnet RPC (9200) and never pay for inference.
 - Five submitted AI questions per person per UTC day. Reservations include unsupported questions and downstream failures. Directory searches remain free. Private Blob stores single-use nonce records plus daily pseudonymous counts and aggregate Guide topic frequencies. Review retention of guide-ai/nonces and guide-ai/days periodically. No raw questions or answers are saved by this feature. The inference provider receives supported questions. Admin suggestions rank existing records only.
 - Run node --test and npm run build. Check signed access on a protected deployment with an approved test wallet before release.

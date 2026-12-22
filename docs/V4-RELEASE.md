@@ -1,4 +1,4 @@
-# Lightchain Intelligence V4 — prototype release notes and Lunar handover checkpoint
+# Light Guide V4 — Lightchain Intelligence — prototype release notes and Lunar handover checkpoint
 
 This is a prototype intended for Lunar to inherit. It is not an official Lightchain service or a request for partnership. No official authorization, transfer or financial activation is implied.
 
@@ -33,3 +33,6 @@ Public discussions can be searched by question or answer and filtered by answer 
 Before publishing an approved new project, create its directory record with a stable project ID, official name, verified destination, source and review status, factual summary, fuller public description, categories, documented available and planned features, distinct aliases and searchable topic phrases. Topics are search hints, not claims that features are live. Include public onboarding instructions and common questions as administrator knowledge only after review. Never copy private submissions, wallet identities or unapproved evidence into public knowledge. The existing learning checkbox controls whether a public verified reply can be reused; eligible replies and active administrator revisions are retrieved immediately by project ID, without redeployment or model training. Publishing a new project remains a separate reviewed directory change, not automatic approval.
 
 Project discovery profiles may include reviewed `discovery` labels for social platforms, content creation, or gaming creation. Global discovery identifies the matching focus and returns related directory projects separately from answer evidence with their listing status. Alternatives are research suggestions, not claims that a feature is operational. New projects can populate these labels at reviewed publication.
+
+### Branding and deployment continuity
+Light Guide is the independent ecosystem-wide product name; Lightchain Intelligence remains its AI feature. Production uses https://light-guide-lcai.vercel.app with the original Guide URL retained. Existing project IDs, Blob paths, wallet allowlists, quotas, achievements, and knowledge remain unchanged. No Hub listing or official Lightchain affiliation is implied.

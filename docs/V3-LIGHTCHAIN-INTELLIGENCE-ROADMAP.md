@@ -1,4 +1,4 @@
-# Light of Hope Guide V3
+# Light Guide V3
 ## Lightchain Intelligence, Wallet Connectivity & Ecosystem Navigation
 
 **Status:** Product and architecture roadmap  
@@ -7,7 +7,7 @@
 
 ## Product vision
 
-Make the Light of Hope Guide an AI-powered knowledge and navigation layer for the Lightchain ecosystem. Users should be able to understand Lightchain, discover projects, inspect evidence, learn how to use applications, and find practical developer resources from one place.
+Make the Light Guide an AI-powered knowledge and navigation layer for the Lightchain ecosystem. Users should be able to understand Lightchain, discover projects, inspect evidence, learn how to use applications, and find practical developer resources from one place.
 
 The Guide should complement LightApps rather than duplicate its discovery and promotion role. LightApps can help users discover applications; the Guide should help them understand how those applications work, assess their public evidence, navigate the ecosystem, and learn how to build or integrate.
 
@@ -192,7 +192,7 @@ Only show a relationship when supported by official documentation, project discl
 
 **LightApps:** discovery, listings, promotion, and developer/community visibility.
 
-**Light of Hope Guide:** understanding, evidence, education, practical navigation, and developer enablement.
+**Light Guide:** understanding, evidence, education, practical navigation, and developer enablement.
 
 The Guide should complement existing ecosystem platforms and become a practical knowledge layer that helps users move from discovery to understanding, verification, learning, and building.
 
@@ -207,3 +207,4 @@ The Guide should complement existing ecosystem platforms and become a practical 
 - The AI remains text-only and does not use tool/function calling in this milestone.
 - AI usage is metered server-side; the 0.00001 LCAI/chat target is not advertised as guaranteed until verified and enforced.
 - Existing directory, Mainnet DEX scanner, and Ask the Guide baseline remain functional.
+

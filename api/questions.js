@@ -1,4 +1,4 @@
-import {authorize,questionWallet} from '../lib/guide.js';
+import {authorize,questionWallet,originFor} from '../lib/guide.js';
 import * as blob from '@vercel/blob';
 import { knowledge } from '../lib/knowledge.js';
 import { questions, resolveEvidence } from '../lib/questions.js';
@@ -21,7 +21,9 @@ export default async function handler(req,res) {
     const admin=needsAdmin?authorize(req,res):null;
     if(needsAdmin && !admin)return;
     if(knowledgeAction)return res.status(200).json(await knowledge(input,blob,admin));
-    return res.status(200).json(await questions(input,blob,process.env,undefined,admin));
+    const origin=input?.action==='reply'?originFor(req):null;
+    if(input?.action==='reply'&&!origin)return res.status(403).json({error:'Open the Guide on its verified domain and sign again.'});
+    return res.status(200).json(await questions(input,blob,origin?{...process.env,GUIDE_AI_ORIGIN:origin}:process.env,undefined,admin));
   } catch (error) {
     return res.status(error.publicStatus || 503).json({error:error.publicStatus ? error.message :
       'Could not update the discussion. Refresh and retry without paying again.'});

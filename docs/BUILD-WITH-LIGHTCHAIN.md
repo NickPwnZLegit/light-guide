@@ -1,8 +1,8 @@
-# Light of Hope Guide | Build with Lightchain
+# Light Guide | Build with Lightchain
 
 **Release candidate · December 21, 2026**
 
-Light of Hope Guide helps newcomers understand the Lightchain ecosystem. It separates Hub listings from project tests, explains which network a tool uses, and connects a question to dated project records. Lightchain Intelligence uses the Lightchain Developer API for optional text explanations. A verified developer can answer public questions and those dated replies can support future answers.
+Light Guide helps newcomers understand the Lightchain ecosystem. It separates Hub listings from project tests, explains which network a tool uses, and connects a question to dated project records. Lightchain Intelligence uses the Lightchain Developer API for optional text explanations. A verified developer can answer public questions and those dated replies can support future answers.
 
 [Repository](https://github.com/NickPwnZLegit/light-of-hope-guide) · [Release candidate](https://github.com/NickPwnZLegit/light-of-hope-guide/pull/4) · [MIT license](../LICENSE) · [Contributing](../CONTRIBUTING.md)
 
@@ -41,3 +41,4 @@ The directory walkthrough demonstrates local retrieval. It does not exercise the
 [Program announcement](https://blog.lightchain.ai/blog-details/build-with-lightchain-free-api-credits-to-build-open-ai-tools) · [Provider job verification](https://docs.lightchain.ai/docs/developer-api/verifiability)
 
 Target January 30, 2027 at 23:59 UTC. Recheck the program schedule before release. Public uploads, wallet pairing and financial features are separate rollout decisions. Fees and real withdrawals remain disabled.
+
