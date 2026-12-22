@@ -91,3 +91,19 @@ test('learned-only topics can resolve from any listed project, disabled revision
   assert.deepEqual((await resolveEvidence('Explain synthetic timestamp protocol','pwnz',db)).replies,[]);
   assert.deepEqual((await resolveEvidence('Explain synthetic timestamp protocol','unlisted',db)).records,[]);
 });
+
+test('platform discovery gives separate alternatives and not unrelated learned evidence',async()=>{
+  const db=store();
+  const social=await resolveEvidence('Which social platform should I explore?',undefined,db);
+  assert.equal(social.records[0].id,project);
+  assert.ok(social.alternatives.some(p=>p.id==='pwnz'));
+  const content=await resolveEvidence('Where can I become a content creator?',undefined,db);
+  assert.equal(content.records[0].id,project);
+  assert.ok(content.alternatives.some(p=>p.id==='pwnz'));
+  await db.put('guide-questions/v1/pwnz.json',JSON.stringify([{id:'gaming',text:'Can gaming creators upload code?',reply:{text:'Approved Gaming Creators can upload gaming code once launched.',created:Date.now(),learn:true}}]),{access:'private'});
+  const gaming=await resolveEvidence('Where can I become a gaming creator?',undefined,db);
+  assert.equal(gaming.records[0].id,'pwnz');
+  assert.ok(gaming.alternatives.some(p=>p.id==='gaim-arcade'));
+  assert.ok(!gaming.alternatives.some(p=>p.id===project));
+  assert.equal((await resolveEvidence('Where can I become a gaming creator?','pwnz',db)).alternatives,undefined);
+});

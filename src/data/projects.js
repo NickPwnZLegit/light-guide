@@ -9,10 +9,10 @@ const make = (id,name,categoryIds,summary,description,website,status='Listed in 
 });
 export const projects = [
   make('filament','Filament',['dex','wallets','infrastructure'],'Non-custodial DEX and memecoin launchpad on Lightchain AI.','The official hub describes Filament as a non-custodial DEX and memecoin launchpad. Verify contracts, liquidity, and risk details independently.','https://filament.exchange/'),
-  make('gaim-arcade','GAIM Arcade',['gaming','ai','communities'],'AI-powered game creation platform for creating, remixing, and sharing games.','The official hub describes GAIM Arcade as an AI-powered game creation platform with Lightchain AI integration.','https://www.gaimarcade.com/'),
+  {...make('gaim-arcade','GAIM Arcade',['gaming','ai','communities'],'AI-powered game creation platform for creating, remixing, and sharing games.','The official hub describes GAIM Arcade as an AI-powered game creation platform with Lightchain AI integration.','https://www.gaimarcade.com/'), discovery:['gaming'],topics:['game creator','game creation','gaming creator','game remixing']},
   make('lightapps','LightApps',['infrastructure','communities'],'Independent discovery hub for apps, tools, infrastructure, and community projects across Lightchain.','LightApps is listed in the official Lightchain dApp Hub as an ecosystem discovery hub.','https://www.lightapps.ai/'),
   make('lightnode','LightNode',['ai','infrastructure'],'Desktop workflow for running a Lightchain AI worker.','The official hub describes LightNode as a desktop tool to install and monitor a Lightchain AI worker.','https://www.lightapps.ai/apps/lightnode'),
-  make('lighttable','LightTable',['ai','social','communities'],'Community cookbook with LCAI tipping and an AI chef.','The official hub describes LightTable as a community cookbook with LCAI tipping and an AI chef.','https://lighttable.fyi/'),
+  {...make('lighttable','LightTable',['ai','social','communities'],'Community cookbook with LCAI tipping and an AI chef.','The official hub describes LightTable as a community cookbook with LCAI tipping and an AI chef.','https://lighttable.fyi/'),discovery:['social'],topics:['community cookbook','food community']},
   make('lyricsai','LyricsAI',['ai'],'AI-powered lyrics and music generation on Lightchain.','The official hub describes LyricsAI as an AI lyrics and music generator.','https://frankenlyricsai.com/'),
   make('node-builder','Node Builder',['ai','infrastructure','education'],'Guided setup wizard for Lightchain AI worker nodes.','The official hub describes Node Builder as a guided worker-node setup tool.','https://orcanode.win/'),
   make('orcalearn','OrcaLearn',['education','ai'],'AI-powered homeschool platform with lesson planning and progress tracking.','The official hub describes OrcaLearn as an AI homeschool platform with lesson planning and progress tracking.','https://orcalearn.ai/'),
@@ -28,7 +28,7 @@ export const projects = [
   // Developer-authorized Light of Hope ecosystem test entries.
   // These are not official Lightchain Hub listings or endorsements.
   {
-    aliases:['Light of Hope','LoH Social'],topics:['content creator','social media','community network','musicians','authors','nonprofit organizations','local businesses','profile creation'],
+    discovery:['social','content'],aliases:['Light of Hope','LoH Social'],topics:['content creator','social platform','social network','social media','community network','musicians','authors','nonprofit organizations','local businesses','profile creation'],
     id:'light-of-hope-social',networkId:'lightchain',name:'Light of Hope Social Network',categoryIds:['social','communities','impact'],
     summary:'An empathy-first community network focused on connection, giving, and shared hope.',
     description:'Light of Hope is a community initiative built around empathy, mutual support, and practical ways to share hope. This developer-authorized test entry is not an official Lightchain dApp Hub listing. Verify current Lightchain integration and availability before relying on network-specific features.',
@@ -37,7 +37,7 @@ export const projects = [
     website:'',listingType:'developer-test',sourceLabel:'Developer-authorized test entry'
   },
   {
-    aliases:['PwnZ.live'],topics:['gaming creator','game development','gaming emulator','gaming code','tournaments','game hosting'],
+    discovery:['gaming','social'],aliases:['PwnZ.live'],topics:['gaming creator','gaming platform','game creator','game development','gaming emulator','gaming code','tournaments','game hosting'],
     id:'pwnz',networkId:'lightchain',name:'PwnZ',categoryIds:['gaming','social','communities'],
     summary:'Gaming and creator community for players, game builders, and tournaments.',
     description:'PwnZ is the gaming and creator community connected to the Light of Hope ecosystem. This developer-authorized test entry is not an official Lightchain Hub listing or endorsement. Verify current Lightchain integration and availability.',

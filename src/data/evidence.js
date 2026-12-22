@@ -50,3 +50,25 @@ export function explain(question,records) {
   return (p.description||p.summary)+' [1]';
 }
 
+
+// Discovery labels describe a platform's focus, not verified availability.
+export function discoveryIntent(question) {
+  const q=question.toLowerCase();
+  if(/\b(gaming|game)\s+(creator\w*|platform\w*|creation|communit\w*)\b/.test(q))return 'gaming';
+  if(/\bcontent\s+creat\w*\b/.test(q))return 'content';
+  if(/\bsocial\s+(platform\w*|network\w*|media|communit\w*)\b/.test(q))return 'social';
+  return null;
+}
+export function discoveryProjects(question,intent) {
+  const ranked=retrieve(question).records;
+  return projects.filter(p=>p.discovery?.includes(intent)).sort((a,b)=>{
+    const index=p=>ranked.includes(p)?ranked.indexOf(p):ranked.length;
+    return index(a)-index(b);
+  });
+}
+export function alternativePlatforms(question,records,intent=discoveryIntent(question)) {
+  if(!intent||!records.length)return [];
+  const related=intent==='content'?['content','gaming','social']:intent==='gaming'?['gaming']:['social','content'];
+  const ordered=[...discoveryProjects(question,intent),...related.flatMap(i=>discoveryProjects(question,i))];
+  return [...new Set(ordered)].filter(p=>p.id!==records[0].id).slice(0,3);
+}
