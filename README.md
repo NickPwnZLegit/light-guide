@@ -9,7 +9,7 @@ A discovery and education tool for Lightchain. The free directory connects quest
 Use Node.js 24 and npm. For the release candidate run the following commands.
 
 ```bash
-git clone --branch feature/guide-admin-wallet-access https://github.com/NickPwnZLegit/light-of-hope-guide.git
+git clone https://github.com/NickPwnZLegit/light-of-hope-guide.git
 cd light-of-hope-guide
 npm ci
 npm test
@@ -17,7 +17,7 @@ npm run build
 npm run dev
 ```
 
-Open the URL printed by Vite. Try “What is the difference between Lightchain Mainnet and Testnet?” in Ask the Guide. This local mode needs no credentials. Vite serves the browser app only. Server APIs such as the scanner, AI, discussion, review and balance endpoints require a Vercel deployment or Vercel development server.
+Open the URL printed by Vite. Browse the directory and example questions locally. Interactive free questions require a verified wallet and the server API. Vite serves the browser app only. Server APIs such as the scanner, AI, discussion, review and balance endpoints require a Vercel deployment or Vercel development server.
 
 ## Private project review
 
@@ -40,7 +40,7 @@ The scanner must show only pools and assets verified on Lightchain. Generic DEX 
 
 ## Safety and privacy
 
-The Guide is informational. Optional admin sign-in uses a wallet message. Question payments are disabled in this preview. The Guide never asks for private keys or recovery phrases. Listings do not imply an audit or endorsement. Verify project domains, contracts, and status through official sources.
+The Guide is informational. Guests can browse projects and public discussion; free questions require wallet verification. Admin sign-in uses a separate wallet message. Question payments are disabled in this preview. The Guide never asks for private keys or recovery phrases. Listings do not imply an audit or endorsement. Verify project domains, contracts, and status through official sources.
 
 ## Lightchain AI
 
@@ -49,8 +49,8 @@ Ask the Guide uses the Lightchain Developer API through server-side Vercel funct
 ### Admin AI configuration
 
 - Set server-only GUIDE_AI_WALLETS to a JSON object mapping stable, unique person IDs to arrays of approved public EOA addresses. Group all of one person's wallets under one ID. An empty object locks everyone out. Remove an address to revoke access. Submission reviewer credentials grant no AI privileges.
-- Set GUIDE_AI_ORIGIN to the exact HTTPS origin without trailing slash for a custom domain. Otherwise use the deployment URL from VERCEL_URL. Signatures expire after five minutes and sessions after fifteen. Keep LIGHTCHAIN_API_KEY and the private BLOB_READ_WRITE_TOKEN server-side. Changing the Blob credential invalidates sessions and changes quota IDs.
-- Enable QR or mobile pairing with VITE_REOWN_PROJECT_ID for the Guide origin. Browser wallets work independently. Connect first to copy the public address. Only approved addresses can proceed to personal_sign. Balance reads use the Mainnet RPC (9200) and never pay for inference.
+- Set GUIDE_AI_ORIGIN to the exact HTTPS origin without trailing slash for a custom domain. Otherwise Production uses https://light-of-hope-guide.vercel.app and previews use VERCEL_URL. Challenges expire after five minutes, admin sessions after fifteen minutes, and free-access sessions after 24 hours. Keep LIGHTCHAIN_API_KEY and the private BLOB_READ_WRITE_TOKEN server-side. Changing the Blob credential invalidates sessions and changes quota IDs.
+- Enable QR or mobile pairing with VITE_REOWN_PROJECT_ID for the Guide origin. Browser wallets work independently. Connect first to copy the public address. Only approved addresses can sign in as admins; any connected EOA can sign a separate free-access message. Balance reads use the Mainnet RPC (9200) and never pay for inference.
 - Five submitted AI questions per person per UTC day. Reservations include unsupported questions and downstream failures. Directory searches remain free. Private Blob stores single-use nonce records plus daily pseudonymous counts and aggregate Guide topic frequencies. Review retention of guide-ai/nonces and guide-ai/days periodically. No raw questions or answers are saved by this feature. The inference provider receives supported questions. Admin suggestions rank existing records only.
 - Run node --test and npm run build. Check signed access on a protected deployment with an approved test wallet before release.
 
@@ -61,7 +61,7 @@ MIT. Nick Peffley is the proposed maintainer. Coordinate any repository transfer
 
 ### Ask the Devs
 
-Each listed project has a public discussion. Set GUIDE_DEFAULT_DEV to the current developer's public wallet address. GUIDE_PROJECT_DEVS optionally maps individual project IDs to replacement developer addresses (JSON object). A project assignment replaces the default for that project. A reply is a free, time-limited wallet signature over the exact answer, project, question ID and Guide origin. It grants no AI privileges. Use the deployment URL or set GUIDE_AI_ORIGIN to the exact public origin.
+Each listed project has a public discussion. Set GUIDE_DEFAULT_DEV to the current developer's public wallet address. GUIDE_PROJECT_DEVS optionally maps individual project IDs to replacement developer addresses (JSON object). A project assignment replaces the default for that project. A reply is a free, time-limited wallet signature over the exact answer, project, question ID and Guide origin. It grants no AI privileges. Use the configured Guide origin or set GUIDE_AI_ORIGIN to the exact public origin.
 
 New submissions default to paused. Keep GUIDE_QUESTIONS_ENABLED and GUIDE_QUESTION_TREASURY unset until a dedicated treasury is confirmed. Both an explicit true flag and a valid Mainnet recipient are required. The fee is 0.0001 native LCAI plus network gas. The payment includes a salted question reference. Only a confirmed receipt matching the wallet, project, content, recipient and fee can publish. Pending submissions use browser local storage to retry confirmation without resending funds. Test with a mock provider before enabling real transfers.
 
@@ -76,7 +76,7 @@ LightVault listing parity includes ETH, USDC, Cronos LOH and planned Lightchain 
 
 ## Wallet achievements
 
-Open Wallet → Achievements and enable badge sync. A free wallet signature creates a separate achievement session, or an active Guide admin session can be used. No AI or payment permission is granted by the badge signature. Enable it again after a reload to retrieve saved progress. Directory search remains available without signing in.
+Open Wallet → Achievements and enable badge sync. A free wallet signature creates a separate achievement session, or an active Guide admin session can be used. No AI or payment permission is granted by the badge signature. Enable it again after a reload to retrieve saved progress. Directory browsing remains public. Interactive free questions require a connected wallet and a separate signature or existing authorized session. Neither the signature nor free directory retrieval spends LCAI.
 
 Qualifying Directory and AI questions use the same progress counter. The server scores supported questions against matched records. It stores daily keyed fingerprints for duplicate detection and aggregate category and streak counts in private Blob storage. The original question is processed for matching and excluded from achievement storage. Each distinct normalized question per project counts once per UTC day, up to 100. Public developer questions can include a snapshot of up to three awards when sync is enabled. No historical chat reconstruction is attempted.
 

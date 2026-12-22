@@ -19,7 +19,7 @@ export default function AskGuide({project,onOpen}) {
   const [error, setError] = useState('');
   const previousAddress=useRef(null);
   const bottomRef = useRef(null);
-  const {session,setSession,connection,openWallet}=useWallet();
+  const {session,setSession,freeSession,setFreeSession,connection,openWallet}=useWallet();
   const [quota,setQuota] = useState(null);
 
   const version=useRef(0);
@@ -73,6 +73,7 @@ export default function AskGuide({project,onOpen}) {
   async function sendMessage(event) {
     event.preventDefault();
     const text = draft.trim();
+    if (!connection){openWallet();return;}
     if (!text || loading || (useAI && (!model || !session || status!=='ready' || (quota?.remaining===0 && quota.day===new Date().toISOString().slice(0,10))))) return;
     const currentVersion=version.current;
     const next = [...messages, { role: 'user', content: text }];
@@ -82,19 +83,29 @@ export default function AskGuide({project,onOpen}) {
     const reply = (content,ai=false,developerSources=[],job=null) => setMessages([...next,{role:'assistant',content,records,ai,developerSources,job}]);
     setError('');
 
-    if (!useAI && (!records.length || unsupported)) return reply('Unknown from these sources. The Guide cannot verify live claims or assess safety.');
     if (!useAI) {
       setLoading(true);
-      let sources=[];
       try {
-        const response=await fetch('/api/questions',{method:'POST',headers:{'Content-Type':'application/json'},
+        const accounts=await connection.wallet.request({method:'eth_accounts'});
+        if(accounts[0]?.toLowerCase()!==connection.address.toLowerCase())throw Error('Reconnect your selected wallet.');
+        const auth=session || (freeSession?.address===connection.address?freeSession:null) || await signIn(connection,'free');
+        if(currentVersion!==version.current)return;
+        if(!session && auth!==freeSession)setFreeSession(auth);
+        const response=await fetch('/api/questions',{method:'POST',headers:{Authorization:'Bearer '+auth.token,'Content-Type':'application/json'},
           body:JSON.stringify({action:'knowledge-search',project:project?.id,text})});
-        if(response.ok) sources=(await response.json()).replies||[];
-      } catch {}
-      if(currentVersion!==version.current)return;
-      const notes=sources.map((r,i)=>r.name+' · '+(r.role==='administrator'?'Administrator':'Developer')+' statement ('+r.date.slice(0,10)+') ['+(records.length+i+1)+']: '+r.excerpt);
-      const caveat=sources.length?'\n\nContributor statements (not independently verified; check differing dates or claims):\n\n'+notes.join('\n\n'):'';
-      sync(text,project?.id);reply(explain(text,records)+caveat,false,sources);setLoading(false);return;
+        const data=await response.json();
+        if(currentVersion!==version.current)return;
+        if(response.status===403){setFreeSession(null);if(session)disconnect();}
+        if(!response.ok)throw Error(data.error||'Free Guide unavailable. Try again.');
+        if(!records.length||unsupported){reply('Unknown from these sources. The Guide cannot verify live claims or assess safety.');return;}
+        const sources=data.replies||[];
+        const notes=sources.map((r,i)=>r.name+' · '+(r.role==='administrator'?'Administrator':'Developer')+' statement ('+r.date.slice(0,10)+') ['+(records.length+i+1)+']: '+r.excerpt);
+        const caveat=sources.length?'\n\nContributor statements (not independently verified; check differing dates or claims):\n\n'+notes.join('\n\n'):'';
+        sync(text,project?.id);reply(explain(text,records)+caveat,false,sources);
+      }catch(err){
+        if(currentVersion===version.current){setMessages(messages);setDraft(text);setError(err.message||'Connect and verify your wallet to continue.');}
+      }finally{if(currentVersion===version.current)setLoading(false);}
+      return;
     }
     setLoading(true);
     try {
@@ -128,7 +139,7 @@ export default function AskGuide({project,onOpen}) {
 
   return <section id="ask-guide" className="ask-guide-section">
     <div className="ask-guide-heading">
-      <div><span className="eyebrow">LIGHTCHAIN INTELLIGENCE</span><h2>Ask <em>{project ? 'about '+project.name : 'the Guide'}</em></h2><p>Free directory answers include relevant project contributions. Advanced AI is administrator-only.</p></div>
+      <div><span className="eyebrow">LIGHTCHAIN INTELLIGENCE</span><h2>Ask <em>{project ? 'about '+project.name : 'the Guide'}</em></h2><p>Connect your wallet to ask free directory questions. Advanced AI is administrator-only.</p></div>
       <span className="ai-mark"><Bot size={25}/></span>
     </div>
     <div className="ask-guide-panel">
@@ -151,19 +162,19 @@ export default function AskGuide({project,onOpen}) {
       </div>}
       <div className="guide-choice">
         {session && <label><input type="checkbox" checked={useAI} disabled={!model || loading} onChange={e=>setUseAI(e.target.checked)}/> Use Lightchain AI · sends text to the Mainnet API and counts topics for Guide suggestions</label>}
-        {(project?['What does this project do?', 'What is planned?']:['What is the difference between Lightchain Mainnet and Testnet?','Gaming communities','How do I submit?','What is LightVault?','Explore the DEX scanner']).map(q=><button key={q} onClick={()=>setDraft(q)}>{q}</button>)}
+        {(project?['What does this project do?', 'What is planned?']:['What is the difference between Lightchain Mainnet and Testnet?','Gaming communities','How do I submit?','What is LightVault?','Explore the DEX scanner']).map(q=><button key={q} disabled={!connection} onClick={()=>setDraft(q)}>{q}</button>)}
       </div>
       <BadgePrompt open={()=>openWallet('badges')}/>
       <div className="ask-guide-messages"  aria-live="polite">
-        {messages.length === 0 && <div className="ask-guide-empty"><Bot size={30}/><b>Your questions start here.</b><span>Ask about a listed project, a blockchain concept, or how to get started exploring an ecosystem.</span></div>}
+        {messages.length === 0 && <div className="ask-guide-empty"><Bot size={30}/><b>{connection?'Your questions start here.':'Connect your wallet to ask questions.'}</b><span>{connection?'Your first free question may request a wallet signature. No payment required.':'You can still browse the directory and public Q&A without connecting.'}</span>{!connection&&<button onClick={openWallet}>Connect wallet</button>}</div>}
         {messages.map((message, index) => <article key={index} className={message.role === 'user' ? 'chat-message user-message' : 'chat-message assistant-message'}><b>{message.role === 'user' ? 'You' : message.ai?'Lightchain AI':'Directory'}</b>{message.role==='user' && <BadgeStrip badges={progress?.badges}/>}<p>{message.content}</p>{message.job && <JobProof job={message.job}/>}{message.records?.length>0 && <details className="guide-sources"><summary>View sources · {message.records.length+message.developerSources.length}</summary><Evidence records={message.records} onOpen={onOpen} replies={message.developerSources}/></details>}</article>)}
         {loading && <div className="chat-message assistant-message"><b>Ask the Guide</b><p className="thinking">Working on your answer…</p></div>}
         <div ref={bottomRef}/>
       </div>
       {error && <div className="ask-guide-error" role="alert">{error}</div>}
 
-      <form className="ask-guide-form" onSubmit={sendMessage}><textarea aria-label="Guide question" value={draft} onChange={e => setDraft(e.target.value)} placeholder="Ask a question about a project or technology…" rows={2} maxLength={4000} disabled={loading}/><button type="submit" disabled={!draft.trim() || (useAI && (!model || !session || status!=='ready' || (quota?.remaining===0 && quota.day===new Date().toISOString().slice(0,10)))) || loading} aria-label="Send question"><Send size={17}/></button></form>
-      <p className="ask-guide-disclaimer">Mainnet integration preview. AI responses can be inaccurate and are not endorsements. Do not enter secrets, wallet credentials, or private information. Requests may consume the API key's prepaid LCAI balance.</p>
+      <form className="ask-guide-form" onSubmit={sendMessage}><textarea aria-label="Guide question" value={draft} onChange={e => setDraft(e.target.value)} placeholder={connection?'Ask a question about a project or technology…':'Connect your wallet to ask free questions…'} rows={2} maxLength={4000} disabled={loading||!connection}/><button type="submit" disabled={!connection || !draft.trim() || (useAI && (!model || !session || status!=='ready' || (quota?.remaining===0 && quota.day===new Date().toISOString().slice(0,10)))) || loading} aria-label="Send question"><Send size={17}/></button></form>
+      <p className="ask-guide-disclaimer">Mainnet integration preview. AI responses can be inaccurate and are not endorsements. Do not enter secrets, wallet credentials, or private information. Free directory questions never use LCAI. Administrator-only advanced inference may consume the API key's prepaid LCAI balance.</p>
     </div>
   </section>;
 }

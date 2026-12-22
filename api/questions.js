@@ -1,4 +1,4 @@
-import {authorize} from '../lib/guide.js';
+import {authorize,questionWallet} from '../lib/guide.js';
 import * as blob from '@vercel/blob';
 import { knowledge } from '../lib/knowledge.js';
 import { retrieve } from '../src/data/evidence.js';
@@ -10,6 +10,7 @@ export default async function handler(req,res) {
   try {
     const input=req.method==='GET'?{project:req.query.project,action:'list'}:req.body;
     if(input?.action==='knowledge-search') {
+      if(!questionWallet(req))return res.status(403).json({error:'Connect and verify your wallet to ask free Guide questions.'});
       const {text,project}=input;
       if(typeof text!=='string'||!text.trim()||text.length>4000)
         return res.status(400).json({error:'Enter a question up to 4,000 characters.'});
