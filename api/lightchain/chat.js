@@ -25,7 +25,7 @@ export default async function handler(req, res) {
       return res.status(400).json({error:'Send one question of up to 4,000 characters.'});
     }
     const safeMessages = [{role:'user',content:question}];
-    const { records, unsupported, replies } = await resolveEvidence(question, projectId, blob);
+    const { records, unsupported, replies, alternatives=[] } = await resolveEvidence(question, projectId, blob);
     const sources = records.map(p => ({
       name:p.name, summary:p.summary, status:p.status || 'Guide reference',
       network:network(p), planned:p.planned, available:p.available
@@ -107,7 +107,7 @@ ${sources.map((source,i)=>'['+(i+1)+'] '+JSON.stringify(source)).join('\n')}`});
     return res.status(200).json({
       quota,
       developerSources: replies,
-      records,unsupported,
+      records,unsupported,alternatives,
       answer: /\[\d+\]/.test(answer) && [...answer.matchAll(/\[(\d+)\]/g)].every(m => Number(m[1])>=1 && Number(m[1])<=sources.length+replies.length)
         ? answer : 'Unknown from these sources. Check the directory records below.',
       sources: records.map(p => p.name),

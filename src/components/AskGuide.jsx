@@ -80,8 +80,8 @@ export default function AskGuide({project,onOpen}) {
     setMessages(next);
     setDraft('');
     const {records:localRecords} = retrieve(text,project?.id);
-    let records=localRecords;
-    const reply = (content,ai=false,developerSources=[],job=null) => setMessages([...next,{role:'assistant',content,records,ai,developerSources,job}]);
+    let records=localRecords, alternatives=[];
+    const reply = (content,ai=false,developerSources=[],job=null) => setMessages([...next,{role:'assistant',content,records,ai,developerSources,job,alternatives}]);
     setError('');
 
     if (!useAI) {
@@ -98,7 +98,7 @@ export default function AskGuide({project,onOpen}) {
         if(currentVersion!==version.current)return;
         if(response.status===403){setFreeSession(null);if(session)disconnect();}
         if(!response.ok)throw Error(data.error||'Free Guide unavailable. Try again.');
-        records=data.records||[];
+        records=data.records||[];alternatives=data.alternatives||[];
         if(!records.length||data.unsupported){reply('Unknown from these sources. The Guide cannot verify live claims or assess safety.');return;}
         const sources=data.replies||[];
         const notes=sources.map((r,i)=>r.name+' · '+(r.role==='administrator'?'Administrator':'Developer')+' statement ('+r.date.slice(0,10)+') ['+(records.length+i+1)+']: '+r.excerpt);
@@ -126,7 +126,7 @@ export default function AskGuide({project,onOpen}) {
         err.retryAfter = data.retryAfter;
         throw err;
       }
-      records=data.records||[];
+      records=data.records||[];alternatives=data.alternatives||[];
       if(!data.unsupported && records.length && data.answer && !data.answer.startsWith('Unknown from'))sync(text,records[0]?.id||project?.id);
       reply(data.answer,true,data.developerSources,data.lightchain ? {...data.lightchain,input:text,project:project?.id||null,answer:data.answer,sources:[...(data.sources||[]),...(data.developerSources||[]).map(r=>r.name+" · "+(r.role||"developer")+" answer "+r.date)],received:new Date().toISOString()} : null);
     } catch (err) {
@@ -169,7 +169,7 @@ export default function AskGuide({project,onOpen}) {
       <BadgePrompt open={()=>openWallet('badges')}/>
       <div className="ask-guide-messages"  aria-live="polite">
         {messages.length === 0 && <div className="ask-guide-empty"><Bot size={30}/><b>{connection?'Your questions start here.':'Connect your wallet to ask questions.'}</b><span>{connection?'Your first free question may request a wallet signature. No payment required.':'You can still browse the directory and public Q&A without connecting.'}</span>{!connection&&<button onClick={openWallet}>Connect wallet</button>}</div>}
-        {messages.map((message, index) => <article key={index} className={message.role === 'user' ? 'chat-message user-message' : 'chat-message assistant-message'}><b>{message.role === 'user' ? 'You' : message.ai?'Lightchain AI':'Directory'}</b>{message.role==='user' && <BadgeStrip badges={progress?.badges}/>}<p>{message.content}</p>{message.job && <JobProof job={message.job}/>}{message.records?.length>0 && <details className="guide-sources"><summary>View sources · {message.records.length+message.developerSources.length}</summary><Evidence records={message.records} onOpen={onOpen} replies={message.developerSources}/></details>}</article>)}
+        {messages.map((message, index) => <article key={index} className={message.role === 'user' ? 'chat-message user-message' : 'chat-message assistant-message'}><b>{message.role === 'user' ? 'You' : message.ai?'Lightchain AI':'Directory'}</b>{message.role==='user' && <BadgeStrip badges={progress?.badges}/>}<p>{message.content}</p>{message.alternatives?.length>0&&<section className="guide-alternatives"><strong>Other platforms to explore</strong>{message.alternatives.map(p=><button key={p.id} onClick={()=>onOpen(p)}><b>{p.name} →</b><span>{p.summary}</span><small>{p.status} · Check availability</small></button>)}</section>}{message.job && <JobProof job={message.job}/>}{message.records?.length>0 && <details className="guide-sources"><summary>View sources · {message.records.length+message.developerSources.length}</summary><Evidence records={message.records} onOpen={onOpen} replies={message.developerSources}/></details>}</article>)}
         {loading && <div className="chat-message assistant-message"><b>Ask the Guide</b><p className="thinking">Working on your answer…</p></div>}
         <div ref={bottomRef}/>
       </div>

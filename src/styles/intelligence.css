@@ -68,3 +68,10 @@
 .guide-demo>a,.proof-card a{color:#91f5de}
 .proof-card{margin:12px 0;overflow-wrap:anywhere}
 .proof-card button{margin:4px 6px 4px 0}
+
+
+.guide-alternatives{display:grid;gap:8px;margin:16px 0;padding-top:12px;border-top:1px solid #fff2}
+.guide-alternatives>strong{color:#a0ede5}
+.guide-alternatives button{display:grid;gap:5px;text-align:left;padding:12px;border:1px solid #ada5f34d;border-radius:11px;background:#23243d;color:#e3e7ff;font:inherit;cursor:pointer}
+.guide-alternatives button b{color:#a0ede5}
+.guide-alternatives button span,.guide-alternatives button small{font-size:13px;line-height:1.5}
