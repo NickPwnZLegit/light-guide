@@ -28,6 +28,7 @@ export const projects = [
   // Developer-authorized Light of Hope ecosystem test entries.
   // These are not official Lightchain Hub listings or endorsements.
   {
+    aliases:['Light of Hope','LoH Social'],topics:['content creator','social media','community network','musicians','authors','nonprofit organizations','local businesses','profile creation'],
     id:'light-of-hope-social',networkId:'lightchain',name:'Light of Hope Social Network',categoryIds:['social','communities','impact'],
     summary:'An empathy-first community network focused on connection, giving, and shared hope.',
     description:'Light of Hope is a community initiative built around empathy, mutual support, and practical ways to share hope. This developer-authorized test entry is not an official Lightchain dApp Hub listing. Verify current Lightchain integration and availability before relying on network-specific features.',
@@ -36,6 +37,7 @@ export const projects = [
     website:'',listingType:'developer-test',sourceLabel:'Developer-authorized test entry'
   },
   {
+    aliases:['PwnZ.live'],topics:['gaming creator','game development','gaming emulator','gaming code','tournaments','game hosting'],
     id:'pwnz',networkId:'lightchain',name:'PwnZ',categoryIds:['gaming','social','communities'],
     summary:'Gaming and creator community for players, game builders, and tournaments.',
     description:'PwnZ is the gaming and creator community connected to the Light of Hope ecosystem. This developer-authorized test entry is not an official Lightchain Hub listing or endorsement. Verify current Lightchain integration and availability.',
@@ -44,6 +46,7 @@ export const projects = [
     website:'https://pwnz.live/',listingType:'developer-test',sourceLabel:'Developer-authorized test entry'
   },
   {
+    aliases:['Eden Network','Eden RealID'],topics:['identity','governance','profile identity','RealID'],
     id:'edennetwork',networkId:'lightchain',name:'EdenNetwork',categoryIds:['identity','infrastructure','communities'],
     summary:'Identity and governance infrastructure for connected community projects.',
     description:'EdenNetwork is the identity and governance layer being developed alongside the Light of Hope ecosystem. This developer-authorized test entry is not an official Lightchain Hub listing or endorsement. Verify current Lightchain integration and availability.',
@@ -84,3 +87,4 @@ export const projects = [
     website:'',listingType:'developer-test',sourceLabel:'Developer-authorized test entry'
   },
 ];
+

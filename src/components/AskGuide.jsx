@@ -79,7 +79,8 @@ export default function AskGuide({project,onOpen}) {
     const next = [...messages, { role: 'user', content: text }];
     setMessages(next);
     setDraft('');
-    const {records, unsupported} = retrieve(text,project?.id);
+    const {records:localRecords} = retrieve(text,project?.id);
+    let records=localRecords;
     const reply = (content,ai=false,developerSources=[],job=null) => setMessages([...next,{role:'assistant',content,records,ai,developerSources,job}]);
     setError('');
 
@@ -97,11 +98,11 @@ export default function AskGuide({project,onOpen}) {
         if(currentVersion!==version.current)return;
         if(response.status===403){setFreeSession(null);if(session)disconnect();}
         if(!response.ok)throw Error(data.error||'Free Guide unavailable. Try again.');
-        if(!records.length||unsupported){reply('Unknown from these sources. The Guide cannot verify live claims or assess safety.');return;}
+        records=data.records||[];
+        if(!records.length||data.unsupported){reply('Unknown from these sources. The Guide cannot verify live claims or assess safety.');return;}
         const sources=data.replies||[];
         const notes=sources.map((r,i)=>r.name+' · '+(r.role==='administrator'?'Administrator':'Developer')+' statement ('+r.date.slice(0,10)+') ['+(records.length+i+1)+']: '+r.excerpt);
-        const caveat=sources.length?'\n\nContributor statements (not independently verified; check differing dates or claims):\n\n'+notes.join('\n\n'):'';
-        sync(text,project?.id);reply(explain(text,records)+caveat,false,sources);
+        sync(text,records[0]?.id||project?.id);reply(sources.length?notes.join('\n\n')+'\n\nContributor statements are not independently verified.':explain(text,records),false,sources);
       }catch(err){
         if(currentVersion===version.current){setMessages(messages);setDraft(text);setError(err.message||'Connect and verify your wallet to continue.');}
       }finally{if(currentVersion===version.current)setLoading(false);}
@@ -125,7 +126,8 @@ export default function AskGuide({project,onOpen}) {
         err.retryAfter = data.retryAfter;
         throw err;
       }
-      if(!unsupported && records.length && data.answer && !data.answer.startsWith('Unknown from'))sync(text,project?.id);
+      records=data.records||[];
+      if(!data.unsupported && records.length && data.answer && !data.answer.startsWith('Unknown from'))sync(text,records[0]?.id||project?.id);
       reply(data.answer,true,data.developerSources,data.lightchain ? {...data.lightchain,input:text,project:project?.id||null,answer:data.answer,sources:[...(data.sources||[]),...(data.developerSources||[]).map(r=>r.name+" · "+(r.role||"developer")+" answer "+r.date)],received:new Date().toISOString()} : null);
     } catch (err) {
       if (currentVersion!==version.current) return;

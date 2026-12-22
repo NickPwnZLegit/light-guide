@@ -4,7 +4,7 @@ import {knowledge,rankEvidence,projectKnowledge} from '../lib/knowledge.js';
 const project='light-of-hope-social',admin={address:'test-admin'};
 function store(){
   const docs=new Map();let revision=0;
-  return {get:async key=>docs.get(key),put:async(key,value,opts)=>{
+  return {list:async ({prefix})=>({blobs:[...docs.keys()].filter(k=>k.startsWith(prefix)).map(pathname=>({pathname})),hasMore:false}),get:async key=>docs.get(key),put:async(key,value,opts)=>{
     assert.equal(opts.access,'private');
     assert.equal(opts.ifMatch,docs.get(key)?.blob.etag);
     docs.set(key,{stream:value,blob:{etag:String(++revision)}});
@@ -36,7 +36,7 @@ test('evidence excludes irrelevant answers and keeps role and project attributio
   assert.ok(found.every(r=>r.project===project&&!('title' in r)&&!('author' in r)));
 });
 
-import {developerEvidence} from '../lib/questions.js';
+import {developerEvidence,resolveEvidence} from '../lib/questions.js';
 import handler from '../api/questions.js';
 import {projects} from '../src/data/projects.js';
 test('both answer paths share developer and admin evidence without exposing questions or wallet identities',async()=>{
@@ -58,4 +58,36 @@ test('direct knowledge writes and manager reads fail without an admin session',a
     await handler({method:'POST',headers:{},body:{action,project,admin:true,address:'forged'}},res);
     assert.equal(res.code,403);
   }
+});
+
+test('global learned search prioritizes content creator over unrelated gaming creator',async()=>{
+  const db=store(),now=Date.now();
+  await db.put('guide-questions/v1/'+project+'.json',JSON.stringify([
+    {id:'content',text:'Can I become a Content Creator on this platform?',reply:{text:'Yes, not only a content creator but also musicians, authors and local businesses.',created:now,learn:true,role:'developer'}},
+    {id:'disabled',text:'Where can I go to become a content creator?',reply:{text:'Disabled fabricated answer',created:now,learn:false}}
+  ]),{access:'private'});
+  await db.put('guide-questions/v1/pwnz.json',JSON.stringify([
+    {id:'gaming',text:'Can users upload code directly to the gaming emulator?',reply:{text:'Approved Gaming Creators can upload gaming code directly to the emulator.',created:now,learn:true}}
+  ]),{access:'private'});
+  const result=await resolveEvidence('Where can I go to become a content creator?',undefined,db);
+  assert.deepEqual(result.records.map(r=>r.id),[project]);
+  assert.deepEqual(result.replies.map(r=>r.id),['content']);
+  const gaming=await resolveEvidence('Where can I upload gaming code to the emulator?',undefined,db);
+  assert.deepEqual(gaming.records.map(r=>r.id),['pwnz']);
+  const scoped=await resolveEvidence('Where can I become a creator?',project,db);
+  assert.deepEqual(scoped.records.map(r=>r.id),[project]);
+  assert.deepEqual(scoped.replies.map(r=>r.id),['content']);
+  const explicit=await resolveEvidence('Can I become a creator on Light of Hope?',undefined,db);
+  assert.deepEqual(explicit.records.map(r=>r.id),[project]);
+  assert.ok(explicit.replies.every(r=>r.project===project));
+  assert.deepEqual((await resolveEvidence('Is this safe to buy today?',undefined,db)).replies,[]);
+});
+test('learned-only topics can resolve from any listed project, disabled revisions cannot',async()=>{
+  const db=store();
+  await knowledge({action:'knowledge-save',project:'hope-labs',title:'Synthetic timestamp protocol',text:'Synthetic timestamp protocol is a research prototype.',active:true},db,admin);
+  const result=await resolveEvidence('Explain synthetic timestamp protocol',undefined,db);
+  assert.deepEqual(result.records.map(r=>r.id),['hope-labs']);
+  assert.equal(result.replies[0].role,'administrator');
+  assert.deepEqual((await resolveEvidence('Explain synthetic timestamp protocol','pwnz',db)).replies,[]);
+  assert.deepEqual((await resolveEvidence('Explain synthetic timestamp protocol','unlisted',db)).records,[]);
 });
