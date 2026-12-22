@@ -18,7 +18,7 @@ export default async function handler(req,res) {
       return res.status(200).json({replies});
     }
     const knowledgeAction=['knowledge-list','knowledge-save'].includes(input?.action);
-    const needsAdmin=knowledgeAction||input?.action==='admin-post';
+    const needsAdmin=knowledgeAction||['admin-post','admin-reply'].includes(input?.action);
     const admin=needsAdmin?authorize(req,res):null;
     if(needsAdmin && !admin)return;
     if(knowledgeAction)return res.status(200).json(await knowledge(input,blob,admin));

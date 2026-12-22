@@ -1,9 +1,10 @@
+import ReplyComposer from './ReplyComposer';
 import TeachIntelligence from './TeachIntelligence';
 import {BadgeStrip,useBadges} from './Badges';
 import React,{useEffect,useState,useRef} from 'react';
 import {MessagesSquare,RefreshCw} from 'lucide-react';
 import {useWallet} from './WalletContext';
-import {wordCount,validQuestion,fee} from '../data/questions';
+import {wordCount,validQuestion,fee,filterThreads} from '../data/questions';
 import '../styles/questions.css';
 import {signedReply,signIn} from './guideWallet';
 
@@ -19,7 +20,8 @@ const stamp=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'nume
 export default function AskDevs({project}) {
   const {sync,enabled:shareBadges}=useBadges();
   const [board,setBoard]=useState(null);
-  const [teachQuestion,setTeachQuestion]=useState('');
+  const [search,setSearch]=useState(''),[filter,setFilter]=useState('all');
+  const [compose,setCompose]=useState(false),[answering,setAnswering]=useState(null),[learning,setLearning]=useState({});
   const {connection,openWallet,disconnect,session,setSession}=useWallet();
   const admin=!!session && connection?.address===session.address;
   const requestId=useRef(null);
@@ -47,10 +49,10 @@ export default function AskDevs({project}) {
     return ()=>window.removeEventListener('guide-replied',sync);
   },[project]);
   useEffect(()=>{
-    active.current=connection;setTeachQuestion('');setDraft('');setResponses({});setPending(null);setNotice('');
+    active.current=connection;setAnswering(null);setLearning({});setDraft('');setResponses({});setPending(null);setNotice('');
     if(connection)try{
       const saved=JSON.parse(localStorage.getItem(key(connection.address))||'null');
-      if(saved){setPending(saved);setDraft(saved.text)}
+      if(saved){setPending(saved);setDraft(saved.text);setCompose(true)}
     }catch{}
     return ()=>{active.current=null};
   },[connection,project]);
@@ -69,7 +71,7 @@ export default function AskDevs({project}) {
       const result=await api(project,{action:'admin-post',requestId:requestId.current,text:draft,shareBadges},session.token);
       if(active.current!==connection)return;
       requestId.current=null;
-      setBoard(result);setDraft('');setNotice('Admin question published. No fee charged.');
+      setBoard(result);setDraft('');setCompose(false);setFilter('all');setSearch('');setNotice('Admin question published. No fee charged.');
       sync();
       window.dispatchEvent(new Event('guide-question-posted'));
       return;
@@ -93,52 +95,65 @@ export default function AskDevs({project}) {
     sync();
     window.dispatchEvent(new Event('guide-question-posted'));
     localStorage.removeItem(key(address));
-    setBoard(result); setPending(null); setDraft(''); setNotice('Question published.');
+    setBoard(result); setPending(null); setDraft('');setCompose(false);setFilter('all');setSearch(''); setNotice('Question published.');
   }
   async function reply(id) {
     await checkWallet();
-    const body=await signedReply(connection,project,id,responses[id]);
+    const learn=learning[id]===true;
+    const body=developer?await signedReply(connection,project,id,responses[id],learn):
+      {action:'admin-reply',id,text:responses[id],learn};
     await checkWallet();
-    setBoard(await api(project,body));
+    setBoard(await api(project,body,developer?undefined:session.token));
+    setAnswering(null);setResponses(old=>({...old,[id]:''}));setLearning(old=>({...old,[id]:false}));
     window.dispatchEvent(new CustomEvent('guide-replied',{detail:project}));
-    setNotice('Developer reply published.');
+    setNotice('Answer published.'+(learn?' Available to Intelligence.':' Not included in Intelligence learning.'));
   }
+  const threads=board?.threads||[], answered=threads.filter(row=>row.reply).length;
+  const visible=filterThreads(threads,search,filter);
   return <section className="ask-devs" aria-label="Ask the Devs">
-    <header><MessagesSquare size={18}/><h4>Ask the Devs</h4>
-      <button aria-label="Refresh discussion" disabled={busy} onClick={refresh}><RefreshCw size={14}/></button>
+    <header className="qa-header"><MessagesSquare size={20}/><h4>Ask the Devs</h4>
+      <button type="button" aria-label="Refresh discussion" disabled={busy} onClick={refresh}><RefreshCw size={16}/></button>
     </header>
-    <p>Public Q&amp;A · {admin?'Verified admin · No question fee.':fee+' LCAI per question plus gas.'} Developer replies are free.</p>
-    <textarea aria-label="Question for the developer" rows={3} maxLength={16000}
-      placeholder={connection?'What would you like to know?':'Connect your wallet to write a question.'}
-      disabled={!connection || busy || !!pending} value={draft} onChange={e=>{requestId.current=null;setDraft(e.target.value)}}/>
-    <div className="qa-controls">
-      <span className={count>250?'qa-limit':''} aria-live="polite">{count} / 250 words</span>
-      <button disabled={busy} onClick={openWallet}>{connection?connection.address.slice(0,6)+'…'+connection.address.slice(-4):'Connect wallet'}</button>
+    <p>Browse public questions and answers. Developer and administrator replies are free.</p>
+    {admin&&<span className="qa-chip qa-answered">Verified administrator</span>}
+    <div className="qa-toolbar">
+      <button className="qa-primary" aria-expanded={compose} onClick={()=>setCompose(v=>!v)}>{compose?'Close question form':'+ Ask a question'}</button>
+      <button onClick={openWallet}>{connection?connection.address.slice(0,6)+'…'+connection.address.slice(-4):'Connect wallet'}</button>
+      {connection&&!admin&&<button disabled={busy} onClick={()=>run(async()=>{const auth=await signIn(connection);await checkWallet();setSession(auth)})}>Sign in as admin</button>}
     </div>
-    {connection && !admin && <button disabled={busy} onClick={()=>run(async()=>{
-      const auth=await signIn(connection);
-      await checkWallet();
-      setSession(auth);
-    })}>Sign in as admin</button>}
-    {connection && (admin || pending || board?.enabled) && <button className="qa-send" disabled={busy || !board || (!admin && !board.enabled) || (!pending && !validQuestion(draft))}
-      onClick={()=>run(publish)}>{pending?'Check payment · no new fee':admin?'Post public question · Free':'Post question · '+fee+' LCAI'}</button>}
-    {!admin && !board?.enabled && <small>Paid questions are paused. No payment will be requested.</small>}
-    {notice && <p role="status">{notice}</p>}
-    {board && <section className="qa-list" aria-label="Public discussion">
-      <b>{board.threads.length ? 'Public questions ('+board.threads.length+')':'No questions yet'}</b>
-      {board.threads.map(row=><article key={row.id}>
-        <small>{row.adminPost?'Admin question':'Community question'} · {stamp(row.created)}</small>
-        <BadgeStrip badges={row.badges}/><p>{row.text}</p>
-        {admin && <button type="button" onClick={()=>setTeachQuestion(row.text)}>Teach Intelligence an answer</button>}
-        {row.reply ? <section><b>Developer reply · {stamp(row.reply.created)}</b><p>{row.reply.text}</p></section> :
-          developer ? <><textarea aria-label="Developer reply" rows={3} maxLength={16000} placeholder="Write a public answer…" value={responses[row.id]||''}
-            onChange={e=>setResponses({...responses,[row.id]:e.target.value})}/>
-            <button disabled={busy || !responses[row.id]?.trim()} onClick={()=>run(()=>reply(row.id))}>Sign &amp; reply · Free</button></> :
-          <small>Awaiting developer reply</small>}
-      </article>)}
+    {compose&&<section className="qa-compose" aria-label="Submit a question">
+      <h5>New public question</h5>
+      <small>{admin?'Verified admin · No question fee.':board?.enabled?fee+' LCAI per question plus gas.':'Paid questions are paused. No payment will be requested.'}</small>
+      <label className="qa-field">Your question<textarea rows={3} maxLength={16000}
+        placeholder={connection?'What would you like to know?':'Connect your wallet to write a question.'}
+        disabled={!connection || busy || !!pending} value={draft} onChange={e=>{requestId.current=null;setDraft(e.target.value)}}/></label>
+      <div className="qa-controls"><span className={count>250?'qa-limit':''} aria-live="polite">{count} / 250 words</span></div>
+      {connection && (admin || pending || board?.enabled) && <button className="qa-send" disabled={busy || !board || (!admin&&!pending&&!board.enabled) || (!pending&&!validQuestion(draft))}
+        onClick={()=>run(publish)}>{pending?'Check payment · no new fee':admin?'Post public question · Free':'Post question · '+fee+' LCAI'}</button>}
+      {!connection&&<button onClick={openWallet}>Connect wallet to continue</button>}
     </section>}
-    {admin && <TeachIntelligence key={project+session.address} project={project} session={session} question={teachQuestion} onExpired={()=>setSession(null)}/>}
-    <small>Lightchain Intelligence can cite developer and administrator answers. Keep personal information private.</small>
+    {notice&&<p className="qa-notice" role="status">{notice}</p>}
+    <section className="qa-discussion" aria-label="Public discussion">
+      <div className="qa-discussion-heading"><h5>Public Q&amp;A</h5><small>{threads.length} questions · {answered} answered</small></div>
+      <label className="qa-field"><span className="qa-sr-only">Search public questions and answers</span><input type="search" placeholder="Search questions & answers…" value={search} onChange={e=>setSearch(e.target.value)}/></label>
+      <div className="qa-filters" aria-label="Filter questions">
+        {[['all','All',threads.length],['answered','Answered',answered],['unanswered','Unanswered',threads.length-answered]].map(([id,title,n])=><button key={id} aria-pressed={filter===id} onClick={()=>setFilter(id)}>{title} <span>{n}</span></button>)}
+      </div>
+      {!board&&<p>{busy?'Loading discussion…':'Discussion unavailable. Refresh to try again.'}</p>}
+      {board&&!visible.length&&<p>{threads.length?'No matching questions. Try another search or filter.':'No questions yet. Start the discussion.'}</p>}
+      <div className="qa-threads">
+      {visible.map(row=><article className="qa-thread" key={row.id}>
+        <div className="qa-thread-meta"><span className={'qa-chip '+(row.reply?'qa-answered':'qa-waiting')}>{row.reply?'Answered':'Awaiting answer'}</span><small>{row.adminPost?'Admin question':'Community question'} · {stamp(row.created)}</small></div>
+        <BadgeStrip badges={row.badges}/><h6>{row.text}</h6>
+        {row.reply?<section className="qa-answer"><div className="qa-thread-meta"><strong>{row.reply.role==='administrator'?'Administrator':'Developer'} answer</strong><small>{stamp(row.reply.created)}</small></div>
+          <p>{row.reply.text}</p><span className={'qa-chip '+(row.reply.learn===false?'qa-waiting':'qa-answered')}>{row.reply.learn===false?'Public Q&A only':'Intelligence source'}</span></section>:
+          (developer||admin)&&<>{answering===row.id?<ReplyComposer label={developer?'Developer answer':'Administrator answer'} value={responses[row.id]||''} onChange={text=>setResponses(old=>({...old,[row.id]:text}))}
+            learn={learning[row.id]===true} onLearn={value=>setLearning(old=>({...old,[row.id]:value}))} busy={busy} onSubmit={()=>run(()=>reply(row.id))} onCancel={()=>setAnswering(null)} admin={!developer}/>:
+            <button className="qa-primary" disabled={busy} onClick={()=>setAnswering(row.id)}>Write an answer</button>}</>}
+      </article>)}
+      </div>
+    </section>
+    {admin&&<details className="qa-knowledge-panel"><summary>Manage Intelligence knowledge</summary><TeachIntelligence key={project+session.address} project={project} session={session} onExpired={()=>setSession(null)}/></details>}
+    <small>Only share information intended for public use.</small>
   </section>;
 }
-

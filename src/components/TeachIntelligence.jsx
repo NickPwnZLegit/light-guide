@@ -36,13 +36,13 @@ export default function TeachIntelligence({project,session,question,onExpired}) 
     } catch(e){setNotice(e.message)}
     finally{setBusy(false)}
   }
-  return <section className="qa-list" aria-label="Teach Intelligence">
-    <h4>Teach Intelligence</h4>
+  return <section className="qa-knowledge" aria-label="Teach Intelligence">
+    <h5>Additional project knowledge</h5>
     <p>Publish project knowledge for free directory answers and advanced AI. Only enter information intended for public use.</p>
     <form onSubmit={save}>
-      <label>Topic or question<input required maxLength={250} value={draft.title} onChange={e=>setDraft({...draft,title:e.target.value})}/></label>
-      <label>Public answer<textarea required rows={4} maxLength={16000} value={draft.text} onChange={e=>setDraft({...draft,text:e.target.value})}/></label>
-      <label><input type="checkbox" checked={draft.active} onChange={e=>setDraft({...draft,active:e.target.checked})}/> Available to Intelligence</label>
+      <label className="qa-field">Topic or question<input required maxLength={250} value={draft.title} onChange={e=>setDraft({...draft,title:e.target.value})}/></label>
+      <label className="qa-field">Public answer<textarea required rows={4} maxLength={16000} value={draft.text} onChange={e=>setDraft({...draft,text:e.target.value})}/></label>
+      <label className="qa-learning"><input type="checkbox" checked={draft.active} onChange={e=>setDraft({...draft,active:e.target.checked})}/><span>Available to Intelligence</span></label>
       <button disabled={busy||!draft.title.trim()||!draft.text.trim()}>{draft.id?'Save correction':'Publish knowledge'}</button>
       {draft.id&&<button type="button" onClick={()=>setDraft({title:'',text:'',active:true})}>Cancel edit</button>}
     </form>

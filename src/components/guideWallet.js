@@ -55,10 +55,11 @@ export async function signIn({wallet,address},badges=false) {
 }
 
 import {replyMessage} from '../data/questions';
-export async function signedReply({wallet,address},project,id,answer) {
+export async function signedReply({wallet,address},project,id,answer,learn=false) {
   const text=answer.trim(),issued=Date.now();
-  const bytes=new TextEncoder().encode(replyMessage(location.origin,project,id,text,issued));
+  const bytes=new TextEncoder().encode(replyMessage(location.origin,project,id,text,issued,learn));
   const hex='0x'+Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
   const signature=await wallet.request({method:'personal_sign',params:[hex,address]});
-  return {action:'reply',project,id,text,issued,signature};
+  return {action:'reply',project,id,text,issued,signature,learn};
 }
+

@@ -123,3 +123,35 @@ test('free admin questions require server authorization, respect limits, never c
   assert.equal(inbox.items.length,1);
   assert.ok(inbox.rewards.every(pool=>pool.count===0));
 });
+
+
+test('inline learning preference is signed, public-only answers stay out of evidence, admin role is server verified',async()=>{
+  const db=store(),path='guide-questions/v1/'+project+'.json';
+  await db.put(path,JSON.stringify(['a','b','c'].map(id=>({id,text:'pantry question',created:Date.now()}))),{access:'private'});
+  const issued=Date.now(),text='Pantry public answer.';
+  const signed=async(id,learn)=>({action:'reply',project,id,text,issued,learn,signature:await dev.signMessage(replyMessage('https://guide.example',project,id,text,issued,learn))});
+  await assert.rejects(questions({...await signed('a',false),learn:true},db,env),/assigned/);
+  await questions(await signed('a',false),db,env);
+  assert.equal((await questions({action:'list',project},db,env)).threads[0].reply.learn,false);
+  const records=projects.filter(p=>p.id===project);
+  assert.deepEqual(await developerEvidence(records,'pantry',db),[]);
+  await questions(await signed('b',true),db,env);
+  const input={action:'admin-reply',project,id:'c',text:'Pantry admin update.',learn:true};
+  const res={setHeader(){},status(n){this.code=n;return this},json(){}};
+  await handler({method:'POST',headers:{},body:input},res);assert.equal(res.code,403);
+  await assert.rejects(questions(input,db,env),/Verified admin/);
+  await questions(input,db,env,undefined,{address:next.address});
+  const evidence=await developerEvidence(records,'pantry',db);
+  assert.deepEqual(new Set(evidence.map(r=>r.role)),new Set(['developer','administrator']));
+  assert.ok(!evidence.some(r=>r.id==='a'));
+  assert.equal((await questions({action:'list',project},db,env)).threads.length,3);
+});
+
+import {filterThreads} from '../src/data/questions.js';
+test('Q&A filters search question and answer text together, with status and project name',()=>{
+  const rows=[{id:'1',text:'Token info',reply:{text:'Mainnet gas'}},{id:'2',text:'Gas question',name:'PwnZ'},{id:'3',text:'Other'}];
+  assert.deepEqual(filterThreads(rows,'gas','answered').map(r=>r.id),['1']);
+  assert.deepEqual(filterThreads(rows,'pwnz gas','unanswered').map(r=>r.id),['2']);
+  assert.deepEqual(filterThreads(rows,'token mainnet').map(r=>r.id),['1']);
+  assert.deepEqual(filterThreads(rows,'missing'),[]);
+});

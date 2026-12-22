@@ -1,3 +1,5 @@
+import ReplyComposer from './ReplyComposer';
+import {filterThreads} from '../data/questions';
 import Rewards from './Rewards';
 import React,{useEffect,useRef,useState} from 'react';
 import {Bell,RefreshCw} from 'lucide-react';
@@ -14,6 +16,7 @@ async function request(body) {
 export default function DevInbox({connection,onCount}) {
   const [board,setBoard]=useState(null), [open,setOpen]=useState(false);
   const [drafts,setDrafts]=useState({}),[busy,setBusy]=useState(false);
+  const [learning,setLearning]=useState({}),[search,setSearch]=useState('');
   const [error,setError]=useState(''),[notice,setNotice]=useState('');
   const revision=useRef(0), mounted=useRef(false);
   const {wallet,address}=connection;
@@ -49,19 +52,20 @@ export default function DevInbox({connection,onCount}) {
   async function reply(row) {
     setBusy(true); setNotice('');
     try {
-      const body=await signedReply(connection,row.project,row.id,drafts[row.id]);
+      const body=await signedReply(connection,row.project,row.id,drafts[row.id],learning[row.id]===true);
       const [current]=await wallet.request({method:'eth_accounts'});
       if (!mounted.current || current?.toLowerCase()!==address.toLowerCase()) throw Error('Reconnect the assigned wallet.');
       await request(body);
       setBoard(prev=>({...prev,items:prev.items.filter(item=>item.id!==row.id)}));
       setDrafts(prev=>({...prev,[row.id]:''}));
-      setNotice('Reply published on '+row.name+'.');
+      setNotice('Reply published on '+row.name+'.'+(learning[row.id]?' Available to Intelligence.':' Not included in Intelligence learning.'));
+      setLearning(prev=>({...prev,[row.id]:false}));
       window.dispatchEvent(new CustomEvent('guide-replied',{detail:row.project}));
     } catch(e) {setNotice(e.message || 'Reply cancelled.');}
     finally {setBusy(false);}
   }
   if (!board?.assigned && !error) return null;
-  const rows=board?.items||[];
+  const rows=board?.items||[], visible=filterThreads(rows,search);
   return <section className="ask-devs dev-inbox" aria-label="Developer inbox">
     <header>
       <button aria-expanded={open} onClick={()=>setOpen(!open)}><Bell size={16}/> Ask the Devs
@@ -73,15 +77,16 @@ export default function DevInbox({connection,onCount}) {
     {open && board?.assigned && <section className="qa-list">
       <small>Assigned projects · Checks every minute while visible. Replies are public and free.</small>
       {!rows.length && <b>All caught up</b>}
-      {rows.map(row=><article key={row.id}>
+      {rows.length>0&&<label className="qa-field"><span className="qa-sr-only">Search unanswered questions</span><input type="search" placeholder="Search assigned questions…" value={search} onChange={e=>setSearch(e.target.value)}/></label>}
+      {rows.length>0&&!visible.length&&<p>No matching questions.</p>}
+      {visible.map(row=><article key={row.id}>
         <b>{row.name}</b><small>{new Date(row.created).toLocaleString()}</small>
         <p>{row.text}</p>
-        <textarea aria-label={'Reply to '+row.name} placeholder="Write a public reply…" rows={3}
-          disabled={busy} value={drafts[row.id]||''} maxLength={16000}
-          onChange={e=>setDrafts({...drafts,[row.id]:e.target.value})}/>
-        <button disabled={busy || !drafts[row.id]?.trim()} onClick={()=>reply(row)}>Sign &amp; reply · Free</button>
+        <ReplyComposer label={'Reply to '+row.name} value={drafts[row.id]||''} onChange={text=>setDrafts(old=>({...old,[row.id]:text}))}
+          learn={learning[row.id]===true} onLearn={value=>setLearning(old=>({...old,[row.id]:value}))} busy={busy} onSubmit={()=>reply(row)}/>
       </article>)}
     </section>}
     {board?.rewards?.length>0 && <Rewards pools={board.rewards}/>}
   </section>;
 }
+
