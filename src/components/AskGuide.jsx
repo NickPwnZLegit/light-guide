@@ -83,7 +83,19 @@ export default function AskGuide({project,onOpen}) {
     setError('');
 
     if (!useAI && (!records.length || unsupported)) return reply('Unknown from these sources. The Guide cannot verify live claims or assess safety.');
-    if (!useAI) {sync(text,project?.id);return reply(explain(text,records));}
+    if (!useAI) {
+      setLoading(true);
+      let sources=[];
+      try {
+        const response=await fetch('/api/questions',{method:'POST',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({action:'knowledge-search',project:project?.id,text})});
+        if(response.ok) sources=(await response.json()).replies||[];
+      } catch {}
+      if(currentVersion!==version.current)return;
+      const notes=sources.map((r,i)=>r.name+' · '+(r.role==='administrator'?'Administrator':'Developer')+' statement ('+r.date.slice(0,10)+') ['+(records.length+i+1)+']: '+r.excerpt);
+      const caveat=sources.length?'\n\nContributor statements (not independently verified; check differing dates or claims):\n\n'+notes.join('\n\n'):'';
+      sync(text,project?.id);reply(explain(text,records)+caveat,false,sources);setLoading(false);return;
+    }
     setLoading(true);
     try {
       const response = await fetch('/api/lightchain/chat', {
@@ -103,7 +115,7 @@ export default function AskGuide({project,onOpen}) {
         throw err;
       }
       if(!unsupported && records.length && data.answer && !data.answer.startsWith('Unknown from'))sync(text,project?.id);
-      reply(data.answer,true,data.developerSources,data.lightchain ? {...data.lightchain,input:text,project:project?.id||null,answer:data.answer,sources:[...(data.sources||[]),...(data.developerSources||[]).map(r=>r.name+" · developer reply "+r.date)],received:new Date().toISOString()} : null);
+      reply(data.answer,true,data.developerSources,data.lightchain ? {...data.lightchain,input:text,project:project?.id||null,answer:data.answer,sources:[...(data.sources||[]),...(data.developerSources||[]).map(r=>r.name+" · "+(r.role||"developer")+" answer "+r.date)],received:new Date().toISOString()} : null);
     } catch (err) {
       if (currentVersion!==version.current) return;
       reply("AI unavailable. Here are the directory records.");
@@ -116,7 +128,7 @@ export default function AskGuide({project,onOpen}) {
 
   return <section id="ask-guide" className="ask-guide-section">
     <div className="ask-guide-heading">
-      <div><span className="eyebrow">LIGHTCHAIN INTELLIGENCE</span><h2>Ask <em>{project ? 'about '+project.name : 'the Guide'}</em></h2><p>Search freely. AI chat is limited to approved administrators.</p></div>
+      <div><span className="eyebrow">LIGHTCHAIN INTELLIGENCE</span><h2>Ask <em>{project ? 'about '+project.name : 'the Guide'}</em></h2><p>Free directory answers include relevant project contributions. Advanced AI is administrator-only.</p></div>
       <span className="ai-mark"><Bot size={25}/></span>
     </div>
     <div className="ask-guide-panel">
@@ -155,4 +167,5 @@ export default function AskGuide({project,onOpen}) {
     </div>
   </section>;
 }
+
 

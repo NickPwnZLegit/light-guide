@@ -83,3 +83,7 @@ Qualifying Directory and AI questions use the same progress counter. The server 
 Five questions complete a day. Seven consecutive completed days earn Weekly Streak. Missing a day resets the active streak but keeps earned awards. The primary record's categories each receive a point, with levels at 5, 10 and 25. Awards are informational and confer no privileges or financial benefits.
 
 Verified Guide admins may publish free public questions during the treasury pause. Sign in from Ask the Devs or use an existing admin session. A badge-only signature never grants admin privileges. Free questions enter the developer inbox without generating rewards or consuming AI quota.
+
+
+## V4 Knowledge Engine
+See [V4 release notes and Lunar handover checkpoint](docs/V4-RELEASE.md). The public directory now retrieves relevant signed developer answers and currently enabled administrator knowledge without calling the paid AI service. Admins can contribute, correct or disable project knowledge in the Teach Intelligence panel.

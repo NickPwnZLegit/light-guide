@@ -19,9 +19,9 @@ export function Evidence({records,onOpen,replies=[]}) {
     {p.id && <button onClick={()=>onOpen(p)}>View record →</button>}
     {(p.sourceUrl || p.route || p.website) && <a href={p.sourceUrl || p.route || p.website}>{p.sourceUrl?'Hub':p.route?'Open tool':'Network documentation'} ↗</a>}
   </article>)}{replies.map((r,i)=><article key={r.id}>
-    <strong>[{records.length+i+1}] {r.name} · Developer reply</strong>
-    <small>{r.date} · UTC</small><p>{r.excerpt}</p>
-    <button onClick={()=>{location.hash='project/'+r.project;requestAnimationFrame(()=>document.querySelector('.ask-devs:not(.dev-inbox)')?.scrollIntoView())}}>View public discussion →</button>
+    <strong>[{records.length+i+1}] {r.name} · {r.role==='administrator'?'Administrator answer':'Developer reply'}</strong>
+    <small>{r.date.slice(0,10)} · UTC</small><p>{r.excerpt}</p>
+    <button onClick={()=>{location.hash='project/'+r.project;requestAnimationFrame(()=>document.querySelector('.ask-devs:not(.dev-inbox)')?.scrollIntoView())}}>View project discussion →</button>
   </article>)}</div>;
 }
 
@@ -30,7 +30,7 @@ export default function Intelligence({onOpen}) {
   return <section className="intel">
     <div className="sky">
       <div className="orbits" aria-hidden="true"><i/><i/><i/><b>✦</b></div>
-      <span className="eyebrow">LIGHT OF HOPE GUIDE &nbsp; / &nbsp; V3</span>
+      <span className="eyebrow">LIGHT OF HOPE GUIDE &nbsp; / &nbsp; V4</span>
       <h1>Lightchain<br/><em>Intelligence</em></h1>
       <p>Find a project, check its sources, or learn how to read the network.</p>
       <a href="#ask-guide">Ask the Guide <ArrowUpRight size={17}/></a><a href="#categories">Browse directory</a><a href="#demo">Try the demo</a>
@@ -42,3 +42,4 @@ export default function Intelligence({onOpen}) {
     })}</div>
   </section>;
 }
+

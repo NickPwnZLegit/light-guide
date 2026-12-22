@@ -1,3 +1,4 @@
+import TeachIntelligence from './TeachIntelligence';
 import {BadgeStrip,useBadges} from './Badges';
 import React,{useEffect,useState,useRef} from 'react';
 import {MessagesSquare,RefreshCw} from 'lucide-react';
@@ -18,6 +19,7 @@ const stamp=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'nume
 export default function AskDevs({project}) {
   const {sync,enabled:shareBadges}=useBadges();
   const [board,setBoard]=useState(null);
+  const [teachQuestion,setTeachQuestion]=useState('');
   const {connection,openWallet,disconnect,session,setSession}=useWallet();
   const admin=!!session && connection?.address===session.address;
   const requestId=useRef(null);
@@ -45,7 +47,7 @@ export default function AskDevs({project}) {
     return ()=>window.removeEventListener('guide-replied',sync);
   },[project]);
   useEffect(()=>{
-    active.current=connection;setDraft('');setResponses({});setPending(null);setNotice('');
+    active.current=connection;setTeachQuestion('');setDraft('');setResponses({});setPending(null);setNotice('');
     if(connection)try{
       const saved=JSON.parse(localStorage.getItem(key(connection.address))||'null');
       if(saved){setPending(saved);setDraft(saved.text)}
@@ -127,6 +129,7 @@ export default function AskDevs({project}) {
       {board.threads.map(row=><article key={row.id}>
         <small>{row.adminPost?'Admin question':'Community question'} · {stamp(row.created)}</small>
         <BadgeStrip badges={row.badges}/><p>{row.text}</p>
+        {admin && <button type="button" onClick={()=>setTeachQuestion(row.text)}>Teach Intelligence an answer</button>}
         {row.reply ? <section><b>Developer reply · {stamp(row.reply.created)}</b><p>{row.reply.text}</p></section> :
           developer ? <><textarea aria-label="Developer reply" rows={3} maxLength={16000} placeholder="Write a public answer…" value={responses[row.id]||''}
             onChange={e=>setResponses({...responses,[row.id]:e.target.value})}/>
@@ -134,6 +137,8 @@ export default function AskDevs({project}) {
           <small>Awaiting developer reply</small>}
       </article>)}
     </section>}
-    <small>Lightchain Intelligence can cite developer replies. Keep personal information private.</small>
+    {admin && <TeachIntelligence key={project+session.address} project={project} session={session} question={teachQuestion} onExpired={()=>setSession(null)}/>}
+    <small>Lightchain Intelligence can cite developer and administrator answers. Keep personal information private.</small>
   </section>;
 }
+
