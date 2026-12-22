@@ -4,7 +4,7 @@ import {network,snapshot} from '../data/evidence';
 import {projects} from '../data/projects';
 
 const paths = [
-  [Compass,'Explore the community','Start with Light of Hope and see how its social network, pantry and library fit together.',['light-of-hope-social','loh-pantry','loh-library']],
+  [Compass,'Explore the community','Discover social, gaming and food communities across the ecosystem.',['light-of-hope-social','pwnz','lighttable']],
   [Blocks,'Build on Testnet','Explore the browser IDE and find the faucet for Testnet development tokens.',['lightchain-ide','lcai-faucet']],
   [Waves,'Read Mainnet data','Look up activity in the explorer, then inspect pools in the scanner.',['lightchain-explorer','scanner']]
 ];
@@ -30,7 +30,7 @@ export default function Intelligence({onOpen}) {
   return <section className="intel">
     <div className="sky">
       <div className="orbits" aria-hidden="true"><i/><i/><i/><b>✦</b></div>
-      <span className="eyebrow">LIGHT OF HOPE GUIDE &nbsp; / &nbsp; V4</span>
+      <span className="eyebrow">LIGHT GUIDE &nbsp; / &nbsp; V4</span>
       <h1>Lightchain<br/><em>Intelligence</em></h1>
       <p>Find a project, check its sources, or learn how to read the network.</p>
       <a href="#ask-guide">Ask the Guide <ArrowUpRight size={17}/></a><a href="#categories">Browse directory</a><a href="#demo">Try the demo</a>

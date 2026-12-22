@@ -109,7 +109,7 @@ export default function App() {
 
   return <div className="app-shell">
     <header className="topbar">
-      <button className="brand brand-button" onClick={goHome}><span className="brand-mark">✦</span><span>LIGHT OF HOPE <b>GUIDE</b></span></button>
+      <button className="brand brand-button" onClick={goHome}><span className="brand-mark">✦</span><span>LIGHT <b>GUIDE</b></span></button>
       <nav className={mobileMenu ? 'nav open' : 'nav'}>
         {Object.entries({'learn':'Learn','ask-guide':'Ask the Guide',categories:'Directory','dex-scanner':'DEX Scanner','submit-project':'Submit',about:'About'}).map(([id,name])=>
           <a key={id} href={'#'+id} onClick={()=>{setMobileMenu(false);setQuery('');}}>{name}</a>)}
@@ -138,8 +138,9 @@ export default function App() {
       </div></section>}
       <section className="page-wrap section network-directory" id="networks"><div className="section-heading"><div><span className="eyebrow">NETWORK DIRECTORY</span><h2>Explore networks</h2></div><p>Hub listings and developer test entries.</p></div><div className="network-grid">{networks.map(n=><article className={n.featured?'network-card featured':'network-card'} key={n.id}><div className="network-card-head"><span className="network-symbol"><Network size={21}/></span>{n.featured&&<span className="flagship">PRIMARY ECOSYSTEM</span>}</div><h3>{n.name}</h3><p>{n.description}</p><span className="network-status">{n.status}</span></article>)}</div></section>
       <LightchainDexPreview onOpenScanner={() => {location.hash="dex-scanner";setSelectedProject(null);setSelectedCategory(null);window.scrollTo({top:0,behavior:"smooth"});}}/>
-      <section className="guide-band" id="about"><div className="page-wrap guide-inner"><div className="guide-icon">✦</div><div><span className="eyebrow">INFORMATION WITH CONTEXT</span><h2>Explore with <em>clarity.</em></h2><p>Light of Hope Guide is an independent informational directory built around public project information. A listing is not an endorsement or verification of every project claim.</p></div><aside className="guide-note"><b>Public information only</b><span>No member accounts, private records, wallet credentials, or connections to production community databases.</span></aside></div></section>
+      <section className="guide-band" id="about"><div className="page-wrap guide-inner"><div className="guide-icon">✦</div><div><span className="eyebrow">INFORMATION WITH CONTEXT</span><h2>Explore with <em>clarity.</em></h2><p>Light Guide is an independent informational directory built around public project information. A listing is not an endorsement or verification of every project claim.</p></div><aside className="guide-note"><b>Public information only</b><span>No member accounts, private records, wallet credentials, or connections to production community databases.</span></aside></div></section>
     </main>}
     <footer className="footer"><div className="page-wrap footer-inner"><a href="#review-queue">Review Queue</a><a href="#networks">Networks</a><span>Discover responsibly. Verify details with official project sources.</span></div></footer>
   </div>;
 }
+

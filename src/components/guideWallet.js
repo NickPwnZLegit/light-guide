@@ -17,7 +17,7 @@ export async function connectGuide(pair=false, payments=false,restore=false) {
       projectId,showQrModal:true,chains:[9200],methods:payments?['personal_sign','eth_sendTransaction']:['personal_sign'],
       optionalMethods:['eth_accounts','eth_chainId'],events:['accountsChanged','chainChanged'],
       rpcMap:{9200:'https://rpc.mainnet.lightchain.ai'},
-      metadata:{name:'Light of Hope Guide',description:'Lightchain wallet connection',url:location.origin,icons:[]}
+      metadata:{name:'Light Guide',description:'Lightchain wallet connection',url:location.origin,icons:[]}
     });
     if (!wallet.session && restore) throw Error('Pairing expired.');
     if (!wallet.session) await wallet.connect();

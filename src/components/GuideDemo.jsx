@@ -12,7 +12,7 @@ export default function GuideDemo({onOpen}) {
   const question=samples[index][1];
   const {records,unsupported}=retrieve(question);
   return <main className="page-wrap guide-demo">
-    <span className="eyebrow">LIGHT OF HOPE GUIDE · DIRECTORY DEMO</span>
+    <span className="eyebrow">LIGHT GUIDE · DIRECTORY DEMO</span>
     <h1>Trace an answer to its sources</h1>
     <p>Explore the {snapshot} directory. This demo runs locally without a wallet or AI credits.</p>
     <div className="guide-choice">{samples.map(([name],i)=><button key={name} aria-pressed={i===index} onClick={()=>select(i)}>{name}</button>)}</div>
@@ -24,3 +24,4 @@ export default function GuideDemo({onOpen}) {
     <a href="#ask-guide">Ask your own question →</a>
   </main>;
 }
+

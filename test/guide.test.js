@@ -135,6 +135,28 @@ test('free questions require a verified wallet session without granting admin or
   const permitted=response();
   await questionHandler({...req,method:'POST',body:{action:'knowledge-search',text:'what is the current price today?'}},permitted);
   assert.equal(permitted.code,200);
-  assert.equal(configuredOrigin({VERCEL_ENV:'production',VERCEL_URL:'random.vercel.app'}),'https://light-of-hope-guide.vercel.app');
+  assert.equal(configuredOrigin({VERCEL_ENV:'production',VERCEL_URL:'random.vercel.app'}),'https://light-guide-lcai.vercel.app');
   assert.equal(configuredOrigin({VERCEL_ENV:'preview',VERCEL_URL:'random.vercel.app'}),'https://random.vercel.app');
+});
+
+test('production rebrand permits only the two known origins and binds free sessions to their issuing domain',async()=>{
+  const original=process.env.GUIDE_AI_ORIGIN, env=process.env.VERCEL_ENV;
+  delete process.env.GUIDE_AI_ORIGIN;process.env.VERCEL_ENV='production';
+  process.env.BLOB_READ_WRITE_TOKEN='mock-key';
+  try{
+    const wallet=Wallet.createRandom(),db=store();
+    const old={host:'light-of-hope-guide.vercel.app',origin:'https://light-of-hope-guide.vercel.app'};
+    const next={host:'light-guide-lcai.vercel.app',origin:'https://light-guide-lcai.vercel.app'};
+    for(const h of [old,next]){
+      const {challenge,message}=await login({headers:h,body:{address:wallet.address}},db,'free');
+      const {token}=await login({headers:h,body:{challenge,signature:await wallet.signMessage(message)}},db,'free');
+      assert.equal(questionWallet({headers:{...h,authorization:'Bearer '+token}}),wallet.address);
+      const other=h===old?next:old;
+      assert.equal(questionWallet({headers:{...other,authorization:'Bearer '+token}}),null);
+    }
+    assert.equal(await login({headers:{host:'untrusted.example',origin:'https://untrusted.example'},body:{address:wallet.address}},db,'free'),null);
+  }finally{
+    if(original===undefined)delete process.env.GUIDE_AI_ORIGIN;else process.env.GUIDE_AI_ORIGIN=original;
+    if(env===undefined)delete process.env.VERCEL_ENV;else process.env.VERCEL_ENV=env;
+  }
 });
