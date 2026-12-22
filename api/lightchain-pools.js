@@ -6,6 +6,7 @@ let requestId = 0;
 async function rpc(method, params = []) {
   const response = await fetch(RPC, {
     method: 'POST',
+    signal: AbortSignal.timeout(8000),
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ jsonrpc: '2.0', id: ++requestId, method, params }),
   });
@@ -104,3 +105,4 @@ export default async function handler(req, res) {
     return res.status(502).json({ error: 'Unable to read Lightchain pool data: ' + (error?.message || 'RPC unavailable') });
   }
 }
+

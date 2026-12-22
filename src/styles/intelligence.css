@@ -1,0 +1,70 @@
+:root{scroll-padding-top:84px}
+.intel{margin:30px auto 0;overflow:hidden;border-radius:25px;border:1px solid #383658;background:#121326}
+.sky{position:relative;isolation:isolate;overflow:hidden;padding:clamp(25px,5vw,62px);background:radial-gradient(ellipse at 85% 105%,#13526788,transparent 53%),radial-gradient(ellipse at 78% 30%,#683bad70,transparent 50%),#101025}
+.sky h1{font:600 clamp(40px,6vw,74px)/1 'Space Grotesk',sans-serif;letter-spacing:-.054em;margin:19px 0}
+.sky h1 em{font-style:normal;color:#9fe8ed;background:linear-gradient(110deg,#bc9bff,#8ef7df);background-clip:text;-webkit-text-fill-color:transparent}
+.sky p,.steps p{font-size:16px;line-height:1.55;color:#d1d4ed;margin:0 0 16px;max-width:420px}
+.sky a,.paths button,.steps button,.guide-choice button,.evidence button,.evidence a{display:inline-flex;align-items:center;gap:7px;border:1px solid #ada5f34d;border-radius:11px;padding:11px 15px;background:#23243d;color:#e3e7ff;cursor:pointer;font-size:14px;font-weight:600;line-height:1.4;font-family:inherit;margin:5px 8px 0 0}
+.sky a:first-of-type{background:#96f5da;color:#09252c;font-weight:700}
+.orbits{position:absolute;top:50%;left:76%;width:37%;aspect-ratio:1;transform:translate(-50%,-50%);z-index:-1;display:grid;place-items:center;background:radial-gradient(circle,#d9ffff 1%,#91fcff66 8%,#674df744 29%,transparent 66%)}
+.orbits b{font:100px Georgia;color:white;text-shadow:0 0 35px #99f5ff}
+.orbits i{position:absolute;inset:0;border:2px solid #7af4eb88;border-radius:50%;box-shadow:inset 0 0 20px #69edfd22,0 0 22px #75fffc33;transform:rotate(-32deg) scaleY(.45)}
+.orbits i:nth-child(2){transform:rotate(32deg) scaleY(.45);border-color:#af92ff}
+.orbits i:nth-child(3){transform:rotate(90deg) scaleY(.45);border-color:#ffd4ff7a}
+.orbits i:after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 6px 12px at 50% 2%,white,transparent);animation:orbit 16s linear infinite}
+.orbits i:nth-child(2):after{animation-delay:-9s}
+@keyframes orbit{to{transform:rotate(360deg)}}
+.paths{display:flex}
+.paths button{flex:1;justify-content:center;padding:17px 6px;margin:0;border-radius:0;background:#17182c}
+.paths button[aria-pressed=true]{background:#253450;color:#a3ffe3;box-shadow:inset 0 -2px #85f6da}
+.steps,.guide-choice{padding:20px 24px}
+.steps p{max-width:none;margin-bottom:7px}
+.guide-choice label,.evidence small{display:block;color:#b8c2dc;font-size:13px;margin-bottom:8px}
+.guide-choice button,.steps button,.evidence button,.evidence a{font-size:13px;color:#a0ede5;padding:8px 12px}
+.evidence article{border-top:1px solid #fff2;padding:14px 0;overflow-wrap:anywhere}
+.evidence article p{margin:7px 0}
+.intel :is(a,button):hover,.guide-choice button:hover,.evidence button:hover{border-color:#90fada;box-shadow:0 0 17px #8decff25}
+.directory-query .home-search{width:100%;max-width:none;margin:20px 0}
+.app-shell .ask-guide-messages,.app-shell .ask-guide-empty{min-height:0}
+.app-shell .ask-guide-empty{display:none}
+.app-shell .ask-guide-messages:has(.ask-guide-empty){padding:0}
+.app-shell .chat-message{flex-shrink:0;overflow-wrap:anywhere}
+@media(max-width:760px){
+.orbits{opacity:.32;left:90%;width:60%;top:24%}
+.paths{flex-direction:column}
+.paths button{justify-content:flex-start;padding:12px 20px}
+.sky a{font-size:13px;padding:11px 9px}
+.steps,.guide-choice{padding:16px}
+}
+@media(prefers-reduced-motion:reduce){.orbits i:after{animation:none}html:root{scroll-behavior:auto}}
+.wallet-holdings{padding:16px 20px;background:#091829;color:#e7f6ff}
+.wallet-holdings div{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:12px 0;border-bottom:1px solid #b5ebff25}
+.wallet-holdings div>:first-child{flex:1 0 170px}
+.wallet-holdings b{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.wallet-holdings a,.wallet-holdings button{color:#84fadd;font-size:14px;background:none;border:none;cursor:pointer;text-decoration:underline}
+.wallet-holdings small{display:block;margin-top:12px;color:#b8cde4}
+.loh-asset{margin:18px 0;padding:clamp(14px,3vw,24px);border:1px solid #74fadc55;border-radius:18px;background:linear-gradient(130deg,#153c46,#161934 75%);overflow-wrap:anywhere}
+.loh-asset header{display:flex;align-items:center;gap:10px;color:#bde7e5;font-size:13px}
+.loh-asset header span{border:1px solid #78e5ce85;color:#94ffe7;border-radius:99px;padding:5px 10px;font-weight:800}
+.loh-asset h3{margin:14px 0 0;font-size:21px;color:#fff}
+.loh-asset strong{display:block;font-size:clamp(20px,4vw,28px);color:#93ffe7;font-variant-numeric:tabular-nums}
+.loh-asset p,.loh-asset small{font-size:14px;line-height:1.55;color:#d5e3f4;margin:12px 0 4px}
+.loh-asset details{margin:14px 0;font-size:14px}
+.loh-asset summary{cursor:pointer;padding:8px 0;color:#c5caff}
+.loh-asset dd{margin:5px 0 12px;font-family:monospace}
+.wallet-holdings .loh-buy{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 14px;border-radius:12px;background:#88f5d9;color:#062628;font-weight:750;text-decoration:none;text-align:center}
+.loh-buy:hover{filter:brightness(1.1)}
+.proof-card{margin:12px;padding:14px;background:#112b38;border:1px solid #477489;border-radius:12px;color:#c7eee6;font-size:14px;overflow-wrap:anywhere}
+.proof-card summary,.proof-card button{cursor:pointer}
+.proof-card button{background:#8be2d4;color:#112038;border:0;border-radius:8px;padding:10px;font:inherit}
+.proof-card a{color:#87ecff}
+.guide-demo{padding:42px 0 80px;max-width:860px}
+.guide-demo h1{font-size:clamp(30px,5vw,52px);line-height:1.12;margin:16px 0}
+.guide-demo p{color:#cbd0e9;line-height:1.65}
+.guide-demo .guide-choice{padding:12px 0;display:flex;gap:7px;flex-wrap:wrap}
+.guide-demo button[aria-pressed=true]{color:#081e2e;background:#98f4db}
+.guide-demo section{background:linear-gradient(135deg,#18243b,#16142d);padding:clamp(15px,3vw,28px);border:1px solid #465376;border-radius:20px;margin:10px 0 20px}
+.guide-demo h2{font-size:21px;margin:0}
+.guide-demo>a,.proof-card a{color:#91f5de}
+.proof-card{margin:12px 0;overflow-wrap:anywhere}
+.proof-card button{margin:4px 6px 4px 0}

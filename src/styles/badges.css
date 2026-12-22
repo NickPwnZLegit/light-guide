@@ -1,0 +1,17 @@
+.medals{margin-top:13px;background:linear-gradient(120deg,#242041,#142940);border:1px solid #686298;border-radius:14px;padding:12px;font-size:13px}
+.medals summary,.badge-prompt,.earned,.earned span,.badge-meters{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.medals summary{cursor:pointer;color:#eae7ff;font-weight:650}
+.medals summary strong{margin-left:auto;color:#98efda}
+.medals p{line-height:1.5;color:#ccd2eb}
+.medals progress{display:block;width:100%;height:9px;accent-color:#85f3cd;margin:8px 0 12px}
+.badge-meters{justify-content:space-between;color:#cac0ed}
+.badge-meters b{display:block;color:white;font-size:15px}
+.earned{margin:6px 0}
+.earned span{border-radius:16px;background:#342953;border:1px solid #846acb;color:#f6d993;font:600 11px/1.4 'DM Sans',sans-serif;padding:3px 7px}
+.badge-prompt{margin:12px 18px;color:#ffda97}
+.badge-prompt button{background:none;border:none;color:inherit;font-size:13px;text-align:left;cursor:pointer;padding:6px 0;flex:1}
+.guide-demo section>p,.app-shell .assistant-message>p{white-space:pre-line;line-height:1.65}
+.guide-sources{margin:12px 0 4px;color:#a2ebdf}
+.guide-sources summary{cursor:pointer;font-size:13px;padding:6px 0}
+.guide-sources .evidence{color:#ebeaff}
+.ask-guide-messages{scroll-margin-top:12px}

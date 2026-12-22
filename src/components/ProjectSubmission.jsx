@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect,useState } from 'react';
 import { upload } from '@vercel/blob/client';
 import { CheckCircle2, Send, ShieldCheck, FileUp, UploadCloud, X, Clock3 } from 'lucide-react';
 
@@ -9,6 +9,10 @@ const freshId = () => globalThis.crypto?.randomUUID?.() || 'xxxxxxxx-xxxx-4xxx-y
 
 export default function ProjectSubmission({categories}) {
   const [form,setForm]=useState({name:'',url:'',description:'',contact:'',status:'',categories:[],network:'mainnet',chainId:'9200',contract:'',transaction:'',docs:'',repository:''});
+  const [open,setOpen]=useState(null);
+  useEffect(()=>{
+    fetch('/api/submissions?status=intake').then(r=>r.ok?r.json():{}).then(data=>setOpen(data.open===true)).catch(()=>setOpen(false));
+  },[]);
   const [files,setFiles]=useState([]);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
@@ -28,8 +32,9 @@ export default function ProjectSubmission({categories}) {
     setFiles(next);
   }
   async function submit(event) {
-    event.preventDefault();setError('');setSuccess(null);setBusy(true);
+    event.preventDefault();if(!open)return;setError('');setSuccess(null);setBusy(true);
     try {
+      if(form.categories.length>8) throw Error('Choose up to eight categories.');
       if(!form.categories.length) throw new Error('Select at least one project category.');
       if(!/^0x[a-fA-F0-9]{40}$/.test(form.contract.trim())) throw new Error('Enter a valid 20-byte EVM contract address.');
       if(!/^0x[a-fA-F0-9]{64}$/.test(form.transaction.trim())) throw new Error('Enter a valid 32-byte transaction hash.');
@@ -39,7 +44,7 @@ export default function ProjectSubmission({categories}) {
       const uploaded=[];
       for(const item of files) {
         const {file}=item;
-        const result=await upload('submissions/'+id+'/files/'+file.name,file,{
+        const result=await upload('submissions/'+id+'/files/'+item.id,file,{
           access:'private',
           handleUploadUrl:'/api/submission-upload',
           clientPayload:JSON.stringify({submissionId:id,contentType:file.type,size:file.size}),
@@ -57,12 +62,13 @@ export default function ProjectSubmission({categories}) {
   }
   return <section className="submission-page" id="submit-project">
     <div className="submission-heading"><span className="eyebrow">LIGHTCHAIN BUILDER PORTAL</span><h1>Submit your <em>project.</em></h1><p>For developers building on Lightchain. Provide verifiable on-chain evidence so reviewers can confirm ecosystem membership before a project is considered.</p></div>
+    {!open && <p role="status" className="submission-policy">{open===null?'Checking intake…':'Submissions are paused. You can review the requirements below. No files will be uploaded.'}</p>}
     {success ? <div className="submission-success"><CheckCircle2 size={28}/><h2>Submission received</h2><p>Your project has been securely saved to the private review queue. It is <b>pending</b>, not approved or published.</p><div className="submission-reference">Reference: <code>{success.id}</code></div><button className="scanner-submit" type="button" onClick={()=>{setSuccess(null);setForm({name:'',url:'',description:'',contact:'',status:'',categories:[],network:'mainnet',chainId:'9200',contract:'',transaction:'',docs:'',repository:''});}}>Submit another project</button></div> :
-    <form className="submission-form" onSubmit={submit}>
+    <form className="submission-form" onSubmit={submit}><fieldset disabled={!open || busy} style={{display:"contents"}}>
       <div className="network-status"><b><ShieldCheck size={17}/> Lightchain-only eligibility</b><span>Mainnet chain ID 9200 · Testnet chain ID 8200. Projects belonging only to other chains are not eligible.</span></div>
       <label>Project name<input value={form.name} onChange={e=>update('name',e.target.value)} placeholder="Project or application name" required maxLength={100}/></label>
       <label>Official website<input type="url" value={form.url} onChange={e=>update('url',e.target.value)} placeholder="https://example.org" required maxLength={300}/></label>
-      <fieldset><legend>Choose all relevant categories</legend><div className="submission-categories">{categories.map(c=><label className="submission-check" key={c.id}><input type="checkbox" checked={form.categories.includes(c.id)} onChange={()=>toggleCategory(c.id)}/><span>{c.name}</span></label>)}</div></fieldset>
+      <fieldset><legend>Choose up to eight relevant categories</legend><div className="submission-categories">{categories.map(c=><label className="submission-check" key={c.id}><input type="checkbox" checked={form.categories.includes(c.id)} onChange={()=>toggleCategory(c.id)}/><span>{c.name}</span></label>)}</div></fieldset>
       <label>Project status<select value={form.status} onChange={e=>update('status',e.target.value)}><option value="">Select status</option><option>Live</option><option>Beta / Testnet</option><option>In development</option><option>Research</option></select></label>
       <label>Project description<textarea value={form.description} onChange={e=>update('description',e.target.value)} placeholder="What does the project do? How does it use Lightchain?" required maxLength={1500} rows={5}/></label>
       <div className="submission-evidence"><b>Lightchain integration evidence</b><p>Required for every new project. A reviewer will independently verify these details on the selected Lightchain explorer.</p></div>
@@ -78,7 +84,8 @@ export default function ProjectSubmission({categories}) {
       </div>
       {error&&<p className="submission-error">{error}</p>}
       <button className="scanner-submit" type="submit" disabled={busy}>{busy?<><Clock3 size={16}/> Uploading and submitting…</>:<><UploadCloud size={16}/> Submit for review</>}</button>
-    </form>}
+    </fieldset></form>}
     <aside className="submission-policy"><ShieldCheck size={20}/><p><b>Two approvals required</b><br/>A project must demonstrably belong to the Lightchain ecosystem and receive explicit approval from both the Guide developer and Lightchain. Official dApp Hub listings can be included as hub-sourced entries. A form submission never automatically publishes a project.</p></aside>
   </section>;
 }
+

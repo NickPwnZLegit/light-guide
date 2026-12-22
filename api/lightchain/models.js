@@ -1,3 +1,4 @@
+import { authorize, usage } from '../../lib/guide.js';
 const API_BASE = "https://chat-api.mainnet.lightchain.ai/v1";
 
 export default async function handler(req, res) {
@@ -7,6 +8,8 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed." });
   }
 
+  const admin = authorize(req,res);
+  if (!admin) return;
   const apiKey = process.env.LIGHTCHAIN_API_KEY;
   if (!apiKey) return res.status(503).json({ error: "Lightchain AI is not configured yet." });
 
@@ -25,8 +28,10 @@ export default async function handler(req, res) {
         providerMessage: typeof payload?.error?.message === "string" ? payload.error.message.slice(0, 240) : undefined,
       });
     }
-    return res.status(200).json({ data: payload.data || [] });
+    const quota = await usage(admin.id);
+    return res.status(200).json({ data: (payload.data || []).map(({id})=>({id})), quota });
   } catch {
     return res.status(502).json({ error: "Could not reach the Lightchain Mainnet API." });
   }
 }
+
