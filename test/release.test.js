@@ -36,3 +36,10 @@ test('intake and both reviewer endpoints stay closed by default',async()=>{
    assert.equal(res.code,503);
  }
 });
+
+
+test('project metadata differentiates content creators, gaming creators and identity topics',()=>{
+  assert.equal(retrieve('Where can I become a content creator?').records[0].id,'light-of-hope-social');
+  assert.equal(retrieve('How can I use the gaming emulator?').records[0].id,'pwnz');
+  assert.equal(retrieve('What is Eden RealID?').records[0].id,'edennetwork');
+});

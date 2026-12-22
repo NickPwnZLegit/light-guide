@@ -65,7 +65,7 @@ Each listed project has a public discussion. Set GUIDE_DEFAULT_DEV to the curren
 
 New submissions default to paused. Keep GUIDE_QUESTIONS_ENABLED and GUIDE_QUESTION_TREASURY unset until a dedicated treasury is confirmed. Both an explicit true flag and a valid Mainnet recipient are required. The fee is 0.0001 native LCAI plus network gas. The payment includes a salted question reference. Only a confirmed receipt matching the wallet, project, content, recipient and fee can publish. Pending submissions use browser local storage to retry confirmation without resending funds. Test with a mock provider before enabling real transfers.
 
-Discussion data uses private Blob storage under guide-questions/v1/. Public views omit transaction hashes. Questions and replies are public and blockchain payments are traceable. AI retrieval can include up to three dated developer response excerpts for matched projects. Community questions are excluded from model evidence. This does not retrain the model.
+Discussion data uses private Blob storage under guide-questions/v1/. Public views omit transaction hashes. Questions and replies are public and blockchain payments are traceable. Both free and advanced Guide retrieval search all populated, listed project knowledge for global questions and return up to three relevant dated contributor excerpts. Explicit project context restricts retrieval to that project. Community questions are excluded from model evidence. This does not retrain the model.
 
 
 ## Guide wallet profile

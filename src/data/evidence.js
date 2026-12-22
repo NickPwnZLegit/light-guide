@@ -26,10 +26,12 @@ export function retrieve(question, projectId) {
     return {unsupported,records:[info[0],...['lcai-faucet','lightchain-explorer'].map(id=>projects.find(p=>p.id===id))]};
   const ranked = [...info,...projects].map(p => {
     const tags = p.tags || categories.filter(c => p.categoryIds.includes(c.id)).map(c=>c.name).join(' ');
-    const keys = words(p.name+' '+tags);
-    const body = words(p.summary);
+    const keys = words([p.name,tags,...(p.aliases||[]),...(p.topics||[])].join(' '));
+    const body = words([p.summary,p.description,...(p.available||[]),...(p.planned||[])].join(' '));
     const score = terms.reduce((n,t)=> n + (keys.includes(t)?4:body.includes(t)?1:0),0);
-    return {p, score:score + ((' '+q+' ').includes(' '+words(p.name).join(' ')+' ') ? 30 : 0)};
+    const exactName=[p.name,...(p.aliases||[])].some(n=>(' '+q+' ').includes(' '+words(n).join(' ')+' '));
+    const topicScore=(p.topics||[]).reduce((n,t)=>n+((' '+q+' ').includes(' '+words(t).join(' ')+' ')?12:0),0);
+    return {p, score:score + (exactName?30:0)+topicScore};
   }).filter(x=>x.score).sort((a,b)=>b.score-a.score);
   return {unsupported, records:project ? [project] : ranked.slice(0,4).map(x=>x.p)};
 }
@@ -47,3 +49,4 @@ export function explain(question,records) {
   if(p.id && /\b(available|features)\b/i.test(question))return p.available.join(' ')+' [1]';
   return (p.description||p.summary)+' [1]';
 }
+

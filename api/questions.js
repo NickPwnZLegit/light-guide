@@ -1,8 +1,7 @@
 import {authorize,questionWallet} from '../lib/guide.js';
 import * as blob from '@vercel/blob';
 import { knowledge } from '../lib/knowledge.js';
-import { retrieve } from '../src/data/evidence.js';
-import { questions, developerEvidence } from '../lib/questions.js';
+import { questions, resolveEvidence } from '../lib/questions.js';
 
 export default async function handler(req,res) {
   res.setHeader('Cache-Control','no-store');
@@ -14,9 +13,8 @@ export default async function handler(req,res) {
       const {text,project}=input;
       if(typeof text!=='string'||!text.trim()||text.length>4000)
         return res.status(400).json({error:'Enter a question up to 4,000 characters.'});
-      const {records,unsupported}=retrieve(text,project);
-      const replies=unsupported?[]:await developerEvidence(records,text,blob);
-      return res.status(200).json({replies});
+      const result=await resolveEvidence(text,project,blob);
+      return res.status(200).json(result);
     }
     const knowledgeAction=['knowledge-list','knowledge-save'].includes(input?.action);
     const needsAdmin=knowledgeAction||['admin-post','admin-reply'].includes(input?.action);
