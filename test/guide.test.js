@@ -112,3 +112,29 @@ test('LightVault balances keep native ETH and USDC precision separate',async t=>
   await balances({method:'POST',body:{address:account,includeVault:true}},res);
   assert.deepEqual(res.data,{eth:'1.0',usdc:'1.0'});
 });
+
+
+import {questionWallet,configuredOrigin,badgeWallet} from '../lib/guide.js';
+import questionHandler from '../api/questions.js';
+test('free questions require a verified wallet session without granting admin or badge access',async()=>{
+  const wallet=Wallet.createRandom();
+  process.env.GUIDE_AI_ORIGIN=headers.origin;
+  process.env.GUIDE_AI_WALLETS='{}';
+  process.env.BLOB_READ_WRITE_TOKEN='mock-key';
+  const db=store(),{challenge,message}=await login({headers,body:{address:wallet.address}},db,'free');
+  assert.match(message,/No payment/);
+  const {token}=await login({headers,body:{challenge,signature:await wallet.signMessage(message)}},db,'free');
+  const req={headers:{...headers,authorization:'Bearer '+token}};
+  assert.equal(questionWallet(req),wallet.address);
+  assert.equal(authorize(req,response()),null);
+  assert.equal(badgeWallet(req),undefined);
+  assert.equal(questionWallet({headers:{...req.headers,host:'wrong.example'}}),null);
+  const res=response();
+  await questionHandler({headers,method:'POST',body:{action:'knowledge-search',text:'mainnet'}},res);
+  assert.equal(res.code,403);
+  const permitted=response();
+  await questionHandler({...req,method:'POST',body:{action:'knowledge-search',text:'what is the current price today?'}},permitted);
+  assert.equal(permitted.code,200);
+  assert.equal(configuredOrigin({VERCEL_ENV:'production',VERCEL_URL:'random.vercel.app'}),'https://light-of-hope-guide.vercel.app');
+  assert.equal(configuredOrigin({VERCEL_ENV:'preview',VERCEL_URL:'random.vercel.app'}),'https://random.vercel.app');
+});

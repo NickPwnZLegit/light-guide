@@ -16,7 +16,7 @@ const short=a=>a.slice(0,6)+'…'+a.slice(-4);
 const chains={1:'Ethereum',25:'Cronos',8200:'Lightchain Testnet',9200:'Lightchain Mainnet'};
 
 export function WalletProvider({children}) {
-  const [connection,set]=useState(null),[session,setAuth]=useState(null);
+  const [connection,set]=useState(null),[session,setAuth]=useState(null),[freeSession,setFreeAuth]=useState(null);
   const [chain,setChain]=useState(null),[count,setCount]=useState(0);
   const [error,warn]=useState(''),[busy,working]=useState(false);
   const showBadges=useRef(false);
@@ -29,7 +29,7 @@ export function WalletProvider({children}) {
     }
   };
   function reset(){
-    generation.current++;current.current=null;set(null);setAuth(null);setCount(0);setChain(null);save(key,null);working(false);warn('');
+    generation.current++;current.current=null;set(null);setAuth(null);setFreeAuth(null);setCount(0);setChain(null);save(key,null);working(false);warn('');
   }
   function disconnect(){
     const old=current.current;reset();
@@ -83,13 +83,16 @@ export function WalletProvider({children}) {
   function setSession(auth){
     if(current.current===connection && (!auth || auth.address===connection?.address))setAuth(auth);
   }
+  function setFreeSession(auth){
+    if(current.current===connection && (!auth || auth.address===connection?.address))setFreeAuth(auth);
+  }
   async function switchChain(){
     working(true);warn('');
     try{await switchMainnet(connection.wallet);if(current.current===connection)setChain(9200)}
     catch(e){warn(e.message)}
     finally{working(false)}
   }
-  return <Context.Provider value={{connection,session,setSession,openWallet,count,chain,disconnect}}>
+  return <Context.Provider value={{connection,session,setSession,freeSession,setFreeSession,openWallet,count,chain,disconnect}}>
     <BadgeProvider connection={connection} session={session}>
     {children}
     {createPortal(<dialog className="wallet-sheet" ref={panel} aria-label="Wallet profile"
@@ -138,3 +141,4 @@ export function WalletButton({beforeOpen}){
     <Wallet size={16}/>{connection?short(connection.address):'Wallet'}{count>0&&<b>{count}</b>}
   </button>;
 }
+
