@@ -14,6 +14,7 @@ export default function AskGuide({project,onOpen}) {
   const [model, setModel] = useState('');
   const [messages, setMessages] = useState([]);
   const [draft, setDraft] = useState('');
+  useEffect(()=>{const suggest=e=>setDraft(old=>old||e.detail);window.addEventListener('guide-suggest',suggest);return ()=>window.removeEventListener('guide-suggest',suggest)},[]);
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState('locked');
   const [error, setError] = useState('');

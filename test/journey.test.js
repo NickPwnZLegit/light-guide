@@ -64,3 +64,42 @@ test('passport write API denies anonymous attempts, payment not enabled by passp
  await handler({method:'POST',headers:{},body:{action:'v5-profile',wallet:a,public:true}},res);
  assert.equal(res.code,403);
 });
+test('Academy grades on server, caps attempts and awards each course and monthly goal once',async()=>{
+ const db=mock(),take=(id,choice)=>run(db,'v5-course',{id,choice})
+ for(let i=0;i<3;i++)assert.equal((await take('wallet',1)).xp,0)
+ await assert.rejects(take('wallet',0),/attempts/)
+ await take('intro',1)
+ assert.equal((await take('intro',1)).xp,75)
+ const me=await take('blocks',2),id=me.season[1].id
+ assert.equal(me.certificates.length,2)
+ assert.equal((await run(db,'v5-claim',{id})).xp,250)
+ await assert.rejects(run(db,'v5-claim',{id}),/claimed/)
+})
+test('weekly challenge counts distinct projects, resets and accepts revisits',async()=>{
+ const db=mock(),visit=(i,t)=>run(db,'v5-explore',{project:projects[i].id},a,null,t)
+ await visit(0);await visit(1);assert.equal((await visit(1)).season[0].count,2)
+ const id=(await visit(2)).season[0].id
+ assert.equal((await run(db,'v5-claim',{id})).xp,50)
+ assert.equal((await visit(0,Date.now()+7*86400000)).season[0].count,1)
+})
+test('feed consent, project following, staff publishing and privacy',async()=>{
+ const db=mock(),project=projects[0].id,post={project,text:'Welcome',kind:'Update'}
+ const feed=()=>run(db,'v5-activity',{},b)
+ await assert.rejects(run(db,'v5-announce',post),/Administrator/)
+ await assert.rejects(run(db,'v5-stats'),/Administrator/)
+ await run(db,'v5-announce',post,b,admin)
+ await run(db,'v5-preference',{key:'following',value:true,project})
+ assert.equal((await run(db,'v5-stats',{},b,admin)).stats[0].followers,1)
+ await run(db,'v5-course',{id:'intro',choice:1})
+ const opt=()=>run(db,'v5-preference',{key:'share',value:true})
+ await assert.rejects(opt(),/public/)
+ const profile={name:'Test',avatar:'moon',public:true}
+ await run(db,'v5-profile',profile)
+ assert.equal((await feed()).feed.length,1)
+ await opt()
+ assert.equal((await feed()).community,75)
+ assert.equal((await feed()).feed.length,2)
+ await run(db,'v5-profile',{...profile,public:false})
+ assert.equal((await feed()).community,0)
+ assert.equal((await feed()).feed.length,1)
+})
