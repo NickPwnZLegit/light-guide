@@ -2,7 +2,7 @@ import {BadgeProvider,Achievements} from './Badges';
 import React,{createContext,useContext,useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {Wallet,X,Copy,Check,ChevronRight} from 'lucide-react';
-import {connectGuide,pairingEnabled,switchMainnet} from './guideWallet';
+import {connectGuide,pairingEnabled,switchMainnet,signIn} from './guideWallet';
 import WalletBalances from './WalletBalances';
 import DevInbox from './DevInbox';
 import '../styles/wallet.css';
@@ -44,6 +44,7 @@ export function WalletProvider({children}) {
       const next=await connectGuide(pair,false,restore);
       if(id!==generation.current)return;
       current.current=next;set(next);save(key,pair?'paired':'browser');
+      if(!restore){try{const signed=await signIn(next,'free');if(id===generation.current)setFreeAuth(signed)}catch{if(id===generation.current)warn('Wallet connected. Verify your wallet in Journey when ready.')}}
     }catch(e){if(!restore && id===generation.current)warn(e.message||'Connection cancelled.')}
     finally{if(id===generation.current){working(false);if(pair&&!restore)panel.current.showModal()}}
   }
@@ -93,7 +94,7 @@ export function WalletProvider({children}) {
     finally{working(false)}
   }
   return <Context.Provider value={{connection,session,setSession,freeSession,setFreeSession,openWallet,count,chain,disconnect}}>
-    <BadgeProvider connection={connection} session={session}>
+    <BadgeProvider connection={connection} session={session} freeSession={freeSession}>
     {children}
     {createPortal(<dialog className="wallet-sheet" ref={panel} aria-label="Wallet profile"
       onClick={e=>{if(e.target===panel.current)panel.current.close()}}>
@@ -101,6 +102,7 @@ export function WalletProvider({children}) {
         <header><Wallet size={20}/> My wallet <button aria-label="Close wallet" onClick={()=>panel.current.close()}><X size={19}/></button></header>
         {connection ? <>
           <Profile key={connection.address} address={connection.address}/>
+          <button onClick={()=>{panel.current.close();location.hash='journey'}}>✦ My achievement passport <ChevronRight size={16}/></button>
           <div className="chain-line"><span>{chains[chain] || (chain?'Chain '+chain:'Checking network…')}</span>
             {chain!==9200 && <button disabled={busy} onClick={switchChain}>Switch to Lightchain</button>}
           </div>

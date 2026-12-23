@@ -1,3 +1,5 @@
+import {progress} from '../../lib/badges.js';
+import {recordQuestion} from '../../lib/journey.js';
 import {jobProof} from '../../src/data/proof.js';
 import { resolveEvidence } from '../../lib/questions.js';
 import * as blob from '@vercel/blob';
@@ -104,6 +106,7 @@ ${sources.map((source,i)=>'['+(i+1)+'] '+JSON.stringify(source)).join('\n')}`});
 
     const answer = payload?.choices?.[0]?.message?.content;
     if (typeof answer !== "string") return res.status(502).json({ error: "The provider returned an unexpected response." });
+    if(/\[\d+\]/.test(answer)&&!answer.startsWith('Unknown from'))await Promise.all([recordQuestion(blob,admin.address,question).catch(()=>{}),progress(blob,admin.address,question,records[0]?.id||projectId).catch(()=>{})]);
     return res.status(200).json({
       quota,
       developerSources: replies,

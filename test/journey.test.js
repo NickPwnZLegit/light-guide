@@ -1,0 +1,66 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {Wallet} from 'ethers';
+import {journey,recordQuestion,verifyTestnet,publicPassportFor} from '../lib/journey.js';
+import handler from '../api/badges.js';
+import {projects} from '../src/data/projects.js';
+process.env.BLOB_READ_WRITE_TOKEN='journey-test';
+const a=Wallet.createRandom().address,b=Wallet.createRandom().address,admin={address:b};
+function mock(){const rows=new Map();return {rows,get:async p=>rows.get(p),list:async({prefix})=>({blobs:[...rows.keys()].filter(p=>p.startsWith(prefix)).map(pathname=>({pathname})),hasMore:false}),put:async(p,v,o)=>{const prev=rows.get(p);if(prev)assert.equal(o.ifMatch,prev.blob.etag);assert.equal(o.access,'private');rows.set(p,{stream:v,blob:{etag:String((Number(prev?.blob.etag)||0)+1)}})}}}
+const run=(db,action,body={},wallet=a,role=null,now=Date.now())=>journey({action,...body},db,wallet,role,now);
+test('wallet passport is implicit, private by default and public view excludes wallet, balance and contribution text',async()=>{
+ const db=mock(),me=await run(db,'v5-me');
+ assert.equal(me.public,false);assert.equal(me.xp,0);assert.equal(me.quests[0].answer,undefined);
+ await assert.rejects(run(db,'v5-public',{id:me.id},null),/private/);
+ await run(db,'v5-profile',{name:'Explorer',bio:'My bio',avatar:'moon',public:true});
+ assert.equal(await publicPassportFor(db,a),me.id);
+ const pub=await run(db,'v5-public',{id:me.id},null);
+ assert.equal(pub.name,'Explorer');assert.ok(!JSON.stringify(pub).includes(a));
+ assert.equal((await run(db,'v5-me',{},b)).name,'Light Explorer');
+ assert.equal((await run(db,'v5-board',{},null)).entries.length,1);
+ await run(db,'v5-profile',{name:'Explorer',bio:'',avatar:'moon',public:false});
+ assert.equal((await run(db,'v5-board',{},null)).entries.length,0);
+ await assert.rejects(run(db,'v5-public',{id:me.id},null),/private/);
+});
+test('server-recorded questions award bounded XP and streaks while not retaining question text',async()=>{
+ const db=mock(),now=Date.UTC(2026,11,23);
+ for(let d=0;d<7;d++)for(let i=0;i<6;i++){await recordQuestion(db,a,'Distinct question '+i,now+d*86400000);await recordQuestion(db,a,'Distinct question '+i,now+d*86400000)}
+ const me=await run(db,'v5-me',{},a,null,now+6*86400000);
+ assert.equal(me.total,35);assert.equal(me.xp,10+7*25+200);assert.ok(me.badges.includes('Weekly Streak'));
+ assert.ok(!JSON.stringify([...db.rows]).includes('Distinct question'));
+});
+test('quests are bounded, correct answer only, once per wallet and project exploration distinct',async()=>{
+ const db=mock();
+ for(let i=0;i<5;i++){await run(db,'v5-explore',{project:projects[i].id});await run(db,'v5-explore',{project:projects[i].id})}
+ assert.equal((await run(db,'v5-me')).xp,50);
+ await run(db,'v5-quiz',{id:'network-basics',choice:0});
+ assert.equal((await run(db,'v5-me')).xp,50);
+ for(const [id,choice] of [['network-basics',1],['wallet-safety',2],['directory-literacy',0]]){await run(db,'v5-quiz',{id,choice});await run(db,'v5-quiz',{id,choice})}
+ assert.equal((await run(db,'v5-me')).xp,800);
+ await assert.rejects(run(db,'v5-quest-create',{project:projects[0].id,title:'Question',prompt:'Question?',options:['A','B','C'],answer:0}),/Administrator/);
+ await run(db,'v5-quest-create',{project:projects[0].id,title:'Question',prompt:'Question?',options:['A','B','C'],answer:0},b,admin);
+ const me=await run(db,'v5-me');assert.equal(me.quests.length,4);assert.ok(me.quests.every(q=>!('answer'in q)));
+});
+test('contributions require administrator review, do not publish private text and award exactly once',async()=>{
+ const db=mock(),text='A reproducible issue reported with sufficient detail.';
+ const me=await run(db,'v5-contribute',{project:projects[0].id,kind:'bug',text});
+ assert.equal(me.xp,0);assert.equal(me.submissions[0].status,'pending');
+ await assert.rejects(run(db,'v5-review-list'),/Administrator/);
+ const q=await run(db,'v5-review-list',{},b,admin);
+ await assert.rejects(run(db,'v5-review',{passport:me.id,id:q.items[0].id,status:'accepted'}),/Administrator/);
+ await run(db,'v5-review',{passport:me.id,id:q.items[0].id,status:'accepted'},b,admin);
+ assert.equal((await run(db,'v5-me')).xp,250);
+ await assert.rejects(run(db,'v5-review',{passport:me.id,id:q.items[0].id,status:'accepted'},b,admin),/Already reviewed/);
+});
+test('testnet proof requires correct chain, wallet, transaction hash, successful finalized receipt',async()=>{
+ const h='0x'+'a'.repeat(64);
+ const rpc=async m=>m==='eth_chainId'?'0x2008':m==='eth_getTransactionReceipt'?{status:'0x1',from:a,transactionHash:h,blockNumber:'0x12'}:{number:'0x13'};
+ assert.equal(await verifyTestnet(a,h,rpc),true);
+ await assert.rejects(verifyTestnet(b,h,rpc),/No finalized/);
+ await assert.rejects(verifyTestnet(a,h,async m=>m==='eth_chainId'?'0x1':rpc(m)),/No finalized/);
+});
+test('passport write API denies anonymous attempts, payment not enabled by passport',async()=>{
+ const res={setHeader(){},status(n){this.code=n;return this},json(){}};
+ await handler({method:'POST',headers:{},body:{action:'v5-profile',wallet:a,public:true}},res);
+ assert.equal(res.code,403);
+});

@@ -1,3 +1,4 @@
+import Journey from './components/Journey';
 import GuideDemo from './components/GuideDemo';
 import {WalletButton} from './components/WalletContext';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -73,6 +74,7 @@ export default function App() {
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [activePage, setActivePage] = useState('home');
+  const [publicId,setPublicId]=useState(null);
   const networkById = id => networks.find(n => n.id === id);
   const categoryProjects = useMemo(() => {
     if (!selectedCategory) return [];
@@ -95,7 +97,8 @@ export default function App() {
       setMobileMenu(false);
       setSelectedProject(target==='project' ? projects.find(p=>p.id===id) : null);
       setSelectedCategory(target==='category' ? categories.find(c=>c.id===id) : null);
-      setActivePage(({demo:'demo','dex-scanner':'scanner','submit-project':'submit','review-queue':'review'})[target] || 'home');
+      setPublicId(target==='passport'?id:null);
+      setActivePage(({journey:'journey',passport:'journey',demo:'demo','dex-scanner':'scanner','submit-project':'submit','review-queue':'review'})[target] || 'home');
       if(target!=='project') setQuery('');
       requestAnimationFrame(()=>requestAnimationFrame(()=>{
         const section = document.getElementById(target);
@@ -111,13 +114,13 @@ export default function App() {
     <header className="topbar">
       <button className="brand brand-button" onClick={goHome}><span className="brand-mark">✦</span><span>LIGHT <b>GUIDE</b></span></button>
       <nav className={mobileMenu ? 'nav open' : 'nav'}>
-        {Object.entries({'learn':'Learn','ask-guide':'Ask the Guide',categories:'Directory','dex-scanner':'DEX Scanner','submit-project':'Submit',about:'About'}).map(([id,name])=>
+        {Object.entries({'learn':'Learn','ask-guide':'Ask the Guide',categories:'Directory',journey:'Journey','dex-scanner':'DEX Scanner','submit-project':'Submit',about:'About'}).map(([id,name])=>
           <a key={id} href={'#'+id} onClick={()=>{setMobileMenu(false);setQuery('');}}>{name}</a>)}
       </nav>
       <WalletButton beforeOpen={()=>setMobileMenu(false)}/>
       <button className="menu-button" onClick={() => setMobileMenu(!mobileMenu)} aria-label="Toggle navigation">{mobileMenu ? <X/> : <Menu/>}</button>
     </header>
-    {activePage === 'demo' ? <GuideDemo onOpen={openProject}/> : activePage === 'scanner' ? <main className="page-wrap standalone-page"><DexScanner/></main> : activePage === 'submit' ? <main className="page-wrap standalone-page"><ProjectSubmission categories={categories}/></main> : activePage === 'review' ? <main className="page-wrap standalone-page"><ReviewerPortal/></main> : selectedProject ? <main className="page-wrap"><ProjectDetail project={selectedProject} network={networkById(selectedProject.networkId)} categories={categories} onBack={()=>location.hash="categories"}/><AskGuide key={selectedProject.id} project={selectedProject} onOpen={openProject}/></main> :
+    {activePage === 'journey' ? <Journey publicId={publicId} onOpen={openProject}/> : activePage === 'demo' ? <GuideDemo onOpen={openProject}/> : activePage === 'scanner' ? <main className="page-wrap standalone-page"><DexScanner/></main> : activePage === 'submit' ? <main className="page-wrap standalone-page"><ProjectSubmission categories={categories}/></main> : activePage === 'review' ? <main className="page-wrap standalone-page"><ReviewerPortal/></main> : selectedProject ? <main className="page-wrap"><ProjectDetail project={selectedProject} network={networkById(selectedProject.networkId)} categories={categories} onBack={()=>location.hash="categories"}/><AskGuide key={selectedProject.id} project={selectedProject} onOpen={openProject}/></main> :
     selectedCategory ? <main className="page-wrap category-page">
       <button className="back-link" onClick={() => location.hash="categories"}>← All categories</button>
       <div className="category-page-heading"><span className="eyebrow">BROWSE BY INTEREST</span><h1>{selectedCategory.name}</h1><p>{selectedCategory.description}</p><span className="result-count">{categoryProjects.length} listed {categoryProjects.length === 1 ? 'project' : 'projects'}</span></div>

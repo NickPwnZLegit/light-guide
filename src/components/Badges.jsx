@@ -5,12 +5,12 @@ import '../styles/badges.css';
 
 const Context=createContext(null);
 export const useBadges=()=>useContext(Context);
-export function BadgeProvider({connection,session,children}){
+export function BadgeProvider({connection,session,freeSession,children}){
   const [auth,setAuth]=useState(null),[data,setData]=useState(null);
   const [error,warn]=useState(''),[busy,setBusy]=useState(false);
   const active=useRef(connection);
   active.current=connection;
-  const token=auth?.connection===connection?auth?.token:null;
+  const token=session?.token||freeSession?.token||(auth?.connection===connection?auth?.token:null);
   const queue=useRef(Promise.resolve());
   function sync(text,project){
     if(!token||!connection)return;
@@ -51,7 +51,7 @@ export function Achievements(){
     <summary><Award size={17}/> Achievements <strong>{data?data.badges.length+' earned':'Start here'}</strong></summary>
     <p>Ask five distinct questions in a UTC day. Complete seven days in a row for Weekly Streak. Free Directory questions count.</p>
     {!enabled && <>
-      <p>Sync sends questions to the Guide for scoring. It stores counts and daily fingerprints, without the original text. Up to three badges appear on public questions.</p>
+      <p>Your wallet session syncs qualifying answered questions. The Guide stores counts and daily fingerprints, without the original text. You choose whether to share badges on public questions.</p>
       <button disabled={busy} onClick={enable}>{busy?'Connecting…':'Enable badge sync · Free'}</button>
     </>}
     {error && <p role="alert">{error} {enabled && <button onClick={()=>sync()}>Retry</button>}</p>}
@@ -72,3 +72,4 @@ export function BadgePrompt({open}){
     <button onClick={open}>{error?'Check badge sync':data?'Daily Five · '+Math.min(5,data.today)+'/5 · '+data.streak+'-day streak':enabled?'Syncing progress…':'Earn badges with 5 free questions a day →'}</button>
   </div>;
 }
+

@@ -1,5 +1,6 @@
 import * as blob from '@vercel/blob';
-import {badgeWallet,login} from '../lib/guide.js';
+import {badgeWallet,login,questionWallet,authorize} from '../lib/guide.js';
+import {journey} from '../lib/journey.js';
 import {progress} from '../lib/badges.js';
 import {projects} from '../src/data/projects.js';
 
@@ -12,11 +13,20 @@ export default async function handler(req,res){
       if(result)return res.status(200).json(result);
       return res.status(403).json({error:'Please sign again on the Guide deployment URL.'});
     }
-    const address=badgeWallet(req);
+    if(typeof req.body?.action==='string'&&req.body.action.startsWith('v5-')){
+      const input=req.body;
+      const publicAction=['v5-public','v5-board'].includes(input.action);
+      const adminAction=['v5-review-list','v5-review','v5-quest-create'].includes(input.action);
+      const admin=adminAction?authorize(req,res):null;
+      if(adminAction&&!admin)return;
+      return res.status(200).json(await journey(input,blob,publicAction?null:questionWallet(req),admin));
+    }
+    const address=questionWallet(req);
     if(!address)return res.status(403).json({error:'Sign in to sync achievements.'});
     const {text,project}=req.body||{};
     if((text!==undefined && (typeof text!=='string'||text.length>4000)) ||
        (project!==undefined&&!projects.some(p=>p.id===project)))return res.status(400).json({error:'Invalid question.'});
-    return res.status(200).json(await progress(blob,address,text,project));
-  }catch{return res.status(503).json({error:'Achievement sync unavailable. Try again later.'})}
+    return res.status(200).json(await progress(blob,address));
+  }catch(e){return res.status(e.publicStatus||503).json({error:e.publicStatus?e.message:'Achievement sync unavailable. Try again later.'})}
 }
+
