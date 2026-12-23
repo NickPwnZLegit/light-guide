@@ -4,7 +4,7 @@
 
 Light Guide helps newcomers understand the Lightchain ecosystem. It separates Hub listings from project tests, explains which network a tool uses, and connects a question to dated project records. Lightchain Intelligence uses the Lightchain Developer API for optional text explanations. A verified developer can answer public questions and those dated replies can support future answers.
 
-[Repository](https://github.com/NickPwnZLegit/light-of-hope-guide) · [Release candidate](https://github.com/NickPwnZLegit/light-of-hope-guide/pull/4) · [MIT license](../LICENSE) · [Contributing](../CONTRIBUTING.md)
+[Repository](https://github.com/NickPwnZLegit/light-guide) · [Release candidate](https://github.com/NickPwnZLegit/light-guide/pull/4) · [MIT license](../LICENSE) · [Contributing](../CONTRIBUTING.md)
 
 Nick Peffley (@NickPwnZLegit) is the proposed maintainer after handoff. No repository transfer has taken place.
 

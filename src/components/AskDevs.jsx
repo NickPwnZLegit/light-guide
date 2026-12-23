@@ -18,7 +18,8 @@ async function api(project,body,token) {
 }
 const stamp=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
 export default function AskDevs({project}) {
-  const {sync,enabled:shareBadges}=useBadges();
+  const {sync}=useBadges();
+  const [shareBadges,setShareBadges]=useState(false),[sharePassport,setSharePassport]=useState(false);
   const [board,setBoard]=useState(null);
   const [search,setSearch]=useState(''),[filter,setFilter]=useState('all');
   const [compose,setCompose]=useState(false),[answering,setAnswering]=useState(null),[learning,setLearning]=useState({});
@@ -49,7 +50,7 @@ export default function AskDevs({project}) {
     return ()=>window.removeEventListener('guide-replied',sync);
   },[project]);
   useEffect(()=>{
-    active.current=connection;setAnswering(null);setLearning({});setDraft('');setResponses({});setPending(null);setNotice('');
+    active.current=connection;setShareBadges(false);setSharePassport(false);setAnswering(null);setLearning({});setDraft('');setResponses({});setPending(null);setNotice('');
     if(connection)try{
       const saved=JSON.parse(localStorage.getItem(key(connection.address))||'null');
       if(saved){setPending(saved);setDraft(saved.text);setCompose(true)}
@@ -68,7 +69,7 @@ export default function AskDevs({project}) {
     if(admin && !pending){
       if(!validQuestion(draft))return;
       requestId.current??=crypto.randomUUID();
-      const result=await api(project,{action:'admin-post',requestId:requestId.current,text:draft,shareBadges},session.token);
+      const result=await api(project,{action:'admin-post',requestId:requestId.current,text:draft,shareBadges,sharePassport},session.token);
       if(active.current!==connection)return;
       requestId.current=null;
       setBoard(result);setDraft('');setCompose(false);setFilter('all');setSearch('');setNotice('Admin question published. No fee charged.');
@@ -127,6 +128,7 @@ export default function AskDevs({project}) {
       <label className="qa-field">Your question<textarea rows={3} maxLength={16000}
         placeholder={connection?'What would you like to know?':'Connect your wallet to write a question.'}
         disabled={!connection || busy || !!pending} value={draft} onChange={e=>{requestId.current=null;setDraft(e.target.value)}}/></label>
+      {connection&&<label><input type="checkbox" checked={shareBadges} onChange={e=>setShareBadges(e.target.checked)}/> Share earned badges</label>}{admin&&<label><input type="checkbox" checked={sharePassport} onChange={e=>setSharePassport(e.target.checked)}/> Link my public passport</label>}
       <div className="qa-controls"><span className={count>250?'qa-limit':''} aria-live="polite">{count} / 250 words</span></div>
       {connection && (admin || pending || board?.enabled) && <button className="qa-send" disabled={busy || !board || (!admin&&!pending&&!board.enabled) || (!pending&&!validQuestion(draft))}
         onClick={()=>run(publish)}>{pending?'Check payment · no new fee':admin?'Post public question · Free':'Post question · '+fee+' LCAI'}</button>}
@@ -144,7 +146,7 @@ export default function AskDevs({project}) {
       <div className="qa-threads">
       {visible.map(row=><article className="qa-thread" key={row.id}>
         <div className="qa-thread-meta"><span className={'qa-chip '+(row.reply?'qa-answered':'qa-waiting')}>{row.reply?'Answered':'Awaiting answer'}</span><small>{row.adminPost?'Admin question':'Community question'} · {stamp(row.created)}</small></div>
-        <BadgeStrip badges={row.badges}/><h6>{row.text}</h6>
+        <BadgeStrip badges={row.badges}/>{row.passport&&<a href={'#passport/'+row.passport}>Achievement passport →</a>}<h6>{row.text}</h6>
         {row.reply?<section className="qa-answer"><div className="qa-thread-meta"><strong>{row.reply.role==='administrator'?'Administrator':'Developer'} answer</strong><small>{stamp(row.reply.created)}</small></div>
           <p>{row.reply.text}</p><span className={'qa-chip '+(row.reply.learn===false?'qa-waiting':'qa-answered')}>{row.reply.learn===false?'Public Q&A only':'Intelligence source'}</span></section>:
           (developer||admin)&&<>{answering===row.id?<ReplyComposer label={developer?'Developer answer':'Administrator answer'} value={responses[row.id]||''} onChange={text=>setResponses(old=>({...old,[row.id]:text}))}

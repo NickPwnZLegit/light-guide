@@ -9,8 +9,8 @@ A discovery and education tool for Lightchain. The free directory connects quest
 Use Node.js 24 and npm. For the release candidate run the following commands.
 
 ```bash
-git clone https://github.com/NickPwnZLegit/light-of-hope-guide.git
-cd light-of-hope-guide
+git clone https://github.com/NickPwnZLegit/light-guide.git
+cd light-guide
 npm ci
 npm test
 npm run build
