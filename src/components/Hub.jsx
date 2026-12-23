@@ -1,0 +1,90 @@
+import React,{useEffect,useState} from 'react'
+import {projects} from '../data/projects'
+import {courses} from '../data/academy'
+import {useWallet} from './WalletContext'
+import {call} from './Journey'
+const name=id=>projects.find(p=>p.id===id)?.name||id
+const link=id=><a key={id} href={'#project/'+id}>{name(id)} ↗</a>
+export default function Hub({page,project}){
+ const {session,freeSession,connection,openWallet}=useWallet()
+ const token=session?.token||freeSession?.token
+ return <Space key={[page,project,token].join('/')} {...{page,project,token,openWallet,connection}} staff={!!session}/>
+}
+function Space({page,project,token,openWallet,connection,staff}){
+ const [me,setMe]=useState(),[stream,setStream]=useState(),[busy,setBusy]=useState(false)
+ const [error,fail]=useState(''),[notice,tell]=useState(''),[filter,select]=useState('All')
+ const [target,pick]=useState(project||projects[0].id)
+ const studio=page==='studio',home=page==='home',academy=page==='academy',activity=page==='activity'
+ const load=()=>call(studio?'v5-stats':'v5-activity',{brief:!activity},token).then(setStream).catch(e=>fail(e.message))
+ useEffect(()=>{
+  if(!token)return
+  call('v5-me',{},token).then(setMe).catch(e=>fail(e.message))
+  if(!academy&&(!studio||staff))load()
+ },[])
+ async function save(action,body,message){
+  if(busy)return
+  setBusy(true);fail('');tell('')
+  try{
+   const data=await call('v5-'+action,body,token)
+   if(action!=='announce')setMe(data)
+   if(action==='announce'||body.key==='share'||(activity&&action==='claim'))await load()
+   tell(typeof message==='function'?message(data):message)
+   return true
+  }catch(e){fail(e.message)}finally{setBusy(false)}
+ }
+ const pref=(key,value)=>save('preference',{key,value,project},'Preferences saved.')
+ const gate=!token?(connection?<a href="#journey">Verify wallet to continue →</a>:<button onClick={()=>openWallet()}>Connect wallet</button>):!me&&!error?<p>Opening your passport…</p>:null
+ const done=id=>me?.certificates.find(c=>c.id===id)
+ const next=courses.find(c=>!done(c.id))
+ const quest=me?.quests.find(q=>!me.completed.includes(q.id))
+ const entries=stream?.feed.filter(f=>project||studio?f.project===target:filter==='Following'?me?.following.includes(f.project):filter==='All'||filter===f.kind)||[]
+ const feed=(rows,empty)=><div className="lg-list">{rows.map((f,i)=><a key={i} href={f.passport?'#passport/'+f.passport:f.kind==='Quest'?'#journey':'#project/'+f.project}>
+ <small>{f.kind} · {f.project&&name(f.project)+' · '}{new Date(f.created).toLocaleDateString()}</small>{f.text}</a>)}{stream&&!rows.length&&<p>{empty}</p>}</div>
+ const goals=me&&me.season.map((s,i)=><article key={s.id}><small>{s.xp} XP · {i?'Monthly':'Weekly'} · UTC</small><h3>{s.title}</h3>
+ <p>{i?'Pass two new courses or project quizzes.':'Check in on three different project pages.'}</p>
+ <progress aria-label={s.title} max={s.target} value={Math.min(s.count,s.target)}/>
+ {s.claimed?'✓ Claimed':s.count>=s.target?<button disabled={busy} onClick={()=>save('claim',{id:s.id},'XP added to your passport.')}>Claim {s.xp} XP</button>:<a href={i?'#academy':'#categories'}>{s.count} / {s.target} · Continue →</a>}</article>)
+ return <section className="lg6">
+ {!project&&<nav><a href="#journey/profile">My passport</a><a href="#academy">Academy</a><a href="#activity">Community feed</a>{staff&&<a href="#studio">Developer studio</a>}</nav>}
+ {error&&<p role="alert">{error} <a href="#journey">Check sign-in</a></p>}
+ {notice&&<p role="status">{notice}</p>}
+ {home&&!me&&<><h2>Make this space yours</h2><p>Save projects and collect XP with just your wallet. Your passport starts private.</p></>}
+ {academy&&<><small>LIGHTCHAIN ACADEMY · {me?.certificates.length||0} / 6</small><h1>Learn by doing</h1><p>Try each exercise at your own pace. Pass the quiz for a Guide certificate and 75 XP. Three attempts per lesson each UTC day.</p></>}
+ {activity&&<><h1>Community feed</h1><p>Catch up on announcements, developer answers and learning milestones.</p></>}
+ {studio&&<h1>Developer studio</h1>}
+ {project&&!me&&<p>Save {name(project)} and follow developer updates with your wallet.</p>}
+ {gate}
+ {academy&&<div className="lg-courses">{courses.map((c,i)=><details key={c.id} open={next?.id===c.id||notice.startsWith(c.badge)}>
+ <summary>{done(c.id)?'✓':String(i+1).padStart(2,'0')} · {c.title}</summary>
+ <p>{c.lesson}</p><small>TRY IT</small><p>{c.exercise}</p>{c.id==='inference'?<a href="#demo">See demo →</a>:link(c.project)}
+ {done(c.id)?<article className="lg-cert"><small>LIGHT GUIDE · CERTIFICATE OF COMPLETION</small><h2>{c.badge}</h2>{me.name} · {done(c.id).date} · 75 XP<p>Completed {c.title}</p><button onClick={e=>{const el=e.currentTarget.closest('article');el.classList.add('printing');window.print();el.classList.remove('printing')}}>Print / Save PDF</button></article>:<><h3>{c.prompt}</h3>{c.options.map((o,choice)=><button key={o} disabled={!me||busy} onClick={()=>save('course',{id:c.id,choice},d=>d.certificates.some(x=>x.id===c.id)?c.badge+' earned! +75 XP':'Review the lesson and try again.')}>{o}</button>)}{!me&&gate}</>}
+ </details>)}</div>}
+ {me&&project&&<>
+ <button disabled={busy} aria-pressed={me.favorites.includes(project)} onClick={()=>pref('favorites',!me.favorites.includes(project))}>{me.favorites.includes(project)?'★ Saved':'☆ Save project'}</button>
+ <button disabled={busy} aria-pressed={me.following.includes(project)} onClick={()=>pref('following',!me.following.includes(project))}>{me.following.includes(project)?'✓ Following':'Follow updates'}</button>
+ <button disabled={busy} onClick={()=>save('explore',{project},d=>'Weekly check-ins · '+d.season[0].count+' distinct projects')}>Weekly check-in</button>
+ {entries.length>0&&<details><summary>Latest from {name(project)}</summary>{feed(entries.slice(0,5))}</details>}</>}
+ {me&&home&&<>
+ <small>LEVEL {me.level} · {me.xp} XP · {me.streak} DAY STREAK</small><h2>Welcome back, {me.name}</h2>
+ <div className="lg-grid"><article><small>YOUR NEXT STEP</small><h3>{next?.title||quest?.title||'Explore another project'}</h3>
+ <a href={next?'#academy':quest?'#journey':'#categories'}>Continue →</a><p>{me.today} / 5 daily questions</p></article>{goals}</div>
+ <div className="lg-grid"><article><h3>Saved projects</h3>{me.favorites.length?me.favorites.map(link):<a href="#categories">Find a favorite →</a>}
+ <h3>Following</h3>{me.following.length?me.following.map(link):'Follow updates on a project page.'}</article>
+ <article><h3>Lightchain Intelligence</h3><label><input type="checkbox" checked={me.guidance} disabled={busy} onChange={e=>pref('guidance',e.target.checked)}/> Suggest projects from my passport</label>
+ {me.guidance&&<><p>Based on your saved, followed and explored categories</p>{me.recommended.map(link)}{me.recommended[0]&&<button onClick={()=>{window.dispatchEvent(new CustomEvent('guide-suggest',{detail:'What can I do with '+name(me.recommended[0])+'?'}));location.hash='ask-guide'}}>Prepare a question →</button>}</>}</article>
+ <article><h3>Latest updates</h3>{feed((me.following.length?entries.filter(f=>me.following.includes(f.project)):entries).slice(0,3),'No updates yet.')}<a href="#activity">All activity →</a></article></div></>}
+ {me&&activity&&<>
+ {stream&&<article><small>COMMUNITY GOAL · OPTED-IN PASSPORTS {stream.more&&'· FIRST 100 SCANNED'}</small><h2>{stream.community.toLocaleString()} XP</h2>
+ <progress aria-label="Community XP" max={10000} value={Math.min(stream.community,10000)}/>{stream.community>=10000?'10,000 XP milestone reached!':'Together toward 10,000 XP'}</article>}
+ {me.public?<label><input type="checkbox" checked={me.share} disabled={busy} onChange={e=>pref('share',e.target.checked)}/> Share all Academy certificates on my passport and feed, and count my XP toward the goal</label>:<p>Sharing is off. <a href="#journey/profile">Make your passport public</a> before opting in here.</p>}
+ {['All','Following','Answer','Quest','Academy','Update','Milestone','Coming soon'].map(k=><button key={k} aria-pressed={filter===k} onClick={()=>select(k)}>{k}</button>)}
+ {feed(entries,'No activity here yet. Follow projects in the directory.')}</>}
+ {studio&&!staff&&<p>Verified Guide administrators only.</p>}
+ {studio&&staff&&<><select aria-label="Project" value={target} onChange={e=>pick(e.target.value)}>{projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select>
+ {stream?.stats.filter(s=>s.project===target).map(s=><p key={target}>{s.followers} followers · {s.explored} explorers · {s.answers} answers {stream.more&&'· First 100 passports scanned'}</p>)}
+ <a href={'#project/'+target}>Answers & knowledge →</a><a href="#journey/manage">Create a project quest →</a>
+ <form key={target} onSubmit={async e=>{e.preventDefault();const form=e.currentTarget;if(await save('announce',{project:target,...Object.fromEntries(new FormData(form))},'Update published.'))form.reset()}}>
+ <select name="kind" aria-label="Type"><option>Update</option><option>Milestone</option><option>Coming soon</option></select>
+ <textarea required name="text" aria-label="Announcement" maxLength={600} placeholder="What’s new for this project?"/><button disabled={busy}>Publish to feed</button></form>{feed(entries,'No project updates yet.')}</>}
+ </section>
+}

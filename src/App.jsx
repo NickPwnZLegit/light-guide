@@ -10,6 +10,8 @@ import ProjectCard from './components/ProjectCard';
 import ProjectDetail from './components/ProjectDetail';
 import Intelligence from './components/Intelligence';
 import './styles/intelligence.css';
+import Hub from './components/Hub';
+import './styles/v6.css';
 import AskGuide from './components/AskGuide';
 import DexScanner from './components/DexScanner';
 import ProjectSubmission from './components/ProjectSubmission';
@@ -98,7 +100,7 @@ export default function App() {
       setSelectedProject(target==='project' ? projects.find(p=>p.id===id) : null);
       setSelectedCategory(target==='category' ? categories.find(c=>c.id===id) : null);
       setPublicId(target==='passport'?id:null);
-      setActivePage(({journey:'journey',passport:'journey',demo:'demo','dex-scanner':'scanner','submit-project':'submit','review-queue':'review'})[target] || 'home');
+      setActivePage(({academy:'academy',activity:'activity',studio:'studio',journey:'journey',passport:'journey',demo:'demo','dex-scanner':'scanner','submit-project':'submit','review-queue':'review'})[target] || 'home');
       if(target!=='project') setQuery('');
       requestAnimationFrame(()=>requestAnimationFrame(()=>{
         const section = document.getElementById(target);
@@ -114,13 +116,13 @@ export default function App() {
     <header className="topbar">
       <button className="brand brand-button" onClick={goHome}><span className="brand-mark">✦</span><span>LIGHT <b>GUIDE</b></span></button>
       <nav className={mobileMenu ? 'nav open' : 'nav'}>
-        {Object.entries({'learn':'Learn','ask-guide':'Ask the Guide',categories:'Directory',journey:'Journey','dex-scanner':'DEX Scanner','submit-project':'Submit',about:'About'}).map(([id,name])=>
+        {Object.entries({academy:'Academy',activity:'Feed','ask-guide':'Ask',categories:'Directory',journey:'Journey','dex-scanner':'DEX Scanner','submit-project':'Submit',about:'About'}).map(([id,name])=>
           <a key={id} href={'#'+id} onClick={()=>{setMobileMenu(false);setQuery('');}}>{name}</a>)}
       </nav>
       <WalletButton beforeOpen={()=>setMobileMenu(false)}/>
       <button className="menu-button" onClick={() => setMobileMenu(!mobileMenu)} aria-label="Toggle navigation">{mobileMenu ? <X/> : <Menu/>}</button>
     </header>
-    {activePage === 'journey' ? <Journey publicId={publicId} onOpen={openProject}/> : activePage === 'demo' ? <GuideDemo onOpen={openProject}/> : activePage === 'scanner' ? <main className="page-wrap standalone-page"><DexScanner/></main> : activePage === 'submit' ? <main className="page-wrap standalone-page"><ProjectSubmission categories={categories}/></main> : activePage === 'review' ? <main className="page-wrap standalone-page"><ReviewerPortal/></main> : selectedProject ? <main className="page-wrap"><ProjectDetail project={selectedProject} network={networkById(selectedProject.networkId)} categories={categories} onBack={()=>location.hash="categories"}/><AskGuide key={selectedProject.id} project={selectedProject} onOpen={openProject}/></main> :
+    {['academy','activity','studio'].includes(activePage)?<main className="page-wrap"><Hub page={activePage}/></main>:activePage === 'journey' ? <Journey key={location.hash} publicId={publicId} onOpen={openProject}/> : activePage === 'demo' ? <GuideDemo onOpen={openProject}/> : activePage === 'scanner' ? <main className="page-wrap standalone-page"><DexScanner/></main> : activePage === 'submit' ? <main className="page-wrap standalone-page"><ProjectSubmission categories={categories}/></main> : activePage === 'review' ? <main className="page-wrap standalone-page"><ReviewerPortal/></main> : selectedProject ? <main className="page-wrap"><Hub page="project" project={selectedProject.id}/><ProjectDetail project={selectedProject} network={networkById(selectedProject.networkId)} categories={categories} onBack={()=>location.hash="categories"}/><AskGuide key={selectedProject.id} project={selectedProject} onOpen={openProject}/></main> :
     selectedCategory ? <main className="page-wrap category-page">
       <button className="back-link" onClick={() => location.hash="categories"}>← All categories</button>
       <div className="category-page-heading"><span className="eyebrow">BROWSE BY INTEREST</span><h1>{selectedCategory.name}</h1><p>{selectedCategory.description}</p><span className="result-count">{categoryProjects.length} listed {categoryProjects.length === 1 ? 'project' : 'projects'}</span></div>
@@ -129,7 +131,7 @@ export default function App() {
       {categoryProjects.filter(p => !query.trim() || [p.name,p.summary,p.description].join(' ').toLowerCase().includes(query.toLowerCase())).length===0 && <div className="empty-state">No projects are listed here yet. Try another category or check back as the directory grows.</div>}
     </main> :
     <main>
-      <div className="page-wrap"><Intelligence onOpen={openProject}/></div>
+      <div className="page-wrap"><Intelligence onOpen={openProject}/><Hub page="home"/></div>
       <section className="page-wrap section ask-guide-top"><AskGuide onOpen={openProject}/></section>
       <div id="categories" className="page-wrap directory-query"><label className="home-search category-search"><Search size={19}/><input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search projects, tools, or communities…" aria-label="Search the directory"/></label></div>
       {query.trim() ? <section className="page-wrap section search-results"><div className="section-heading"><div><span className="eyebrow">DIRECTORY SEARCH</span><h2>Matching projects</h2></div><span className="result-count">{searchResults.length} results</span></div><div className="project-grid">{searchResults.map(p=><ProjectCard key={p.id} project={p} networkName={networkById(p.networkId)?.name} onOpen={()=>openProject(p)}/>)}</div>{!searchResults.length && <div className="empty-state">No matches yet. Try a broader search or browse a category below.</div>}</section> :
