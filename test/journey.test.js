@@ -103,3 +103,43 @@ test('feed consent, project following, staff publishing and privacy',async()=>{
  assert.equal((await feed()).community,0)
  assert.equal((await feed()).feed.length,1)
 })
+test('V7 reviewed contributions become project-scoped knowledge and award XP exactly once',async()=>{
+ const db=mock(),project=projects[0].id;
+ const input={kind:'correction',project,title:'Creator upload',text:'Only approved creators can upload.',source:'https://example.com/public'};
+ const me=await run(db,'v7-submit',input);
+ assert.equal(me.xp,0);
+ const item=me.submissions[0];
+ const review={passport:me.id,id:item.id,status:'accepted',title:input.title,text:input.text,source:input.source};
+ await assert.rejects(run(db,'v7-review',review),/Administrator/);
+ await assert.rejects(run(db,'v7-review-list'),/Administrator/);
+ assert.equal((await run(db,'v7-metrics',{},null)).approved,0);
+ const pending=await run(db,'v7-review-list',{},b,admin);assert.equal(pending.items.length,1);
+ await run(db,'v7-review',review,b,admin);
+ assert.equal((await run(db,'v5-me')).xp,25);
+ assert.equal((await run(db,'v7-metrics',{},null)).approved,1);
+ assert.equal((await run(db,'v7-metrics',{},null)).coverage[0].knowledge,1);
+ await assert.rejects(run(db,'v7-review',review,b,admin),/Already reviewed/);
+ const {projectKnowledge}=await import('../lib/knowledge.js');
+ const learned=await projectKnowledge(projects[0],db);
+ assert.equal(learned[0].source,input.source);
+ assert.equal(learned[0].text,input.text);
+ assert.equal((await projectKnowledge(projects[1],db)).length,0);
+ const publicStats=JSON.stringify(await run(db,'v7-metrics',{},null));
+ assert.ok(!publicStats.includes(item.text)&&!publicStats.includes(me.id));
+})
+test('V7 reports cannot bypass verification or publish via legacy review',async()=>{
+ const db=mock(),project=projects[0].id;
+ const me=await run(db,'v7-submit',{project,kind:'gap',title:'Missing details',text:'Please explain the project feature.'});
+ const review={passport:me.id,id:me.submissions[0].id,status:'accepted'};
+ await assert.rejects(run(db,'v5-review',review,b,admin),/not found/);
+ await run(db,'v7-review',review,b,admin);
+ assert.equal((await run(db,'v5-me')).xp,0);
+ assert.equal((await run(db,'v7-metrics',{},null)).evaluated,1);
+ assert.equal((await run(db,'v7-metrics',{},null)).coverage[0].knowledge,0);
+ await assert.rejects(run(db,'v7-submit',{project,kind:'knowledge',title:'Bad source',text:'Some public information',source:'javascript:alert(1)'}),/HTTPS/);
+})
+test('V7 tutor detects a missed course and clears it on completion',async()=>{
+ const db=mock();
+ assert.deepEqual((await run(db,'v5-course',{id:'intro',choice:0})).needsPractice,['intro']);
+ assert.deepEqual((await run(db,'v5-course',{id:'intro',choice:1})).needsPractice,[]);
+})

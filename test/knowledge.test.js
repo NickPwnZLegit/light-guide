@@ -107,3 +107,12 @@ test('platform discovery gives separate alternatives and not unrelated learned e
   assert.ok(!gaming.alternatives.some(p=>p.id===project));
   assert.equal((await resolveEvidence('Where can I become a gaming creator?','pwnz',db)).alternatives,undefined);
 });
+test('V7 comparison explicitly keeps deployment claims unverified and named projects distinct',async()=>{
+ const db=store();
+ const live=await resolveEvidence('Which projects are currently live on Mainnet?',undefined,db);
+ assert.equal(live.statusUnverified,true);
+ assert.ok(live.records.every(p=>p.listingType==='lightchain-hub'));
+ const compare=await resolveEvidence('Compare PwnZ and Light of Hope',undefined,db);
+ assert.equal(compare.comparison,true);
+ assert.ok(compare.records.some(p=>p.id==='pwnz')&&compare.records.some(p=>p.id==='light-of-hope-social'));
+})

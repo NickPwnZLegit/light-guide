@@ -10,14 +10,15 @@ export default async function handler(req,res) {
   if (!['GET','POST'].includes(req.method)) return res.status(405).end();
   try {
     const input=req.method==='GET'?{project:req.query.project,action:'list'}:req.body;
-    if(input?.action==='knowledge-search') {
+    if(['knowledge-search','knowledge-evaluate'].includes(input?.action)) {
+      const evaluation=input.action==='knowledge-evaluate';if(evaluation&&!authorize(req,res))return;
       const wallet=questionWallet(req);
       if(!wallet)return res.status(403).json({error:'Connect and verify your wallet to ask free Guide questions.'});
       const {text,project}=input;
       if(typeof text!=='string'||!text.trim()||text.length>4000)
         return res.status(400).json({error:'Enter a question up to 4,000 characters.'});
       const result=await resolveEvidence(text,project,blob);
-      if(!result.unsupported&&result.records.length)await Promise.all([recordQuestion(blob,wallet,text).catch(()=>{}),progress(blob,wallet,text,result.records[0]?.id||project).catch(()=>{})]);
+      if(!evaluation&&!result.unsupported&&result.records.length)await Promise.all([recordQuestion(blob,wallet,text).catch(()=>{}),progress(blob,wallet,text,result.records[0]?.id||project).catch(()=>{})]);
       return res.status(200).json(result);
     }
     const knowledgeAction=['knowledge-list','knowledge-save'].includes(input?.action);
