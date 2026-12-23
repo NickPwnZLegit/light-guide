@@ -4,7 +4,7 @@ import {useWallet} from './WalletContext';
 import React, { useEffect, useRef, useState } from 'react';
 import { signIn } from './guideWallet';
 import { Evidence } from './Intelligence';
-import { retrieve, explain } from '../data/evidence';
+import { retrieve, explain, comparisonAnswer } from '../data/evidence';
 import { Bot, Send, RefreshCw } from 'lucide-react';
 
 export default function AskGuide({project,onOpen}) {
@@ -13,7 +13,7 @@ export default function AskGuide({project,onOpen}) {
   const [models, setModels] = useState([]);
   const [model, setModel] = useState('');
   const [messages, setMessages] = useState([]);
-  const [draft, setDraft] = useState('');
+  const [draft, setDraft] = useState(()=>{try{const q=sessionStorage.getItem('guide-prompt')||'';sessionStorage.removeItem('guide-prompt');return q}catch{return ''}});
   useEffect(()=>{const suggest=e=>setDraft(old=>old||e.detail);window.addEventListener('guide-suggest',suggest);return ()=>window.removeEventListener('guide-suggest',suggest)},[]);
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState('locked');
@@ -103,7 +103,7 @@ export default function AskGuide({project,onOpen}) {
         if(!records.length||data.unsupported){reply('Unknown from these sources. The Guide cannot verify live claims or assess safety.');return;}
         const sources=data.replies||[];
         const notes=sources.map((r,i)=>r.name+' · '+(r.role==='administrator'?'Administrator':'Developer')+' statement ('+r.date.slice(0,10)+') ['+(records.length+i+1)+']: '+r.excerpt);
-        sync(text,records[0]?.id||project?.id);reply(sources.length?notes.join('\n\n')+'\n\nContributor statements are not independently verified.':explain(text,records),false,sources);
+        sync(text,records[0]?.id||project?.id);reply(data.comparison?comparisonAnswer(records)+(notes.length?'\n\nContributor statements:\n'+notes.join('\n\n'):'')+(data.statusUnverified?'\n\nCurrent deployment and launch dates are unknown from these sources.':''):sources.length?notes.join('\n\n')+'\n\nContributor statements are not independently verified.':explain(text,records),false,sources);
       }catch(err){
         if(currentVersion===version.current){setMessages(messages);setDraft(text);setError(err.message||'Connect and verify your wallet to continue.');}
       }finally{if(currentVersion===version.current)setLoading(false);}
@@ -170,7 +170,7 @@ export default function AskGuide({project,onOpen}) {
       <BadgePrompt open={()=>openWallet('badges')}/>
       <div className="ask-guide-messages"  aria-live="polite">
         {messages.length === 0 && <div className="ask-guide-empty"><Bot size={30}/><b>{connection?'Your questions start here.':'Connect your wallet to ask questions.'}</b><span>{connection?'Your first free question may request a wallet signature. No payment required.':'You can still browse the directory and public Q&A without connecting.'}</span>{!connection&&<button onClick={openWallet}>Connect wallet</button>}</div>}
-        {messages.map((message, index) => <article key={index} className={message.role === 'user' ? 'chat-message user-message' : 'chat-message assistant-message'}><b>{message.role === 'user' ? 'You' : message.ai?'Lightchain AI':'Directory'}</b>{message.role==='user' && <BadgeStrip badges={progress?.badges}/>}<p>{message.content}</p>{message.alternatives?.length>0&&<section className="guide-alternatives"><strong>Other platforms to explore</strong>{message.alternatives.map(p=><button key={p.id} onClick={()=>onOpen(p)}><b>{p.name} →</b><span>{p.summary}</span><small>{p.status} · Check availability</small></button>)}</section>}{message.job && <JobProof job={message.job}/>}{message.records?.length>0 && <details className="guide-sources"><summary>View sources · {message.records.length+message.developerSources.length}</summary><Evidence records={message.records} onOpen={onOpen} replies={message.developerSources}/></details>}</article>)}
+        {messages.map((message, index) => <article key={index} className={message.role === 'user' ? 'chat-message user-message' : 'chat-message assistant-message'}><b>{message.role === 'user' ? 'You' : message.ai?'Lightchain AI':'Directory'}</b>{message.role==='user' && <BadgeStrip badges={progress?.badges}/>}<p>{message.content}</p>{message.alternatives?.length>0&&<section className="guide-alternatives"><strong>Other platforms to explore</strong>{message.alternatives.map(p=><button key={p.id} onClick={()=>onOpen(p)}><b>{p.name} →</b><span>{p.summary}</span><small>{p.status} · Check availability</small></button>)}</section>}{message.job && <JobProof job={message.job}/>}{message.records?.length>0 && <details className="guide-sources"><summary>View sources · {message.records.length+(message.developerSources?.length||0)}</summary><Evidence records={message.records} onOpen={onOpen} replies={message.developerSources}/></details>}{message.role==='assistant'&&<a className="lg-feedback" href="#learning" onClick={()=>{try{sessionStorage.setItem('guide-feedback',JSON.stringify({project:project?.id||message.records?.find(p=>p.id)?.id||''}))}catch{}}}>Review or improve this answer →</a>}</article>)}
         {loading && <div className="chat-message assistant-message"><b>Ask the Guide</b><p className="thinking">Working on your answer…</p></div>}
         <div ref={bottomRef}/>
       </div>

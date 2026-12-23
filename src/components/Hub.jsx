@@ -1,5 +1,6 @@
 import React,{useEffect,useState} from 'react'
 import {projects} from '../data/projects'
+import {explanations} from '../data/learning';
 import {courses} from '../data/academy'
 import {useWallet} from './WalletContext'
 import {call} from './Journey'
@@ -13,6 +14,7 @@ export default function Hub({page,project}){
 function Space({page,project,token,openWallet,connection,staff}){
  const [me,setMe]=useState(),[stream,setStream]=useState(),[busy,setBusy]=useState(false)
  const [error,fail]=useState(''),[notice,tell]=useState(''),[filter,select]=useState('All')
+ const [depth,setDepth]=useState(1);
  const [target,pick]=useState(project||projects[0].id)
  const studio=page==='studio',home=page==='home',academy=page==='academy',activity=page==='activity'
  const load=()=>call(studio?'v5-stats':'v5-activity',{brief:!activity},token).then(setStream).catch(e=>fail(e.message))
@@ -35,7 +37,7 @@ function Space({page,project,token,openWallet,connection,staff}){
  const pref=(key,value)=>save('preference',{key,value,project},'Preferences saved.')
  const gate=!token?(connection?<a href="#journey">Verify wallet to continue →</a>:<button onClick={()=>openWallet()}>Connect wallet</button>):!me&&!error?<p>Opening your passport…</p>:null
  const done=id=>me?.certificates.find(c=>c.id===id)
- const next=courses.find(c=>!done(c.id))
+ const next=courses.find(c=>me?.needsPractice?.includes(c.id)&&!done(c.id))||courses.find(c=>!done(c.id))
  const quest=me?.quests.find(q=>!me.completed.includes(q.id))
  const entries=stream?.feed.filter(f=>project||studio?f.project===target:filter==='Following'?me?.following.includes(f.project):filter==='All'||filter===f.kind)||[]
  const feed=(rows,empty)=><div className="lg-list">{rows.map((f,i)=><a key={i} href={f.passport?'#passport/'+f.passport:f.kind==='Quest'?'#journey':'#project/'+f.project}>
@@ -45,7 +47,7 @@ function Space({page,project,token,openWallet,connection,staff}){
  <progress aria-label={s.title} max={s.target} value={Math.min(s.count,s.target)}/>
  {s.claimed?'✓ Claimed':s.count>=s.target?<button disabled={busy} onClick={()=>save('claim',{id:s.id},'XP added to your passport.')}>Claim {s.xp} XP</button>:<a href={i?'#academy':'#categories'}>{s.count} / {s.target} · Continue →</a>}</article>)
  return <section className="lg6">
- {!project&&<nav><a href="#journey/profile">My passport</a><a href="#academy">Academy</a><a href="#activity">Community feed</a>{staff&&<a href="#studio">Developer studio</a>}</nav>}
+ {!project&&<nav><a href="#journey/profile">My passport</a><a href="#academy">Academy</a><a href="#learning">Knowledge Centre</a><a href="#activity">Community feed</a>{staff&&<a href="#studio">Developer studio</a>}</nav>}
  {error&&<p role="alert">{error} <a href="#journey">Check sign-in</a></p>}
  {notice&&<p role="status">{notice}</p>}
  {home&&!me&&<><h2>Make this space yours</h2><p>Save projects and collect XP with just your wallet. Your passport starts private.</p></>}
@@ -54,9 +56,9 @@ function Space({page,project,token,openWallet,connection,staff}){
  {studio&&<h1>Developer studio</h1>}
  {project&&!me&&<p>Save {name(project)} and follow developer updates with your wallet.</p>}
  {gate}
- {academy&&<div className="lg-courses">{courses.map((c,i)=><details key={c.id} open={next?.id===c.id||notice.startsWith(c.badge)}>
+ {academy&&<div className="lg-courses"><article><h3>Intelligence tutor</h3><p>{me?.needsPractice?.length?'Revisit '+courses.filter(c=>me.needsPractice.includes(c.id)).map(c=>c.title).join(', ')+'. Try another explanation before retrying.':me&&next?'Recommended next: '+next.title:'Choose your preferred level of explanation.'}</p><label>Explanation level <select value={depth} onChange={e=>setDepth(Number(e.target.value))}><option value={0}>Beginner</option><option value={1}>Intermediate</option><option value={2}>Advanced</option></select></label></article>{courses.map((c,i)=><details key={c.id} open={next?.id===c.id||notice.startsWith(c.badge)}>
  <summary>{done(c.id)?'✓':String(i+1).padStart(2,'0')} · {c.title}</summary>
- <p>{c.lesson}</p><small>TRY IT</small><p>{c.exercise}</p>{c.id==='inference'?<a href="#demo">See demo →</a>:link(c.project)}
+ <p>{c.lesson}</p><p>{explanations[c.id][depth]}</p><small>TRY IT</small><p>{c.exercise}</p>{c.id==='inference'?<a href="#demo">See demo →</a>:link(c.project)}
  {done(c.id)?<article className="lg-cert"><small>LIGHT GUIDE · CERTIFICATE OF COMPLETION</small><h2>{c.badge}</h2>{me.name} · {done(c.id).date} · 75 XP<p>Completed {c.title}</p><button onClick={e=>{const el=e.currentTarget.closest('article');el.classList.add('printing');window.print();el.classList.remove('printing')}}>Print / Save PDF</button></article>:<><h3>{c.prompt}</h3>{c.options.map((o,choice)=><button key={o} disabled={!me||busy} onClick={()=>save('course',{id:c.id,choice},d=>d.certificates.some(x=>x.id===c.id)?c.badge+' earned! +75 XP':'Review the lesson and try again.')}>{o}</button>)}{!me&&gate}</>}
  </details>)}</div>}
  {me&&project&&<>

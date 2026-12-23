@@ -72,3 +72,9 @@ export function alternativePlatforms(question,records,intent=discoveryIntent(que
   const ordered=[...discoveryProjects(question,intent),...related.flatMap(i=>discoveryProjects(question,i))];
   return [...new Set(ordered)].filter(p=>p.id!==records[0].id).slice(0,3);
 }
+
+// Compare catalog records as dated evidence; never imply a listing confirms deployment.
+export const comparisonIntent=q=>/\b(compare|versus|vs|alternatives|similar|which (?:apps|projects|platforms)|what (?:apps|projects|platforms))\b/i.test(q);
+export function comparisonAnswer(records){
+ return records.map((p,i)=>p.name+' ['+(i+1)+'] — '+(p.summary||p.description)+'\n'+(p.status||'Guide reference')+' · '+network(p)+'\n'+(p.planned?.length?'Roadmap / limitations: '+p.planned.join(' '):'')).join('\n\n')+'\n\nDirectory snapshot '+snapshot+'. Check original sources for present availability.';
+}

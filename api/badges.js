@@ -13,13 +13,14 @@ export default async function handler(req,res){
       if(result)return res.status(200).json(result);
       return res.status(403).json({error:'Please sign again on the Guide deployment URL.'});
     }
-    if(typeof req.body?.action==='string'&&req.body.action.startsWith('v5-')){
+    if(typeof req.body?.action==='string'&&(req.body.action.startsWith('v5-')||req.body.action.startsWith('v7-'))){
       const input=req.body;
-      const publicAction=['v5-public','v5-board'].includes(input.action);
-      const adminAction=['v5-stats','v5-announce','v5-review-list','v5-review','v5-quest-create'].includes(input.action);
+      const publicAction=['v5-public','v5-board','v7-metrics'].includes(input.action);
+      const adminAction=['v7-review','v7-review-list','v5-stats','v5-announce','v5-review-list','v5-review','v5-quest-create'].includes(input.action);
       const admin=adminAction?authorize(req,res):null;
       if(adminAction&&!admin)return;
-      return res.status(200).json(await journey(input,blob,publicAction?null:questionWallet(req),admin));
+      const result=await journey(input,blob,publicAction?null:questionWallet(req),admin);
+      return res.status(200).json(result);
     }
     const address=questionWallet(req);
     if(!address)return res.status(403).json({error:'Sign in to sync achievements.'});
