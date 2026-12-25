@@ -13,14 +13,14 @@ export function Evidence({records,onOpen,replies=[]}) {
   return <div className="evidence">{records.map((p,i)=><article key={p.name}>
     <strong>[{i+1}] {p.name}</strong>
     {!p.testnetUrl && <p>{p.summary}</p>}{p.planned && <p>Plans · {p.planned.join(" ")}</p>}
-    <small>{network(p)} · {p.sourceLabel || 'Guide notes'} · Snapshot {snapshot}</small>
+    <small>{network(p)} · {p.sourceLabel || 'Guide notes'} · Snapshot {p.reviewedAt||snapshot}</small>
     {p.testnetUrl && <a href={p.testnetUrl} target="_blank" rel="noreferrer">Testnet gas and faucet ↗</a>}
     {p.website && p.sourceUrl && <a href={p.website} target="_blank" rel="noreferrer">Project website ↗</a>}
     {p.id && <button onClick={()=>onOpen(p)}>View record →</button>}
-    {(p.sourceUrl || p.route || p.website) && <a href={p.sourceUrl || p.route || p.website}>{p.sourceUrl?'Hub':p.route?'Open tool':'Network documentation'} ↗</a>}
+    {(p.sourceUrl || p.route || p.website) && <a href={p.sourceUrl || p.route || p.website}>{p.sourceUrl?(p.listingType==='lightchain-hub'?'Hub':'Public source'):p.route?'Open tool':'Network documentation'} ↗</a>}
   </article>)}{replies.map((r,i)=><article key={r.id}>
-    <strong>[{records.length+i+1}] {r.name} · {r.role==='administrator'?'Administrator answer':'Developer reply'}</strong>
-    <small>{r.date.slice(0,10)} · UTC</small><p>{r.excerpt}</p>{r.source&&<a href={r.source} target="_blank" rel="noreferrer">Reviewed public source ↗</a>}
+    <strong>[{records.length+i+1}] {r.name} · {r.role==='website'?'Public website excerpt':r.role==='administrator'?'Administrator answer':'Developer reply'}</strong>
+    <small>{r.date.slice(0,10)} · UTC</small><p>{r.excerpt}</p>{r.source&&<a href={r.source} target="_blank" rel="noreferrer">{r.role==='website'?'Original public page ↗':'Reviewed public source ↗'}</a>}
     <button onClick={()=>{location.hash='project/'+r.project+'/qa';requestAnimationFrame(()=>document.querySelector('.ask-devs:not(.dev-inbox)')?.scrollIntoView())}}>View project discussion →</button>
   </article>)}</div>;
 }

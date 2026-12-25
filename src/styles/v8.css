@@ -22,3 +22,5 @@
 }
 @media(max-width:420px){.topbar.top8 .brand>span:last-child{display:none}.topbar.top8 .site-wallet{max-width:88px}.topbar.top8 .brand{flex-shrink:0}.topbar.top8 .brand-mark{width:26px}.financeBar{gap:0}.dialog8>div{padding:12px}}
 @media(max-width:960px){.float8{display:none}.rail8 a:nth-child(4) svg{color:#85f4dd}.rail8 a:nth-child(4){flex-grow:1.25}}
+
+.qa-compose,.ask-guide-form,.ask-guide-messages{scroll-margin-top:100px;scroll-margin-bottom:100px}

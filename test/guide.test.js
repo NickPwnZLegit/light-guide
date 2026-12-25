@@ -102,15 +102,15 @@ test('LightVault balances keep native ETH and USDC precision separate',async t=>
   const account=Wallet.createRandom().address;
   t.mock.method(globalThis,'fetch',async(url,options)=>{
     const {method,params}=JSON.parse(options.body);
-    assert.equal(url,'https://ethereum-rpc.publicnode.com');
-    if(method==='eth_chainId')return Response.json({result:'0x1'});
+    const chain=url.includes('cronos')?25:url.includes('testnet')?8200:1;
+    if(method==='eth_chainId')return Response.json({result:'0x'+chain.toString(16)});
     if(method==='eth_getBalance')return Response.json({result:'0xde0b6b3a7640000'});
     assert.equal(params[0].to.toLowerCase(),'0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48');
     return Response.json({result:params[0].data==='0x313ce567'?'0x6':'0xf4240'});
   });
   const res=response();
   await balances({method:'POST',body:{address:account,includeVault:true}},res);
-  assert.deepEqual(res.data,{eth:'1.0',usdc:'1.0'});
+  assert.deepEqual(res.data,{eth:'1.0',usdc:'1.0',cro:'1.0',testnet:'1.0'});
 });
 
 

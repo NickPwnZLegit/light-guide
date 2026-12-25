@@ -34,7 +34,7 @@ export const projects = [
     description:'Light of Hope is a community initiative built around empathy, mutual support, and practical ways to share hope. This developer-authorized test entry is not an official Lightchain dApp Hub listing. Verify current Lightchain integration and availability before relying on network-specific features.',
     status:'Developer-authorized test entry · not an official Hub listing',available:['Public project information and community features as provided by Light of Hope.'],
     planned:['Lightchain ecosystem integration and public project documentation, subject to development and verification.'],
-    website:'',listingType:'developer-test',sourceLabel:'Developer-authorized test entry'
+    website:'https://light-of-hope.net/',listingType:'developer-test',sourceLabel:'Developer-authorized test entry'
   },
   {
     discovery:['gaming','social'],aliases:['PwnZ.live'],topics:['gaming creator','gaming platform','game creator','game development','gaming emulator','gaming code','tournaments','game hosting'],
@@ -56,11 +56,17 @@ export const projects = [
   },
   {
     id:'lightvault',networkId:'lightchain',name:'LightVault',categoryIds:['wallets','infrastructure'],
-    summary:'Non-custodial wallet experience being developed for the Light of Hope ecosystem.',
-    description:'LightVault is the non-custodial wallet project associated with Light of Hope. This developer-authorized test entry is not an official Lightchain Hub listing or endorsement. Check current availability and verified network support.',
-    status:'Developer-authorized test entry · not an official Hub listing',available:['Public wallet project information.'],
-    planned:['Lightchain network support and additional wallet functionality, subject to implementation and verification.'],
-    website:'',listingType:'developer-test',sourceLabel:'Developer-authorized test entry'
+    aliases:['Light Vault'],topics:['wallet balances','token balances','see my tokens','wallet assets','connected wallet','read browser wallet'],
+    summary:'Read-only, non-custodial wallet dashboard within the Light of Hope ecosystem.',
+    description:'The December 24, 2026 Light of Hope production release includes LightVault. It reads a connected wallet’s native balance and supported token balances on the selected chain. Keys stay in the external wallet. This developer-authorized Guide entry is not an official Lightchain Hub listing.',
+    status:'Developer-authorized entry · production UI confirmed · not a Hub listing',
+    deployment:'Light of Hope production UI · read-only; network/token availability varies',
+    reviewedAt:'24 Dec 2026',
+    available:['Read a browser wallet or pair using WalletConnect when configured. Show native ETH, CRO, or LCAI on the selected supported chain (Ethereum, Cronos, Lightchain Mainnet or Testnet).','Show USDC on Ethereum and LOH on Cronos for the selected wallet network. Open public wallet or contract addresses in the matching explorer.','The Light Guide wallet independently reads the same connected EVM address on supported networks without switching chains.'],
+    planned:['HOPE, EDEN and PWNZ contracts remain unverified or undeployed on Lightchain; balances cannot be displayed until approved contracts are registered. Transfers, staking, on-chain donations and shared cross-platform wallet sessions remain closed or unconfirmed.'],
+    website:'https://light-of-hope.net/#/wallet',documentation:'https://light-of-hope.net/#/faq',
+    sourceUrl:'https://light-of-hope.net/#/wallet',
+    listingType:'developer-test',sourceLabel:'Light of Hope production review · 24 Dec 2026'
   },
   {
     id:'loh-pantry',networkId:'lightchain',name:'Light of Hope Pantry',categoryIds:['food','impact','communities'],
