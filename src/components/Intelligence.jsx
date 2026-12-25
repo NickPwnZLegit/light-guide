@@ -21,7 +21,7 @@ export function Evidence({records,onOpen,replies=[]}) {
   </article>)}{replies.map((r,i)=><article key={r.id}>
     <strong>[{records.length+i+1}] {r.name} · {r.role==='administrator'?'Administrator answer':'Developer reply'}</strong>
     <small>{r.date.slice(0,10)} · UTC</small><p>{r.excerpt}</p>{r.source&&<a href={r.source} target="_blank" rel="noreferrer">Reviewed public source ↗</a>}
-    <button onClick={()=>{location.hash='project/'+r.project;requestAnimationFrame(()=>document.querySelector('.ask-devs:not(.dev-inbox)')?.scrollIntoView())}}>View project discussion →</button>
+    <button onClick={()=>{location.hash='project/'+r.project+'/qa';requestAnimationFrame(()=>document.querySelector('.ask-devs:not(.dev-inbox)')?.scrollIntoView())}}>View project discussion →</button>
   </article>)}</div>;
 }
 
@@ -30,10 +30,10 @@ export default function Intelligence({onOpen}) {
   return <section className="intel">
     <div className="sky">
       <div className="orbits" aria-hidden="true"><i/><i/><i/><b>✦</b></div>
-      <span className="eyebrow">LIGHT GUIDE &nbsp; / &nbsp; V7</span>
+      <span className="eyebrow">LIGHT GUIDE &nbsp; / &nbsp; V8</span>
       <h1>Welcome to<br/><em>Lightchain</em></h1>
       <p>Discover your first app, earn a badge, or ask Lightchain Intelligence where to start.</p>
-      <a href="#ask-guide">Ask the Guide <ArrowUpRight size={17}/></a><a href="#categories">Browse directory</a><a href="#academy">Start learning</a><a href="#learning">Knowledge Centre</a><a href="#demo">Try the demo</a>
+      <a href="#ask-guide">Ask the Guide <ArrowUpRight size={17}/></a><a href="#categories">Browse directory</a><a href="#academy">Start learning</a><a href="#learning">Knowledge Centre</a><a href="#finance">Light Finance</a>
     </div>
     <div className="paths" id="learn">{paths.map(([Icon,name],i)=><button key={name} aria-pressed={path===i} onClick={()=>setPath(i)}><Icon size={19}/>{name}</button>)}</div>
     <div className="steps"><p>{paths[path][2]}</p>{paths[path][3].map((id,i)=>{

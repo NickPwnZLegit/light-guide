@@ -1,15 +1,21 @@
+import {recipient} from '../lib/donations.js'
+import {closed} from '../lib/checkout.js';
 import {authorize,questionWallet,originFor} from '../lib/guide.js';
 import * as blob from '@vercel/blob';
 import {progress} from '../lib/badges.js';
-import {recordQuestion} from '../lib/journey.js';
+import {recordQuestion,projectPublic} from '../lib/journey.js';
 import { knowledge } from '../lib/knowledge.js';
-import { questions, resolveEvidence } from '../lib/questions.js';
+import { questions, resolveEvidence, publicSearch } from '../lib/questions.js';
 
 export default async function handler(req,res) {
   res.setHeader('Cache-Control','no-store');
   if (!['GET','POST'].includes(req.method)) return res.status(405).end();
   try {
     const input=req.method==='GET'?{project:req.query.project,action:'list'}:req.body;
+    if(input?.action==='project-public')return res.status(200).json(await projectPublic(input.project,blob));
+    if(input?.action==='public-search')return res.status(200).json(await publicSearch(input.text,blob));
+    if(input?.action==='donation-status')return res.status(200).json({...closed,recipient:recipient(input.project)});
+    if(['donate','prepare','submit','checkout','settle','swap','stake','withdraw'].includes(input?.action))return res.status(423).json({...closed,error:closed.reason});
     if(['knowledge-search','knowledge-evaluate'].includes(input?.action)) {
       const evaluation=input.action==='knowledge-evaluate';if(evaluation&&!authorize(req,res))return;
       const wallet=questionWallet(req);
@@ -18,7 +24,7 @@ export default async function handler(req,res) {
       if(typeof text!=='string'||!text.trim()||text.length>4000)
         return res.status(400).json({error:'Enter a question up to 4,000 characters.'});
       const result=await resolveEvidence(text,project,blob);
-      if(!evaluation&&!result.unsupported&&result.records.length)await Promise.all([recordQuestion(blob,wallet,text).catch(()=>{}),progress(blob,wallet,text,result.records[0]?.id||project).catch(()=>{})]);
+      if(!evaluation&&!result.records[0]?.route?.startsWith('#finance')&&!result.unsupported&&result.records.length)await Promise.all([recordQuestion(blob,wallet,text).catch(()=>{}),progress(blob,wallet,text,result.records[0]?.id||project).catch(()=>{})]);
       return res.status(200).json(result);
     }
     const knowledgeAction=['knowledge-list','knowledge-save'].includes(input?.action);
@@ -28,7 +34,7 @@ export default async function handler(req,res) {
     if(knowledgeAction)return res.status(200).json(await knowledge(input,blob,admin));
     const origin=input?.action==='reply'?originFor(req):null;
     if(input?.action==='reply'&&!origin)return res.status(403).json({error:'Open the Guide on its verified domain and sign again.'});
-    return res.status(200).json(await questions(input,blob,origin?{...process.env,GUIDE_AI_ORIGIN:origin}:process.env,undefined,admin));
+    return res.status(200).json(await questions(input,blob,origin?{...process.env,GUIDE_AI_ORIGIN:origin}:{...process.env,GUIDE_QUESTIONS_ENABLED:'false'},undefined,admin));
   } catch (error) {
     return res.status(error.publicStatus || 503).json({error:error.publicStatus ? error.message :
       'Could not update the discussion. Refresh and retry without paying again.'});
