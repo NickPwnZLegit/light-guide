@@ -56,7 +56,7 @@ function Space({page,project,token,openWallet,connection,staff}){
  {studio&&<h1>Developer studio</h1>}
  {project&&!me&&<p>Save {name(project)} and follow developer updates with your wallet.</p>}
  {gate}
- {academy&&<div className="lg-courses"><article><h3>Intelligence tutor</h3><p>{me?.needsPractice?.length?'Revisit '+courses.filter(c=>me.needsPractice.includes(c.id)).map(c=>c.title).join(', ')+'. Try another explanation before retrying.':me&&next?'Recommended next: '+next.title:'Choose your preferred level of explanation.'}</p><label>Explanation level <select value={depth} onChange={e=>setDepth(Number(e.target.value))}><option value={0}>Beginner</option><option value={1}>Intermediate</option><option value={2}>Advanced</option></select></label></article>{courses.map((c,i)=><details key={c.id} open={next?.id===c.id||notice.startsWith(c.badge)}>
+ {academy&&<div className="lg-courses"><article><h3>Intelligence tutor</h3><p>{me?.needsPractice?.length?'Revisit '+courses.filter(c=>me.needsPractice.includes(c.id)).map(c=>c.title).join(', ')+'. Try another explanation before retrying.':me&&next?'Recommended next: '+next.title:'Choose your preferred level of explanation.'}</p><label>Explanation level <select value={depth} onChange={e=>setDepth(Number(e.target.value))}><option value={0}>Beginner</option><option value={1}>Intermediate</option><option value={2}>Advanced</option></select></label></article>{courses.map((c,i)=><details key={c.id} open={(location.hash.split('/')[1]||next?.id)===c.id||notice.startsWith(c.badge)}>
  <summary>{done(c.id)?'✓':String(i+1).padStart(2,'0')} · {c.title}</summary>
  <p>{c.lesson}</p><p>{explanations[c.id][depth]}</p><small>TRY IT</small><p>{c.exercise}</p>{c.id==='inference'?<a href="#demo">See demo →</a>:link(c.project)}
  {done(c.id)?<article className="lg-cert"><small>LIGHT GUIDE · CERTIFICATE OF COMPLETION</small><h2>{c.badge}</h2>{me.name} · {done(c.id).date} · 75 XP<p>Completed {c.title}</p><button onClick={e=>{const el=e.currentTarget.closest('article');el.classList.add('printing');window.print();el.classList.remove('printing')}}>Print / Save PDF</button></article>:<><h3>{c.prompt}</h3>{c.options.map((o,choice)=><button key={o} disabled={!me||busy} onClick={()=>save('course',{id:c.id,choice},d=>d.certificates.some(x=>x.id===c.id)?c.badge+' earned! +75 XP':'Review the lesson and try again.')}>{o}</button>)}{!me&&gate}</>}
@@ -65,7 +65,7 @@ function Space({page,project,token,openWallet,connection,staff}){
  <button disabled={busy} aria-pressed={me.favorites.includes(project)} onClick={()=>pref('favorites',!me.favorites.includes(project))}>{me.favorites.includes(project)?'★ Saved':'☆ Save project'}</button>
  <button disabled={busy} aria-pressed={me.following.includes(project)} onClick={()=>pref('following',!me.following.includes(project))}>{me.following.includes(project)?'✓ Following':'Follow updates'}</button>
  <button disabled={busy} onClick={()=>save('explore',{project},d=>'Weekly check-ins · '+d.season[0].count+' distinct projects')}>Weekly check-in</button>
- {entries.length>0&&<details><summary>Latest from {name(project)}</summary>{feed(entries.slice(0,5))}</details>}</>}
+ {entries.length>0&&<details open><summary>Latest from {name(project)}</summary>{feed(entries.slice(0,5))}</details>}</>}
  {me&&home&&<>
  <small>LEVEL {me.level} · {me.xp} XP · {me.streak} DAY STREAK</small><h2>Welcome back, {me.name}</h2>
  <div className="lg-grid"><article><small>YOUR NEXT STEP</small><h3>{next?.title||quest?.title||'Explore another project'}</h3>
@@ -84,7 +84,7 @@ function Space({page,project,token,openWallet,connection,staff}){
  {studio&&!staff&&<p>Verified Guide administrators only.</p>}
  {studio&&staff&&<><select aria-label="Project" value={target} onChange={e=>pick(e.target.value)}>{projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select>
  {stream?.stats.filter(s=>s.project===target).map(s=><p key={target}>{s.followers} followers · {s.explored} explorers · {s.answers} answers {stream.more&&'· First 100 passports scanned'}</p>)}
- <a href={'#project/'+target}>Answers & knowledge →</a><a href="#journey/manage">Create a project quest →</a>
+ <a href={'#project/'+target+'/qa'}>Answers & knowledge →</a><a href="#journey/manage">Create a project quest →</a>
  <form key={target} onSubmit={async e=>{e.preventDefault();const form=e.currentTarget;if(await save('announce',{project:target,...Object.fromEntries(new FormData(form))},'Update published.'))form.reset()}}>
  <select name="kind" aria-label="Type"><option>Update</option><option>Milestone</option><option>Coming soon</option></select>
  <textarea required name="text" aria-label="Announcement" maxLength={600} placeholder="What’s new for this project?"/><button disabled={busy}>Publish to feed</button></form>{feed(entries,'No project updates yet.')}</>}

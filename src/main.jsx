@@ -7,3 +7,5 @@ import './styles/global.css';
 createRoot(document.getElementById('root')).render(
   <React.StrictMode><WalletProvider><App /></WalletProvider></React.StrictMode>
 );
+
+import './styles/v8.css';

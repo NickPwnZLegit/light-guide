@@ -5,9 +5,10 @@ import React, { useEffect, useRef, useState } from 'react';
 import { signIn } from './guideWallet';
 import { Evidence } from './Intelligence';
 import { retrieve, explain, comparisonAnswer } from '../data/evidence';
+import {reference} from '../data/context';
 import { Bot, Send, RefreshCw } from 'lucide-react';
 
-export default function AskGuide({project,onOpen}) {
+export default function AskGuide({project,onOpen,context}) {
   const {data:progress,sync}=useBadges();
   const [useAI,setUseAI] = useState(false);
   const [models, setModels] = useState([]);
@@ -73,7 +74,7 @@ export default function AskGuide({project,onOpen}) {
 
   async function sendMessage(event) {
     event.preventDefault();
-    const text = draft.trim();
+    const text = draft.trim() && (context?context+' — ':'')+draft.trim();
     if (!connection){openWallet();return;}
     if (!text || loading || (useAI && (!model || !session || status!=='ready' || (quota?.remaining===0 && quota.day===new Date().toISOString().slice(0,10))))) return;
     const currentVersion=version.current;
@@ -140,12 +141,12 @@ export default function AskGuide({project,onOpen}) {
     }
   }
 
-  return <section id="ask-guide" className="ask-guide-section">
+  return <section id={context!==undefined?"ask-context":"ask-guide"} className="ask-guide-section">
     <div className="ask-guide-heading">
       <div><span className="eyebrow">LIGHTCHAIN INTELLIGENCE</span><h2>Ask <em>{project ? 'about '+project.name : 'the Guide'}</em></h2><p>Connect your wallet to ask free directory questions. Advanced AI is administrator-only.</p></div>
       <span className="ai-mark"><Bot size={25}/></span>
     </div>
-    <div className="ask-guide-panel">
+    {context&&<p>Asking about {reference(context)?.name||context}</p>}<div className="ask-guide-panel">
       <div className="guide-choice">
         <button onClick={openWallet}>{connection?'Wallet · '+connection.address.slice(-4):'Connect wallet'}</button>
         {session ? <>
@@ -165,7 +166,7 @@ export default function AskGuide({project,onOpen}) {
       </div>}
       <div className="guide-choice">
         {session && <label><input type="checkbox" checked={useAI} disabled={!model || loading} onChange={e=>setUseAI(e.target.checked)}/> Use Lightchain AI · sends text to the Mainnet API and counts topics for Guide suggestions</label>}
-        {(project?['What does this project do?', 'What is planned?']:['What is the difference between Lightchain Mainnet and Testnet?','Gaming communities','How do I submit?','What is LightVault?','Explore the DEX scanner']).map(q=><button key={q} disabled={!connection} onClick={()=>setDraft(q)}>{q}</button>)}
+        {(context?.startsWith('Light Finance')?['How does this work?','What fees apply?','What is locked?']:context?['Explain this lesson','What can I practice?']:project?['What does this project do?', 'What is planned?']:['What is the difference between Lightchain Mainnet and Testnet?','Gaming communities','How do I submit?','What is LightVault?','Explore the DEX scanner']).map(q=><button key={q} disabled={!connection} onClick={()=>setDraft(q)}>{q}</button>)}
       </div>
       <BadgePrompt open={()=>openWallet('badges')}/>
       <div className="ask-guide-messages"  aria-live="polite">

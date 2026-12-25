@@ -1,0 +1,24 @@
+.app-shell{overflow:clip;padding-left:146px}.app-shell:has(.mini8){padding-left:68px}
+.topbar.top8{padding-inline:clamp(12px,3vw,52px);background:#0c0f20f5;z-index:21}
+.actions8,.actions8 a,.rail8 a,.rail8 button,.actions8 button,.tabs8,.financeBar,.lock8,.tour8,.line8,.dialog8 header,.pins8>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.actions8 a,.actions8 button,.dialog8 header button,.rail8 button,.rail8 a,.float8,.tour8 button{justify-content:center;min-width:44px;min-height:44px;color:#d4d9f2;background:transparent;border:none;border-radius:12px;cursor:pointer}
+.actions8 svg,.rail8 svg{width:20px;height:20px}
+.rail8{position:fixed;inset:0 auto 0 0;width:146px;background:#0f1122;border-right:1px solid #ffffff19;padding:15px 8px;z-index:23}
+.rail8 a,.rail8 button{justify-content:flex-start;padding:10px;font-size:14px;margin-bottom:8px}
+.rail8.mini8{width:68px}.mini8 span{display:none}
+.rail8 a[aria-current],.tabs8 a[aria-current],.finance nav a[aria-current],.rail8 a:hover,.actions8 button:hover{background:#223946;color:#a0fae4}
+.float8{position:fixed;right:20px;bottom:22px;background:linear-gradient(135deg,#b79efa,#78f5df);color:#151635;border-radius:50%;width:50px;height:50px;z-index:18;box-shadow:0 6px 24px #05061380}
+.dialog8{background:#101428;color:#edf1ff;border:1px solid #494f72;border-radius:22px;width:min(680px,94vw);padding:0;max-height:88dvh}
+.dialog8::backdrop{background:#030519b8}.dialog8>div{padding:18px}.dialog8 header,.line8,.financeBar{justify-content:space-between}.dialog8 header h2{margin:0}.dialog8 header button{display:grid;place-items:center}
+.links8 a,.tabs8 a,.pins8 a,.pins8 summary,.tour8 button{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;background:#1d233e;border:1px solid #414564;border-radius:13px;cursor:pointer;color:#c6f4f2;font-size:14px}
+.links8 a{display:flex;margin-top:8px;overflow-wrap:anywhere}.pins8,.tabs8,.tour8{margin:16px 0}.pins8 details{margin:10px 0}.pins8 label{padding:12px;display:inline-flex;gap:8px}.tour8{background:#182037;padding:12px;border-radius:16px;color:#d7dcf9}.tour8 span{flex:1;min-width:160px}
+.tabs8 a{text-transform:capitalize}.finance nav a:first-child:not([aria-current]){background:#282947;color:#edeaff}.finance input[type=text],.links8 input{display:block;background:#0b1020;border:1px solid #535c87;border-radius:12px;min-height:48px;color:white;width:100%;padding:12px;margin:8px 0;font-size:16px}.finance select{display:block;width:100%}.line8{padding:12px 0;border-top:1px solid #ffffff20}.finance .lock8{color:#ffdb9e;font-size:14px}.finance article{overflow-wrap:anywhere}.dialog8 .ask-guide-section{margin:10px 0;padding:0;width:100%}
+:focus-visible{outline:3px solid #88eddb;outline-offset:3px}
+@media(max-width:960px){
+.app-shell,.app-shell:has(.mini8){padding-left:0;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.rail8,.rail8.mini8{display:flex;inset:auto 0 0;width:100%;border:0;border-top:1px solid #44465d;padding:5px 3px calc(5px + env(safe-area-inset-bottom));background:#101426fa}
+.rail8 button{display:none}.rail8 a{flex:1;min-width:0;font-size:clamp(10px,2.8vw,13px);flex-direction:column;justify-content:center;gap:4px;padding:6px 0;margin:0}.mini8 span{display:block}.float8{bottom:calc(78px + env(safe-area-inset-bottom));right:14px}
+.actions8{gap:0;flex-wrap:nowrap}.actions8 a span{display:none}.topbar.top8{padding:0 7px}.topbar.top8 .brand{gap:4px}.topbar.top8 .site-wallet{max-width:100px;overflow:hidden;white-space:nowrap}.actions8 svg{width:18px}
+}
+@media(max-width:420px){.topbar.top8 .brand>span:last-child{display:none}.topbar.top8 .site-wallet{max-width:88px}.topbar.top8 .brand{flex-shrink:0}.topbar.top8 .brand-mark{width:26px}.financeBar{gap:0}.dialog8>div{padding:12px}}
+@media(max-width:960px){.float8{display:none}.rail8 a:nth-child(4) svg{color:#85f4dd}.rail8 a:nth-child(4){flex-grow:1.25}}
