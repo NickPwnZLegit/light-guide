@@ -2,7 +2,7 @@ import { projects } from './projects.js';
 import { categories } from './categories.js';
 
 // Date of the Guide snapshot, not a live check of external services.
-export const snapshot = '21 Dec 2026';
+export const snapshot = '25 Dec 2026';
 const info = [
   { name:'Lightchain networks', summary:'Mainnet (9200) is the production network. Native LCAI has real value and pays transaction fees. Testnet (8200) is a separate development network. Its free faucet LCAI pays test gas, has no monetary value and cannot move to Mainnet. Each network has independent balances, contracts and transaction history. Check the wallet network and use the matching explorer.', testnetUrl:'https://docs.lightchain.ai/docs/getting-started/testnet/faucet', tags:'mainnet testnet chain id external ethereum 9200 8200', website:'https://docs.lightchain.ai/docs/getting-started/mainnet/mainnet-overview' },
   { name:'DEX Scanner', summary:'The Guide reads Lightchain Mainnet pool data. If the chain ID differs from 9200, the preview blocks the data. You cannot trade here.', tags:'dex scanner swap pools market trading', route:'#dex-scanner' },
@@ -13,6 +13,7 @@ export function network(p) {
   if (p.id === 'lcai-faucet') return 'Testnet · 8200';
   if (p.id === 'lightchain-bridge') return 'Ethereum (external) ↔ Mainnet · 9200';
   if (p.id === 'lightchain-explorer' || p.route === '#dex-scanner') return 'Mainnet · 9200';
+  if(p.deployment)return p.deployment;
   return p.id ? 'Deployment unconfirmed' : 'Guide reference';
 }
 const words = s => s.toLowerCase().match(/[a-z0-9]+/g) || [];
@@ -20,7 +21,8 @@ const skip = new Set(words('a an the and or on in to what which how do does is i
 export function retrieve(question, projectId) {
   const q = words(question).join(' ');
   const terms = [...new Set(words(q).filter(w => !skip.has(w)))];
-  const unsupported = /\b(safe|safest|audit\w*|price\w*|balance\w*|apy|apr|profit\w*|live|today|current|address\w*|scam|buy|sell|guarantee\w*)\b/.test(q);
+  const walletFeature = (projectId==='lightvault'||/\blightvault\b/.test(q)) && /\b(wallet|tokens?|balances?|assets?)\b/.test(q) && /\b(see|view|display|show|support|read|available|which|what|can)\b/.test(q) && !/\b(how much|how many|my balances?|price\w*|worth|safe\w*|audit\w*|scam|buy|sell|profit\w*|apy|apr|address\w*|guarantee\w*)\b/.test(q);
+  const unsupported = !walletFeature && /\b(safe|safest|audit\w*|price\w*|balance\w*|apy|apr|profit\w*|live|today|current|address\w*|scam|buy|sell|guarantee\w*)\b/.test(q);
   const project = projects.find(p => p.id === projectId);
   if (/\b(main ?net|9200)\b/.test(q) && /\b(test ?net|8200)\b/.test(q))
     return {unsupported,records:[info[0],...['lcai-faucet','lightchain-explorer'].map(id=>projects.find(p=>p.id===id))]};
@@ -46,6 +48,7 @@ export function explain(question,records) {
     'Example — If you receive 10 test LCAI and switch your wallet to Mainnet, those 10 tokens stay on Testnet. The same wallet address can show different balances. Check the chain ID before confirming a transaction. [1]'
   ].join('\n\n');
   if(p.id && /\b(planned|plans|roadmap|future)\b/i.test(question))return p.planned.join(' ')+' [1]';
+  if(p.id==='lightvault' && /\b(tokens?|balances?|wallet|assets?)\b/i.test(question))return p.available.join(' ')+' '+p.planned.join(' ')+' [1]';
   if(p.id && /\b(available|features)\b/i.test(question))return p.available.join(' ')+' [1]';
   return (p.description||p.summary)+' [1]';
 }

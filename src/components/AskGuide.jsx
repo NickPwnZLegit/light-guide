@@ -69,7 +69,7 @@ export default function AskGuide({project,onOpen,context}) {
     if(!answer)return;
     panel.scrollTop+=answer.getBoundingClientRect().top-panel.getBoundingClientRect().top-12;
     if(panel.getBoundingClientRect().top<65 || panel.getBoundingClientRect().bottom>innerHeight)
-      panel.scrollIntoView({block:'start'});
+      panel.scrollIntoView({block:'nearest'});
   },[messages,loading]);
 
   async function sendMessage(event) {
@@ -104,7 +104,7 @@ export default function AskGuide({project,onOpen,context}) {
         if(!records.length||data.unsupported){reply('Unknown from these sources. The Guide cannot verify live claims or assess safety.');return;}
         const sources=data.replies||[];
         const notes=sources.map((r,i)=>r.name+' · '+(r.role==='administrator'?'Administrator':'Developer')+' statement ('+r.date.slice(0,10)+') ['+(records.length+i+1)+']: '+r.excerpt);
-        sync(text,records[0]?.id||project?.id);reply(data.comparison?comparisonAnswer(records)+(notes.length?'\n\nContributor statements:\n'+notes.join('\n\n'):'')+(data.statusUnverified?'\n\nCurrent deployment and launch dates are unknown from these sources.':''):sources.length?notes.join('\n\n')+'\n\nContributor statements are not independently verified.':explain(text,records),false,sources);
+        sync(text,records[0]?.id||project?.id);reply(data.comparison?comparisonAnswer(records)+(notes.length?'\n\nContributor statements:\n'+notes.join('\n\n'):'')+(data.statusUnverified?'\n\nCurrent deployment and launch dates are unknown from these sources.':''):sources.length?(records[0]?.id==='lightvault'?explain(text,records)+'\n\n':'')+notes.join('\n\n')+'\n\nContributor statements are not independently verified.':explain(text,records),false,sources);
       }catch(err){
         if(currentVersion===version.current){setMessages(messages);setDraft(text);setError(err.message||'Connect and verify your wallet to continue.');}
       }finally{if(currentVersion===version.current)setLoading(false);}
@@ -130,7 +130,7 @@ export default function AskGuide({project,onOpen,context}) {
       }
       records=data.records||[];alternatives=data.alternatives||[];
       if(!data.unsupported && records.length && data.answer && !data.answer.startsWith('Unknown from'))sync(text,records[0]?.id||project?.id);
-      reply(data.answer,true,data.developerSources,data.lightchain ? {...data.lightchain,input:text,project:project?.id||null,answer:data.answer,sources:[...(data.sources||[]),...(data.developerSources||[]).map(r=>r.name+" · "+(r.role||"developer")+" answer "+r.date)],received:new Date().toISOString()} : null);
+      reply(data.answer,true,data.developerSources,data.lightchain ? {...data.lightchain,input:text,project:project?.id||null,answer:data.answer,sources:[...(data.sources||[]),...(data.developerSources||[]).map(r=>r.name+" · "+(r.role==="website"?"public website excerpt":(r.role||"developer")+" answer")+" "+r.date)],received:new Date().toISOString()} : null);
     } catch (err) {
       if (currentVersion!==version.current) return;
       reply("AI unavailable. Here are the directory records.");

@@ -22,10 +22,11 @@ export default function AskDevs({project}) {
   const [shareBadges,setShareBadges]=useState(false),[sharePassport,setSharePassport]=useState(false);
   const [board,setBoard]=useState(null);
   const [search,setSearch]=useState(''),[filter,setFilter]=useState('all');
-  const [compose,setCompose]=useState(false),[answering,setAnswering]=useState(null),[learning,setLearning]=useState({});
+  const [compose,setCompose]=useState(true),[answering,setAnswering]=useState(null),[learning,setLearning]=useState({});
   const {connection,openWallet,disconnect,session,setSession}=useWallet();
   const admin=!!session && connection?.address===session.address;
   const requestId=useRef(null);
+  const composer=useRef(null);
   const [draft,setDraft]=useState('');
   const [responses,setResponses]=useState({});
   const [busy,setBusy]=useState(false);
@@ -118,11 +119,11 @@ export default function AskDevs({project}) {
     <p>Browse public questions and answers. Developer and administrator replies are free.</p>
     {admin&&<span className="qa-chip qa-answered">Verified administrator</span>}
     <div className="qa-toolbar">
-      <button className="qa-primary" aria-expanded={compose} onClick={()=>setCompose(v=>!v)}>{compose?'Close question form':'+ Ask a question'}</button>
+      <button className="qa-primary" aria-expanded={compose} onClick={()=>{setCompose(v=>!v);if(!compose)requestAnimationFrame(()=>composer.current?.scrollIntoView({block:"nearest"}))}}>{compose?'Close question form':'+ Ask a question'}</button>
       <button onClick={openWallet}>{connection?connection.address.slice(0,6)+'…'+connection.address.slice(-4):'Connect wallet'}</button>
       {connection&&!admin&&<button disabled={busy} onClick={()=>run(async()=>{const auth=await signIn(connection);await checkWallet();setSession(auth)})}>Sign in as admin</button>}
     </div>
-    {compose&&<section className="qa-compose" aria-label="Submit a question">
+    {compose&&<section className="qa-compose" ref={composer} aria-label="Submit a question">
       <h5>New public question</h5>
       <small>{admin?'Verified admin · No question fee.':board?.enabled?fee+' LCAI per question plus gas.':'Paid questions are paused. No payment will be requested.'}</small>
       <label className="qa-field">Your question<textarea rows={3} maxLength={16000}
@@ -142,7 +143,7 @@ export default function AskDevs({project}) {
         {[['all','All',threads.length],['answered','Answered',answered],['unanswered','Unanswered',threads.length-answered]].map(([id,title,n])=><button key={id} aria-pressed={filter===id} onClick={()=>setFilter(id)}>{title} <span>{n}</span></button>)}
       </div>
       {!board&&<p>{busy?'Loading discussion…':'Discussion unavailable. Refresh to try again.'}</p>}
-      {board&&!visible.length&&<p>{threads.length?'No matching questions. Try another search or filter.':'No questions yet. Start the discussion.'}</p>}
+      {board&&!visible.length&&<p>{threads.length?'No matching questions. Try another search or filter.':'No questions yet. Start the discussion above.'}</p>}
       <div className="qa-threads">
       {visible.map(row=><article className="qa-thread" key={row.id}>
         <div className="qa-thread-meta"><span className={'qa-chip '+(row.reply?'qa-answered':'qa-waiting')}>{row.reply?'Answered':'Awaiting answer'}</span><small>{row.adminPost?'Admin question':'Community question'} · {stamp(row.created)}</small></div>

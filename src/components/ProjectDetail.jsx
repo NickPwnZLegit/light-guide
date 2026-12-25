@@ -5,14 +5,14 @@ import { ArrowLeft, ExternalLink, BookOpen, Compass } from 'lucide-react';
 
 export default function ProjectDetail({ project, section, network, categories, onBack }) {
   const [data,set]=useState(null)
-  const tab=['updates','knowledge','quests'].includes(section)?section:section==='qa'?'qa':'overview'
+  const tab=['updates','knowledge','quests','intelligence'].includes(section)?section:section==='qa'?'qa':'overview'
   useEffect(()=>{if(['knowledge','quests','updates'].includes(tab))fetch('/api/questions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'project-public',project:project.id})}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(set).catch(()=>set({error:true}))},[tab,project])
   if (!project) return null;
   const projectCategories = categories.filter(c => project.categoryIds.includes(c.id));
   return <section className="detail-view">
     <button className="back-link" onClick={onBack}><ArrowLeft size={16}/> Back to discovery</button>
     <div className="detail-hero"><span className="eyebrow">{network?.name || 'Network project'}</span><h1>{project.name}</h1><p className="lead">{project.summary}</p><span className="status">{project.status}</span></div>
-    <nav className="tabs8">{['overview','updates','qa','knowledge','quests'].map(t=><a key={t} aria-current={t===tab?'page':undefined} href={'#project/'+project.id+'/'+t}>{t==='qa'?'Q&A':t}</a>)}<a href={'#finance/give/'+project.id}>Support project</a></nav>
+    <nav className="tabs8">{['overview','updates','qa','intelligence','knowledge','quests'].map(t=><a key={t} aria-current={t===tab?'page':undefined} href={'#project/'+project.id+'/'+t}>{t==='qa'?'Ask the Devs':t==='intelligence'?'Ask AI':t}</a>)}<a href={'#finance/give/'+project.id}>Support project</a></nav>
     {tab==='updates'&&<Hub page="project" project={project.id}/>}
     {['updates','knowledge','quests'].includes(tab)&&<section className="lg6">{!data?'Loading…':data.error?'Unable to load project records.':data[tab].length?data[tab].map((r,i)=><article key={i}><h3>{r.title}</h3><p>{r.text}</p>{tab==='quests'&&<a href="#journey">Open quests</a>}</article>):'No '+tab+' published yet.'}</section>}
     {tab==='qa'&&<AskDevs key={project.id} project={project.id}/>}
@@ -23,7 +23,7 @@ export default function ProjectDetail({ project, section, network, categories, o
         <h2><Compass size={19}/> Development direction</h2><ul>{project.planned.map(x => <li key={x}>{x}</li>)}</ul>
         <h2>Explore categories</h2><div className="chips">{projectCategories.map(c => <span className="chip" key={c.id}>{c.name}</span>)}</div>
       </article>
-      <aside className="panel link-panel"><h3>Continue exploring</h3><a className="secondary-link" href="#ask-project" onClick={e=>{e.preventDefault();document.getElementById("ask-guide")?.scrollIntoView()}}>Ask the AI Guide ↓</a><p>{project.website ? 'Visit the project for the latest information.' : 'This preview entry has no external project link.'}</p>
+      <aside className="panel link-panel"><h3>Continue exploring</h3><a className="secondary-link" href={'#project/'+project.id+'/intelligence'}>Ask the AI Guide →</a><p>{project.website ? 'Visit the project for the latest information.' : 'This preview entry has no external project link.'}</p>
         {project.website && <a className="primary-link" href={project.website} target="_blank" rel="noreferrer">{project.websiteLabel || 'Visit project'} <ExternalLink size={16}/></a>}
         {project.documentation && <a className="secondary-link" href={project.documentation} target="_blank" rel="noreferrer">Official documentation <ExternalLink size={15}/></a>}
         <a className="secondary-link" href={'#project/'+project.id+'/qa'}>Ask the Devs →</a>
