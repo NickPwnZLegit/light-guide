@@ -23,7 +23,7 @@ export default function ProjectDetail({ project, section, network, categories, o
         <h2><Compass size={19}/> Development direction</h2><ul>{project.planned.map(x => <li key={x}>{x}</li>)}</ul>
         <h2>Explore categories</h2><div className="chips">{projectCategories.map(c => <span className="chip" key={c.id}>{c.name}</span>)}</div>
       </article>
-      <aside className="panel link-panel"><h3>Continue exploring</h3><a className="secondary-link" href={'#project/'+project.id+'/intelligence'}>Ask the AI Guide →</a><p>{project.website ? 'Visit the project for the latest information.' : 'This preview entry has no external project link.'}</p>
+      <aside className="panel link-panel"><h3>Continue exploring</h3>{project.id==="lightvault"&&<a className="primary-link" href="#lightvault">Open LightVault in Light Guide</a>}<a className="secondary-link" href={'#project/'+project.id+'/intelligence'}>Ask the AI Guide →</a><p>{project.website ? 'Visit the project for the latest information.' : 'This preview entry has no external project link.'}</p>
         {project.website && <a className="primary-link" href={project.website} target="_blank" rel="noreferrer">{project.websiteLabel || 'Visit project'} <ExternalLink size={16}/></a>}
         {project.documentation && <a className="secondary-link" href={project.documentation} target="_blank" rel="noreferrer">Official documentation <ExternalLink size={15}/></a>}
         <a className="secondary-link" href={'#project/'+project.id+'/qa'}>Ask the Devs →</a>
