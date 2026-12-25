@@ -1,5 +1,6 @@
 import Navigation,{Admin,Shortcuts} from './components/Navigation';
 import Finance from './components/Finance';
+import LightVault from './components/LightVault';
 import {useWallet} from './components/WalletContext';
 import Journey from './components/Journey';
 import GuideDemo from './components/GuideDemo';
@@ -107,7 +108,7 @@ export default function App() {
       setSelectedProject(target==='project' ? projects.find(p=>p.id===id) : null);
       setSelectedCategory(target==='category' ? categories.find(c=>c.id===id) : null);
       setPublicId(target==='passport'?id:null);
-      setActivePage(({admin:'admin',finance:'finance',learning:'learning',academy:'academy',activity:'activity',studio:'studio',journey:'journey',passport:'journey',demo:'demo','dex-scanner':'scanner','submit-project':'submit','review-queue':'review'})[target] || 'home');
+      setActivePage(({admin:'admin',lightvault:'lightvault',finance:'finance',learning:'learning',academy:'academy',activity:'activity',studio:'studio',journey:'journey',passport:'journey',demo:'demo','dex-scanner':'scanner','submit-project':'submit','review-queue':'review'})[target] || 'home');
       if(target!=='project') setQuery('');
       requestAnimationFrame(()=>requestAnimationFrame(()=>{
         const section = document.getElementById(target);
@@ -121,7 +122,7 @@ export default function App() {
 
   return <div className="app-shell">
     <Navigation path={path} project={selectedProject} onOpen={openProject} goHome={goHome}/>
-    {activePage==='finance'?<main className="page-wrap"><Finance key={path+connection?.address} view={path.split('/')[1]}/></main>:activePage==='admin'?<main className="page-wrap"><Admin/></main>:activePage==='learning'?<main className="page-wrap"><Learning/></main>:['academy','activity','studio'].includes(activePage)?<main className="page-wrap"><Hub key={path} page={activePage}/></main>:activePage === 'journey' ? <Journey key={location.hash} publicId={publicId} onOpen={openProject}/> : activePage === 'demo' ? <GuideDemo onOpen={openProject}/> : activePage === 'scanner' ? <main className="page-wrap standalone-page"><DexScanner/></main> : activePage === 'submit' ? <main className="page-wrap standalone-page"><ProjectSubmission categories={categories}/></main> : activePage === 'review' ? <main className="page-wrap standalone-page"><ReviewerPortal/></main> : selectedProject ? <main className="page-wrap"><ProjectDetail key={path} section={path.split('/')[2]} project={selectedProject} network={networkById(selectedProject.networkId)} categories={categories} onBack={()=>location.hash="categories"}/>{(!path.split("/")[2] || path.split("/")[2]==="overview" || path.split("/")[2]==="intelligence")&&<AskGuide key={selectedProject.id} project={selectedProject} onOpen={openProject}/>}</main> :
+    {activePage==='lightvault'?<LightVault/>:activePage==='finance'?<main className="page-wrap"><Finance key={path+connection?.address} view={path.split('/')[1]}/></main>:activePage==='admin'?<main className="page-wrap"><Admin/></main>:activePage==='learning'?<main className="page-wrap"><Learning/></main>:['academy','activity','studio'].includes(activePage)?<main className="page-wrap"><Hub key={path} page={activePage}/></main>:activePage === 'journey' ? <Journey key={location.hash} publicId={publicId} onOpen={openProject}/> : activePage === 'demo' ? <GuideDemo onOpen={openProject}/> : activePage === 'scanner' ? <main className="page-wrap standalone-page"><DexScanner/></main> : activePage === 'submit' ? <main className="page-wrap standalone-page"><ProjectSubmission categories={categories}/></main> : activePage === 'review' ? <main className="page-wrap standalone-page"><ReviewerPortal/></main> : selectedProject ? <main className="page-wrap"><ProjectDetail key={path} section={path.split('/')[2]} project={selectedProject} network={networkById(selectedProject.networkId)} categories={categories} onBack={()=>location.hash="categories"}/>{(!path.split("/")[2] || path.split("/")[2]==="overview" || path.split("/")[2]==="intelligence")&&<AskGuide key={selectedProject.id} project={selectedProject} onOpen={openProject}/>}</main> :
     selectedCategory ? <main className="page-wrap category-page">
       <button className="back-link" onClick={() => location.hash="categories"}>← All categories</button>
       <div className="category-page-heading"><span className="eyebrow">BROWSE BY INTEREST</span><h1>{selectedCategory.name}</h1><p>{selectedCategory.description}</p><span className="result-count">{categoryProjects.length} listed {categoryProjects.length === 1 ? 'project' : 'projects'}</span></div>

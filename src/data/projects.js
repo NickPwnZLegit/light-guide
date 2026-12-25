@@ -58,15 +58,15 @@ export const projects = [
     id:'lightvault',networkId:'lightchain',name:'LightVault',categoryIds:['wallets','infrastructure'],
     aliases:['Light Vault'],topics:['wallet balances','token balances','see my tokens','wallet assets','connected wallet','read browser wallet'],
     summary:'Read-only, non-custodial wallet dashboard within the Light of Hope ecosystem.',
-    description:'The December 24, 2026 Light of Hope production release includes LightVault. It reads a connected wallet’s native balance and supported token balances on the selected chain. Keys stay in the external wallet. This developer-authorized Guide entry is not an official Lightchain Hub listing.',
+    description:'LightVault is the read-only wallet viewer of Light of Hope. Light Guide includes an independent LightVault view using the same public asset catalog. Both read the connected wallet’s public address across supported networks without switching chains. Keys stay in the external wallet. The Guide connection does not create or grant access to any Light of Hope, EdenNetwork or PwnZ account. This developer-authorized entry is not an official Lightchain Hub listing.',
     status:'Developer-authorized entry · production UI confirmed · not a Hub listing',
     deployment:'Light of Hope production UI · read-only; network/token availability varies',
-    reviewedAt:'24 Dec 2026',
-    available:['Read a browser wallet or pair using WalletConnect when configured. Show native ETH, CRO, or LCAI on the selected supported chain (Ethereum, Cronos, Lightchain Mainnet or Testnet).','Show USDC on Ethereum and LOH on Cronos for the selected wallet network. Open public wallet or contract addresses in the matching explorer.','The Light Guide wallet independently reads the same connected EVM address on supported networks without switching chains.'],
-    planned:['HOPE, EDEN and PWNZ contracts remain unverified or undeployed on Lightchain; balances cannot be displayed until approved contracts are registered. Transfers, staking, on-chain donations and shared cross-platform wallet sessions remain closed or unconfirmed.'],
+    reviewedAt:'25 Dec 2026',
+    available:['Read a browser wallet or pair using WalletConnect when configured. Show native ETH, CRO, or LCAI across supported chains.','Show USDC on Ethereum and LOH on Cronos, plus Ethereum LCAI and separate testnet LCAI, from the same connected public address without switching chains. Open activity in the matching explorer.','Open LightVault inside Light Guide with a Guide-only wallet connection; no Light of Hope, EdenNetwork or PwnZ membership, identity, admin, or creator access is granted.'],
+    planned:['HOPE, EDEN and PWNZ contracts remain unverified or undeployed on Lightchain; balances cannot be displayed until approved contracts are registered. Transfers, staking and on-chain donations remain closed. Cross-platform wallet identity/session sharing is not enabled.'],
     website:'https://light-of-hope.net/#/wallet',documentation:'https://light-of-hope.net/#/faq',
     sourceUrl:'https://light-of-hope.net/#/wallet',
-    listingType:'developer-test',sourceLabel:'Light of Hope production review · 24 Dec 2026'
+    listingType:'developer-test',sourceLabel:'LightVault public asset catalog and production review · 25 Dec 2026'
   },
   {
     id:'loh-pantry',networkId:'lightchain',name:'Light of Hope Pantry',categoryIds:['food','impact','communities'],

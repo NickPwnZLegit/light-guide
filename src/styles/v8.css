@@ -24,3 +24,5 @@
 @media(max-width:960px){.float8{display:none}.rail8 a:nth-child(4) svg{color:#85f4dd}.rail8 a:nth-child(4){flex-grow:1.25}}
 
 .qa-compose,.ask-guide-form,.ask-guide-messages{scroll-margin-top:100px;scroll-margin-bottom:100px}
+
+.vault-guide{max-width:760px;margin-inline:auto}.vault-guide h1,.vault-guide h3{display:flex;align-items:center;gap:10px}.vault-guide code{overflow-wrap:anywhere}.vault-catalog{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}.vault-catalog small{display:block}.vault-guide .wallet-assets{margin-top:14px}.vault-guide .wallet-assets summary{min-height:48px}

@@ -17,12 +17,13 @@ const chains={1:'Ethereum',25:'Cronos',8200:'Lightchain Testnet',9200:'Lightchai
 
 export function WalletProvider({children}) {
   const [connection,set]=useState(null),[session,setAuth]=useState(null),[freeSession,setFreeAuth]=useState(null);
+  const [walletOpen,setWalletOpen]=useState(false);
   const [chain,setChain]=useState(null),[count,setCount]=useState(0);
   const [error,warn]=useState(''),[busy,working]=useState(false);
   const showBadges=useRef(false);
   const panel=useRef(null),generation=useRef(0),current=useRef(null);
   const openWallet=(focus)=>{
-    showBadges.current=focus==='badges';warn('');panel.current.showModal();
+    showBadges.current=focus==='badges';warn('');setWalletOpen(true);panel.current.showModal();
     if(focus==='badges'){
       const section=panel.current.querySelector('.medals');
       if(section){section.open=true;section.scrollIntoView({block:'nearest'})}
@@ -46,7 +47,7 @@ export function WalletProvider({children}) {
       current.current=next;set(next);save(key,pair?'paired':'browser');
       if(!restore){try{const signed=await signIn(next,'free');if(id===generation.current)setFreeAuth(signed)}catch{if(id===generation.current)warn('Wallet connected. Verify your wallet in Journey when ready.')}}
     }catch(e){if(!restore && id===generation.current)warn(e.message||'Connection cancelled.')}
-    finally{if(id===generation.current){working(false);if(pair&&!restore)panel.current.showModal()}}
+    finally{if(id===generation.current){working(false);if(pair&&!restore){setWalletOpen(true);panel.current.showModal()}}}
   }
   useEffect(()=>{
     const kind=read(key);
@@ -96,10 +97,10 @@ export function WalletProvider({children}) {
   return <Context.Provider value={{connection,session,setSession,freeSession,setFreeSession,openWallet,count,chain,disconnect}}>
     <BadgeProvider connection={connection} session={session} freeSession={freeSession}>
     {children}
-    {createPortal(<dialog className="wallet-sheet" ref={panel} aria-label="Wallet profile"
+    {createPortal(<dialog className="wallet-sheet" ref={panel} aria-label="Wallet profile" onClose={()=>setWalletOpen(false)}
       onClick={e=>{if(e.target===panel.current)panel.current.close()}}>
       <div className="sheet-body">
-        <header><Wallet size={20}/> My wallet <button aria-label="Close wallet" onClick={()=>panel.current.close()}><X size={19}/></button></header>
+        <header><Wallet size={20}/> Light Guide wallet <button aria-label="Close wallet" onClick={()=>panel.current.close()}><X size={19}/></button></header>
         {connection ? <>
           <Profile key={connection.address} address={connection.address}/>
           <button onClick={()=>{panel.current.close();location.hash='journey'}}>✦ My achievement passport <ChevronRight size={16}/></button>
@@ -108,12 +109,13 @@ export function WalletProvider({children}) {
           </div>
           {error && <p role="alert">{error}</p>}
           <Achievements/>
-          <WalletBalances key={connection.address} address={connection.address}/>
+          <button onClick={()=>{panel.current.close();location.hash="lightvault"}}>Open LightVault <ChevronRight size={16}/></button>
+          {walletOpen&&<WalletBalances key={connection.address} address={connection.address}/>}
           <DevInbox key={'dev'+connection.address} connection={connection} onCount={setCount}/>
           <button className="wallet-exit" onClick={disconnect}>Disconnect wallet</button>
         </> : <>
           <h2>Your Guide profile</h2>
-          <p>Connect once to see balances and use the same wallet across projects. Your address is sent to public network providers for balance checks.</p>
+          <p>Connect to Light Guide only. Your address is used for public network balance checks, not access to Light of Hope, EdenNetwork or PwnZ.</p>
           <button className="wallet-connect" disabled={busy} onClick={()=>connect(false)}>Connect browser wallet <ChevronRight size={17}/></button>
           {pairingEnabled && <button className="wallet-connect" disabled={busy} onClick={()=>connect(true)}>WalletConnect</button>}
           {error && <p role="alert">{error}</p>}
