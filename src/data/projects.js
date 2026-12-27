@@ -62,7 +62,7 @@ export const projects = [
     status:'Developer-authorized entry · production UI confirmed · not a Hub listing',
     deployment:'Light of Hope production UI · read-only; network/token availability varies',
     reviewedAt:'25 Dec 2026',
-    available:['Read a browser wallet or pair using WalletConnect when configured. Show native ETH, CRO, or LCAI across supported chains.','Show USDC on Ethereum and LOH on Cronos, plus Ethereum LCAI and separate testnet LCAI, from the same connected public address without switching chains. Open activity in the matching explorer.','Open LightVault inside Light Guide with a Guide-only wallet connection; no Light of Hope, EdenNetwork or PwnZ membership, identity, admin, or creator access is granted.'],
+    available:['Read a browser wallet or pair using WalletConnect when configured. Show native ETH or LCAI across supported chains.','Show USDC and LCAI on Ethereum and separate testnet LCAI, from the same connected public address without switching chains. Open activity in the matching explorer.','Open LightVault inside Light Guide with a Guide-only wallet connection; no Light of Hope, EdenNetwork or PwnZ membership, identity, admin, or creator access is granted.'],
     planned:['HOPE, EDEN and PWNZ contracts remain unverified or undeployed on Lightchain; balances cannot be displayed until approved contracts are registered. Transfers, staking and on-chain donations remain closed. Cross-platform wallet identity/session sharing is not enabled.'],
     website:'https://light-of-hope.net/#/wallet',documentation:'https://light-of-hope.net/#/faq',
     sourceUrl:'https://light-of-hope.net/#/wallet',

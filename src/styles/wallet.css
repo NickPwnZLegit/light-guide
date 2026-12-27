@@ -26,7 +26,6 @@ body:has(.wallet-sheet[open]){overflow:hidden}
 .coin summary{cursor:pointer;display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:9px;list-style:none;padding:9px 0;font-weight:650}
 .coin summary::-webkit-details-marker{display:none}
 .coin i{background:linear-gradient(145deg,#8058dc,#33336f);font-style:normal;width:32px;font-size:12px}
-.coin-cronos i{background:linear-gradient(150deg,#459c98,#174951)}
 .coin-usdc i,.coin-eth i{background:#3459a5}
 .coin summary b{font-size:13px;font-variant-numeric:tabular-nums;max-width:118px;overflow-wrap:anywhere}
 .coin[open] summary svg{transform:rotate(180deg)}

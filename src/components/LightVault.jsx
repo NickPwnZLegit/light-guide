@@ -10,7 +10,7 @@ export default function LightVault(){
   <section className="lg6 vault-guide">
    <span className="eyebrow">YOUR LIGHT GUIDE WALLET</span>
    <h1><Wallet size={26}/> LightVault</h1>
-   <p>See your supported tokens across Lightchain, Ethereum and Cronos in one read-only view. No chain switch needed.</p>
+   <p>See your supported tokens across Lightchain and Ethereum in one read-only view. No chain switch needed.</p>
    <article><h3><ShieldCheck size={18}/> Separate wallet access</h3><p>This wallet connection is only for Light Guide. It does not sign you into Light of Hope, EdenNetwork or PwnZ, create an ecosystem account or grant their permissions. No assets are moved.</p></article>
    {connection?<><p>Connected address</p><code>{connection.address}</code><div className="links8"><button onClick={openWallet}>Manage Guide wallet</button></div><WalletBalances key={connection.address} address={connection.address}/></>:<>
     <button onClick={openWallet}>Connect your Light Guide wallet</button>

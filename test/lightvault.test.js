@@ -10,7 +10,7 @@ test('LightVault feature questions have deployed source without personal balance
  assert.equal(r.unsupported,false);
  assert.equal(r.records[0].id,'lightvault');
  assert.equal((await resolveEvidence('What tokens are currently supported in LightVault?',undefined,db)).records[0].id,'lightvault');
- assert.match(explain(question,r.records),/USDC on Ethereum and LOH on Cronos/);
+ assert.match(explain(question,r.records),/USDC and LCAI on Ethereum/);
  assert.match(network(r.records[0]),/production UI/);
  assert.equal(r.records[0].sourceUrl,'https://light-of-hope.net/#/wallet');
  for(const q of ['How much is my balance?','Can I see my balance?','Can I safely buy tokens?','What is the current token price?'])assert.equal(retrieve(q,'lightvault').unsupported,true,q);

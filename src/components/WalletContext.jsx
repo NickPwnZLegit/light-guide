@@ -13,7 +13,7 @@ const key='guide.wallet.provider';
 function read(k){try{return localStorage.getItem(k)}catch{return null}}
 function save(k,value){try{if(value)localStorage.setItem(k,value);else localStorage.removeItem(k)}catch{}}
 const short=a=>a.slice(0,6)+'…'+a.slice(-4);
-const chains={1:'Ethereum',25:'Cronos',8200:'Lightchain Testnet',9200:'Lightchain Mainnet'};
+const chains={1:'Ethereum',8200:'Lightchain Testnet',9200:'Lightchain Mainnet'};
 
 export function WalletProvider({children}) {
   const [connection,set]=useState(null),[session,setAuth]=useState(null),[freeSession,setFreeAuth]=useState(null);

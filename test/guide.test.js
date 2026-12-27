@@ -78,23 +78,23 @@ test('balance checks chain, retains precision, rejects testnet',async t=>{
 });
 
 import balances from '../api/lightchain/balances.js';
-import {loh,lcai} from '../src/data/assets.js';
+import {lcai} from '../src/data/assets.js';
 test('public wallet reads only fixed assets with token-specific precision and independent errors',async t=>{
   const wallet=Wallet.createRandom().address;
   t.mock.method(globalThis,'fetch',async(url,options)=>{
     const {method,params}=JSON.parse(options.body);
-    const cronos=url.includes('cronos');
+    assert.ok(!url.includes('cronos'));
     if (url.includes('lightchain')) throw Error('Offline');
-    if (method==='eth_chainId') return Response.json({result:cronos?'0x19':'0x1'});
+    if (method==='eth_chainId') return Response.json({result:'0x1'});
     assert.equal(method,'eth_call');
-    assert.equal(params[0].to,cronos?loh:lcai);
-    if (params[0].data==='0x313ce567') return Response.json({result:cronos?'0x2':'0x3'});
+    assert.equal(params[0].to,lcai);
+    if (params[0].data==='0x313ce567') return Response.json({result:'0x3'});
     assert.equal(params[0].data,'0x70a08231'+wallet.slice(2).padStart(64,'0'));
     return Response.json({result:'0x7b'});
   });
   const res=response();
   await balances({method:'POST',body:{address:wallet}},res);
-  assert.deepEqual(res.data,{mainnet:null,ethereum:'0.123',cronos:'1.23'});
+  assert.deepEqual(res.data,{mainnet:null,ethereum:'0.123'});
   await balances({method:'POST',body:{address:'invalid'}},res);
   assert.equal(res.code,400);
 });
@@ -102,7 +102,7 @@ test('LightVault balances keep native ETH and USDC precision separate',async t=>
   const account=Wallet.createRandom().address;
   t.mock.method(globalThis,'fetch',async(url,options)=>{
     const {method,params}=JSON.parse(options.body);
-    const chain=url.includes('cronos')?25:url.includes('testnet')?8200:1;
+    const chain=url.includes('testnet')?8200:1;
     if(method==='eth_chainId')return Response.json({result:'0x'+chain.toString(16)});
     if(method==='eth_getBalance')return Response.json({result:'0xde0b6b3a7640000'});
     assert.equal(params[0].to.toLowerCase(),'0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48');
@@ -110,7 +110,7 @@ test('LightVault balances keep native ETH and USDC precision separate',async t=>
   });
   const res=response();
   await balances({method:'POST',body:{address:account,includeVault:true}},res);
-  assert.deepEqual(res.data,{eth:'1.0',usdc:'1.0',cro:'1.0',testnet:'1.0'});
+  assert.deepEqual(res.data,{eth:'1.0',usdc:'1.0',testnet:'1.0'});
 });
 
 

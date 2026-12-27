@@ -72,7 +72,7 @@ Discussion data uses private Blob storage under guide-questions/v1/. Public view
 
 Use the header wallet to connect across Guide pages. The browser remembers the connection type and a device-local nickname per address. Restoration checks the provider for an existing account without requesting new permission. AI sessions remain in memory only. Disconnect clears the active session. Changing accounts requires reconnecting. Switching chains retains the wallet connection.
 
-LightVault listing parity includes ETH, USDC, Cronos LOH and planned Lightchain HOPE, EDEN and PWNZ. The Guide also shows native and Ethereum LCAI separately. The token list is a snapshot. Eden RealID linking is deferred until after submission. That integration should verify both the signed-in Eden identity and control of the linked wallet with user consent, then read the user's LightVault listings. Never infer identity from the local nickname.
+LightVault listing parity includes ETH, USDC and planned Lightchain HOPE, EDEN and PWNZ. The Guide also shows native and Ethereum LCAI separately. The token list is a snapshot. Eden RealID linking is deferred until after submission. That integration should verify both the signed-in Eden identity and control of the linked wallet with user consent, then read the user's LightVault listings. Never infer identity from the local nickname.
 
 ## Wallet achievements
 

@@ -1,6 +1,5 @@
 import React,{useEffect,useState} from 'react';
 import {Search,RefreshCw,ChevronDown} from 'lucide-react';
-import {loh,lohCreator} from '../data/assets';
 import {assets,networks,displayBalance} from '../../lib/lightvault.mjs';
 export default function WalletBalances({address}) {
   const [values,setValues]=useState({});
@@ -26,11 +25,6 @@ export default function WalletBalances({address}) {
       {values[key]!=null && <code>{values[key]} {symbol}</code>}
       {!planned&&<a className="asset-action" href={networks[chain].explorer+'/address/'+address} target="_blank" rel="noreferrer">Wallet activity ↗</a>}
       <p>{about} </p>
-      {key==='cronos' && <section>
-        <small>Token contract</small><a target="_blank" rel="noreferrer" href={'https://cronoscan.com/token/'+loh}>{loh}</a>
-        <small>Creator · reference only</small><a target="_blank" rel="noreferrer" href={'https://cronoscan.com/address/'+lohCreator}>{lohCreator}</a>
-        <p>Never send funds directly to either address to purchase LOH.</p>
-      </section>}
       {url&&<a className="asset-action" href={url} target="_blank" rel="noopener noreferrer">{action} ↗</a>}
     </details>)}
   </section>;
