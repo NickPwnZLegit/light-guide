@@ -132,8 +132,11 @@ test('free questions require a verified wallet session without granting admin or
   const res=response();
   await questionHandler({headers,method:'POST',body:{action:'knowledge-search',text:'mainnet'}},res);
   assert.equal(res.code,403);
+  const legacy=response();
+  await handleQuestions({...req,method:'POST',body:{action:'knowledge-search',publish:true,text:'Old client'}},legacy,db);
+  assert.equal(legacy.code,400);
   const permitted=response();
-  await handleQuestions({...req,method:'POST',body:{action:'knowledge-search',publish:true,text:'what is the current price today?'}},permitted,db);
+  await handleQuestions({...req,method:'POST',body:{action:'knowledge-search',publish:true,permanent:true,text:'what is the current price today?'}},permitted,db);
   assert.equal(permitted.data.published,true);
   assert.equal(permitted.code,200);
   assert.equal(configuredOrigin({VERCEL_ENV:'production',VERCEL_URL:'random.vercel.app'}),'https://light-guide-lcai.vercel.app');

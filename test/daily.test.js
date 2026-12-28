@@ -75,8 +75,8 @@ test('expired chats and quota records only, no unrelated deletes',async()=>{
  const day='2026-12-27',path='/8233000000000-12345678-1234-1234-1234-123456789012.json'
  const keys=[archive+day+path,'guide-ai/allowances/'+day+'/sponsored.json',archive+'2026-12-28'+path,'guide-ai/learning/source-counts.json','guide-questions/v1/abc.json',archive+day+'/misc']
  const deleted=[]
- await purgeExpired({list:async()=>({blobs:keys.map(pathname=>({pathname}))}),del:async paths=>deleted.push(...paths)},Date.parse('2026-12-28T00:00Z'))
- assert.deepEqual(deleted,keys.slice(0,2))
+ await purgeExpired({get:async()=>({stream:JSON.stringify({kind:'Directory',date:0})}),list:async()=>({blobs:keys.map(pathname=>({pathname}))}),del:async paths=>deleted.push(...paths)},Date.parse('2026-12-28T00:00Z'))
+ assert.deepEqual(deleted,[keys[1]])
  assert.equal(await publish(store(),'Yesterday?','Yesterday','Sponsored',null,day),false)
 })
 test('only topic and citation counts survive, primary and scoped results stay fixed',async()=>{
@@ -87,4 +87,37 @@ test('only topic and citation counts survive, primary and scoped results stay fi
  assert.deepEqual(counts,{wallet:{'ref:three':1,'ref:unknown':1}})
  assert.deepEqual((await prioritize(s,'wallet',null,{records})).records.map(r=>r.id),['one','three','two'])
  assert.deepEqual((await prioritize(s,'wallet','one',{records})).records,records)
+})
+import {dailyStatus} from '../lib/daily.js'
+test('wallet remaining counts persist across views, stay private and reset together',async()=>{
+ const s=store(),now=Date.UTC(2026,11,28,23,59,59)
+ await reserveDaily(s,a,'free',0,new Date(now))
+ await reserveDaily(s,a,'sponsored',5,new Date(now))
+ assert.deepEqual((await dailyStatus(s,a.toUpperCase(),true,now)).wallet,{free:4,sponsored:0})
+ const other=await dailyStatus(s,b,true,now)
+ assert.equal(other.remaining,4)
+ assert.deepEqual(other.wallet,{free:5,sponsored:1})
+ assert.equal((await dailyStatus(s,null,true,now)).wallet,null)
+ assert.deepEqual((await dailyStatus(s,a,true,now+1000)).wallet,{free:5,sponsored:1})
+})
+
+import {directory,sponsored,lifetime} from '../lib/chatDay.js'
+test('free history persists, sponsored answers expire individually and cleanup spares free records',async()=>{
+ const s=store(),keys=[],put=s.put
+ s.put=async(k,...args)=>{keys.push(k);return put(k,...args)}
+ s.list=async({prefix})=>({blobs:keys.filter(k=>k.startsWith(prefix)).map(pathname=>({pathname}))})
+ const removed=[]
+ s.del=async paths=>removed.push(...paths)
+ await publish(s,'Free question','Permanent','Directory')
+ await publish(s,'Paid question','Temporary','Sponsored')
+ const row=(await history(s,null,false,'sponsored')).rows[0]
+ assert.ok(keys[0].startsWith(directory)&&keys[1].startsWith(sponsored))
+ assert.equal(row.expiresAt,row.date+lifetime)
+ assert.equal((await history(s,null,false,'sponsored',row.expiresAt-1)).rows.length,1)
+ assert.equal((await history(s,null,false,'sponsored',row.expiresAt)).rows.length,0)
+ assert.equal((await history(s,null,false,'directory',row.expiresAt+lifetime)).rows[0].answer,'Permanent')
+ await purgeExpired(s,row.expiresAt-1)
+ assert.deepEqual(removed,[])
+ await purgeExpired(s,row.expiresAt)
+ assert.deepEqual(removed,[keys[1]])
 })

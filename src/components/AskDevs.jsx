@@ -111,7 +111,13 @@ export default function AskDevs({project}) {
     setNotice('Answer published.'+(learn?' Available to Intelligence.':' Not included in Intelligence learning.'));
   }
   const threads=board?.threads||[], answered=threads.filter(row=>row.reply).length;
-  const visible=filterThreads(threads,search,filter);
+  const target=location.hash.split('/')[3]
+  const visible=filterThreads(threads,search,filter)
+  const selected=visible.find(t=>t.id===target)
+  if(selected)visible.unshift(...visible.splice(visible.indexOf(selected),1))
+  useEffect(()=>{
+    if(selected)document.getElementById('thread-'+selected.id)?.scrollIntoView({block:'center'})
+  },[selected?.id])
   return <section className="ask-devs" aria-label="Ask the Devs">
     <header className="qa-header"><MessagesSquare size={20}/><h4>Ask the Devs</h4>
       <button type="button" aria-label="Refresh discussion" disabled={busy} onClick={refresh}><RefreshCw size={16}/></button>
@@ -145,7 +151,7 @@ export default function AskDevs({project}) {
       {!board&&<p>{busy?'Loading discussion…':'Discussion unavailable. Refresh to try again.'}</p>}
       {board&&!visible.length&&<p>{threads.length?'No matching questions. Try another search or filter.':'No questions yet. Start the discussion above.'}</p>}
       <div className="qa-threads">
-      {visible.map(row=><article className="qa-thread" key={row.id}>
+      {visible.map(row=><article className="qa-thread" id={'thread-'+row.id} key={row.id}>
         <div className="qa-thread-meta"><span className={'qa-chip '+(row.reply?'qa-answered':'qa-waiting')}>{row.reply?'Answered':'Awaiting answer'}</span><small>{row.adminPost?'Admin question':'Community question'} · {stamp(row.created)}</small></div>
         <BadgeStrip badges={row.badges}/>{row.passport&&<a href={'#passport/'+row.passport}>Achievement passport →</a>}<h6>{row.text}</h6>
         {row.reply?<section className="qa-answer"><div className="qa-thread-meta"><strong>{row.reply.role==='administrator'?'Administrator':'Developer'} answer</strong><small>{stamp(row.reply.created)}</small></div>

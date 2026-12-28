@@ -4,7 +4,7 @@ Use the PR preview’s exact deployment hostname in a wallet browser. Preview pr
 
 ## Review the experience
 
-1. Open #ask-guide. Guests can read the latest public answer and explore #answers. Asking requires a connected wallet and a signed sign-in message. No user transaction is requested.
+1. Open #guide for free questions and #chatbot for sponsored AI. Guests can read #answers and #chatbot-answers. Check all three counters after verifying a wallet. Asking requires a connected wallet and a signed sign-in message. No user transaction is requested.
 2. Choose a directory question or select the sponsored option first. Each verified address has five free directory requests and one optional sponsored request per UTC day. All public chat entry points share five sponsored calls total. A wallet is not proof of a unique person.
 3. For a sponsored test, ask “How does a bonding curve work on Filament Forge?” Open Mainnet inference and export the actual job receipt if returned. Verify the ID, cited records and answer together. An unsupported question without a model call does not consume sponsorship. Admin model tests are separately authorized and excluded from public chat.
 4. Check #forge for token-specific evidence. Creator metadata and opted-in replies are claims. Compare similar symbols by contract. #arena exports a standalone HTML launchpad and hands off a draft to #submit-project. Intake remains paused pending reviewer setup.
@@ -14,7 +14,7 @@ Use the PR preview’s exact deployment hostname in a wallet browser. Preview pr
 
 The server checks served candidate models against Mainnet AIConfig fees and selects the lowest eligible quote up to 0.02 LCAI. Five calls at that quoted ceiling total 0.10 LCAI. This is a preflight check, not an on-chain price lock. A timeout after reservation counts to avoid double spending. Keep provider spend limits in place. The server never requests payment from a visitor.
 
-Public history rolls over at 00:00 UTC. A production cron at 00:05 UTC removes expired chat blobs and daily usage files. Verify successful runs and storage deletion after deployment. This cannot delete independent provider logs, downloaded receipts or blockchain records. Existing badges and separate project Q&A remain.
+Allowances reset at 00:00 UTC. New free Q&A stays public permanently after explicit notice. Sponsored history filters each answer exactly 24 hours after publication. The daily 00:05 UTC cleanup removes expired sponsored blobs and old usage files, so physical deletion may lag expiry by up to a day after successful runs. Older mixed archives stay private under their original notice. Cleanup preserves legacy free records and only deletes identifiable expired sponsored records. Verify successful runs and storage deletion after deployment. This cannot delete independent provider logs, downloaded receipts or blockchain records. Existing badges and separate project Q&A remain.
 
 Each completed sponsored answer contributes fixed topic and cited source counts, or an unknown count. The Guide can reorder secondary matches among current sources without changing the primary match or overriding project scope. No transcript enters this index. Model weights do not change.
 
