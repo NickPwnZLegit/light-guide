@@ -1,4 +1,4 @@
-import {catalog,details,discussion} from "../lib/forge.js"
+import {catalog,details,discussion,confirmCreator} from "../lib/forge.js"
 import {recipient} from '../lib/donations.js'
 import {closed} from '../lib/checkout.js';
 import {authorize,questionWallet,originFor} from '../lib/guide.js';
@@ -13,12 +13,13 @@ export default async function handler(req,res) {
   if (!['GET','POST'].includes(req.method)) return res.status(405).end();
   try {
     if(req.method==='GET'&&req.query.forge==='feed')return res.status(200).json(await catalog());
-    const input=req.method==='GET'?{project:req.query.project,action:'list'}:req.body;
+    const input=req.method==='GET'? (req.query.forge==='details'?{action:'forge-details',token:req.query.token}:req.query.forge==='list'?{action:'forge-list',token:req.query.token}:{project:req.query.project,action:'list'}):req.body;
     if(["forge-feed","forge-list","forge-post","forge-details"].includes(input?.action)){
       const feed=await catalog();
       if(input.action==="forge-feed")return res.status(200).json(feed);
       const coin=feed.coins.find(c=>c.token===input.token);
       if(!coin)return res.status(404).json({error:"Unknown Forge token."});
+      if(input.action==='forge-post')await confirmCreator(coin);
       return res.status(200).json(input.action==="forge-details"?await details(coin,input.wallet):await discussion(input,coin,blob,originFor(req)));
     }
     if(input?.action==='project-public')return res.status(200).json(await projectPublic(input.project,blob));
