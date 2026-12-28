@@ -115,7 +115,7 @@ test('LightVault balances keep native ETH and USDC precision separate',async t=>
 
 
 import {questionWallet,configuredOrigin,badgeWallet} from '../lib/guide.js';
-import questionHandler from '../api/questions.js';
+import questionHandler,{handleQuestions} from '../api/questions.js';
 test('free questions require a verified wallet session without granting admin or badge access',async()=>{
   const wallet=Wallet.createRandom();
   process.env.GUIDE_AI_ORIGIN=headers.origin;
@@ -133,7 +133,8 @@ test('free questions require a verified wallet session without granting admin or
   await questionHandler({headers,method:'POST',body:{action:'knowledge-search',text:'mainnet'}},res);
   assert.equal(res.code,403);
   const permitted=response();
-  await questionHandler({...req,method:'POST',body:{action:'knowledge-search',text:'what is the current price today?'}},permitted);
+  await handleQuestions({...req,method:'POST',body:{action:'knowledge-search',publish:true,text:'what is the current price today?'}},permitted,db);
+  assert.equal(permitted.data.published,true);
   assert.equal(permitted.code,200);
   assert.equal(configuredOrigin({VERCEL_ENV:'production',VERCEL_URL:'random.vercel.app'}),'https://light-guide-lcai.vercel.app');
   assert.equal(configuredOrigin({VERCEL_ENV:'preview',VERCEL_URL:'random.vercel.app'}),'https://random.vercel.app');

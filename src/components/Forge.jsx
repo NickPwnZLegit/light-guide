@@ -32,7 +32,7 @@ function Composer({token,question='',onSave}){
  if(!connection)return <button onClick={openWallet}>Connect wallet to ask</button>
  return <div>
   <textarea disabled={busy} rows={3} maxLength={2500} aria-label={question?'Creator answer':'Public question'} placeholder={question?'Write your public reply':'Ask the creator a public question…'} value={draft} onChange={e=>set(e.target.value)}/>
-  {question&&<label><input type="checkbox" checked={learn} disabled={busy} onChange={e=>allow(e.target.checked)}/> Include this reply in token Intelligence</label>}
+  {question&&<label><input type="checkbox" checked={learn} disabled={busy} onChange={e=>allow(e.target.checked)}/> Allow Intelligence to cite this public reply and send it to Lightchain Mainnet AI</label>}
   <div className="forge-row"><small>{wordCount(draft)} / 250 words</small>
   <button disabled={busy||!validQuestion(draft)} onClick={publish}>{busy?'Pending…':question?'Sign & answer · Free':'Sign & ask · Free'}</button></div>
   <div role="alert">{error}</div>

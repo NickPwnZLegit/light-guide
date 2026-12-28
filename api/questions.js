@@ -1,3 +1,6 @@
+import {directoryAnswer,publish,history,validPublic} from '../lib/publicChat.js'
+import {reserveDaily} from '../lib/daily.js'
+import {capacity} from '../lib/sponsor.js'
 import {metadataFromURI} from '../lib/forgeKnowledge.js';
 import {catalog,details,discussion,confirmCreator} from "../lib/forge.js"
 import {recipient} from '../lib/donations.js'
@@ -9,10 +12,13 @@ import {recordQuestion,projectPublic} from '../lib/journey.js';
 import { knowledge } from '../lib/knowledge.js';
 import { questions, resolveEvidence, publicSearch } from '../lib/questions.js';
 
-export default async function handler(req,res) {
+export default function handler(req,res){return handleQuestions(req,res,blob)}
+export async function handleQuestions(req,res,storage) {
   res.setHeader('Cache-Control','no-store');
   if (!['GET','POST'].includes(req.method)) return res.status(405).end();
   try {
+    if(req.method==='GET'&&req.query.chat==='public')return res.status(200).json(await history(storage,req.query.cursor,req.query.latest==='1'))
+    if(req.method==='GET'&&req.query.sponsor==='status')return res.status(200).json({enabled:capacity()>0});
     if(req.method==='GET'&&req.query.forge==='feed')return res.status(200).json(await catalog());
     const input=req.method==='GET'? (req.query.forge==='details'?{action:'forge-details',token:req.query.token}:req.query.forge==='list'?{action:'forge-list',token:req.query.token}:{project:req.query.project,action:'list'}):req.body;
     if(["forge-feed","forge-list","forge-post","forge-details"].includes(input?.action)){
@@ -35,9 +41,15 @@ export default async function handler(req,res) {
       const {text,project}=input;
       if(typeof text!=='string'||!text.trim()||text.length>4000)
         return res.status(400).json({error:'Enter a question up to 4,000 characters.'});
+      if(!evaluation&&(input.publish!==true||!validPublic(text)))return res.status(400).json({error:'Public questions require consent. Remove addresses, emails and secrets.'})
+      const allowance=evaluation?null:await reserveDaily(storage,wallet,'free')
+      if(allowance&&!allowance.accepted)return res.status(429).json({allowance,error:'Five free questions used. Resets at midnight UTC.'})
       const result=await resolveEvidence(text,project,blob,{enableForge:true});
       if(!evaluation&&!result.records[0]?.route?.startsWith('#finance')&&!result.unsupported&&result.records.length)await Promise.all([recordQuestion(blob,wallet,text).catch(()=>{}),progress(blob,wallet,text,result.records[0]?.id||project).catch(()=>{})]);
-      return res.status(200).json(result);
+      if(evaluation)return res.status(200).json(result)
+      const answer=directoryAnswer(text,result)
+      const published=await publish(storage,text,answer,'Directory')
+      return res.status(200).json({...result,allowance,answer,published});
     }
     const knowledgeAction=['knowledge-list','knowledge-save'].includes(input?.action);
     const needsAdmin=knowledgeAction||['admin-post','admin-reply'].includes(input?.action);

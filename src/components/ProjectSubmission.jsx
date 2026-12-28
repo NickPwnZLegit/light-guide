@@ -11,6 +11,12 @@ export default function ProjectSubmission({categories}) {
   const [form,setForm]=useState({name:'',url:'',description:'',contact:'',status:'',categories:[],network:'mainnet',chainId:'9200',contract:'',transaction:'',docs:'',repository:''});
   const [open,setOpen]=useState(null);
   useEffect(()=>{
+    try {
+      const draft=JSON.parse(sessionStorage.getItem('arena-application'))
+      sessionStorage.removeItem('arena-application')
+      if(typeof draft?.name==='string'&&typeof draft.description==='string')
+        setForm(old=>({...old,name:draft.name.slice(0,100),description:draft.description.slice(0,1500)}))
+    } catch {}
     fetch('/api/submissions?status=intake').then(r=>r.ok?r.json():{}).then(data=>setOpen(data.open===true)).catch(()=>setOpen(false));
   },[]);
   const [files,setFiles]=useState([]);
@@ -61,7 +67,7 @@ export default function ProjectSubmission({categories}) {
     finally { setBusy(false); }
   }
   return <section className="submission-page" id="submit-project">
-    <div className="submission-heading"><span className="eyebrow">LIGHTCHAIN BUILDER PORTAL</span><h1>Submit your <em>project.</em></h1><p>For developers building on Lightchain. Provide verifiable on-chain evidence so reviewers can confirm ecosystem membership before a project is considered.</p></div>
+    <a className="secondary-link" href="#arena">Build a starter in App Arena →</a><div className="submission-heading"><span className="eyebrow">LIGHTCHAIN BUILDER PORTAL</span><h1>Submit your <em>project.</em></h1><p>For developers building on Lightchain. Provide verifiable on-chain evidence so reviewers can confirm ecosystem membership before a project is considered.</p></div>
     {!open && <p role="status" className="submission-policy">{open===null?'Checking intake…':'Submissions are paused. You can review the requirements below. No files will be uploaded.'}</p>}
     {success ? <div className="submission-success"><CheckCircle2 size={28}/><h2>Submission received</h2><p>Your project has been securely saved to the private review queue. It is <b>pending</b>, not approved or published.</p><div className="submission-reference">Reference: <code>{success.id}</code></div><button className="scanner-submit" type="button" onClick={()=>{setSuccess(null);setForm({name:'',url:'',description:'',contact:'',status:'',categories:[],network:'mainnet',chainId:'9200',contract:'',transaction:'',docs:'',repository:''});}}>Submit another project</button></div> :
     <form className="submission-form" onSubmit={submit}><fieldset disabled={!open || busy} style={{display:"contents"}}>
@@ -88,4 +94,3 @@ export default function ProjectSubmission({categories}) {
     <aside className="submission-policy"><ShieldCheck size={20}/><p><b>Two approvals required</b><br/>A project must demonstrably belong to the Lightchain ecosystem and receive explicit approval from both the Guide developer and Lightchain. Official dApp Hub listings can be included as hub-sourced entries. A form submission never automatically publishes a project.</p></aside>
   </section>;
 }
-

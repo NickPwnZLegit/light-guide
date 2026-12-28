@@ -13,5 +13,5 @@ export function reference(text){
  if(c)return {name:c.title,summary:c.lesson+' Practice: '+c.exercise,route:'#academy/'+c.id}
  const key=prefix.match(/^Light Finance (\w+)$/)?.[1]
  if(!Object.hasOwn(finance,key))return null
- return {name:'Light Finance · '+({give:'Donations',trade:'Markets',stake:'Staking',earn:'Learn & earn',history:'Activity',services:'Payments'})[key],summary:finance[key]+' All public finance transfers are locked pending Lightchain takeover.',route:'#finance/'+key}
+ return {name:'Light Finance · '+({give:'Donations',trade:'Markets',stake:'Staking',earn:'Learn & earn',history:'Activity',services:'Payments'})[key],summary:finance[key]+' Simulation only. Transfers are locked. Payments, staking and trading are not active.',route:'#finance/'+key}
 }
