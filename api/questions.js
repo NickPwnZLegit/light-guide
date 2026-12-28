@@ -12,6 +12,7 @@ export default async function handler(req,res) {
   res.setHeader('Cache-Control','no-store');
   if (!['GET','POST'].includes(req.method)) return res.status(405).end();
   try {
+    if(req.method==='GET'&&req.query.forge==='feed')return res.status(200).json(await catalog());
     const input=req.method==='GET'?{project:req.query.project,action:'list'}:req.body;
     if(["forge-feed","forge-list","forge-post","forge-details"].includes(input?.action)){
       const feed=await catalog();
