@@ -27,6 +27,7 @@ export default function Finance({view='services'}){
  return <section className="lg6 finance">
  <small>LIGHT GUIDE / FINANCE</small><h1>Light Finance</h1>
  <p className="lock8"><LockKeyhole size={18}/> Simulation only · Payments, staking and trading are not active.</p>
+ <p>The program covers repository transfer to the DAO only. Approval and operation of financial services require a separate agreement with the Lightchain team.</p>
  <nav>{Object.entries(views).map(([id,title])=><a key={id} aria-current={page===id?'page':undefined} href={'#finance/'+id}>{title}</a>)}</nav>
  <div className="financeBar"><button onClick={()=>openWallet()}>{connection?connection.address.slice(0,6)+'…'+connection.address.slice(-4)+' · Chain '+(chain||'…')+' · Balances':'Connect wallet'}</button>
  <button onClick={()=>window.dispatchEvent(new Event('lg-assist'))}><Sparkles size={16}/> Ask Lightchain Intelligence</button></div>

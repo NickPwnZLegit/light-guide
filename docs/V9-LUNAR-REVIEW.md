@@ -6,9 +6,9 @@ Use the PR preview’s exact deployment hostname in a wallet browser. Preview pr
 
 1. Open #guide for free questions and #chatbot for sponsored AI. Guests can read #answers and #chatbot-answers. Check all three counters after verifying a wallet. Asking requires a connected wallet and a signed sign-in message. No user transaction is requested.
 2. Choose a directory question or select the sponsored option first. Each verified address has five free directory requests and one optional sponsored request per UTC day. All public chat entry points share five sponsored calls total. A wallet is not proof of a unique person.
-3. For a sponsored test, ask “How does a bonding curve work on Filament Forge?” Open Mainnet inference and export the actual job receipt if returned. Verify the ID, cited records and answer together. An unsupported question without a model call does not consume sponsorship. Admin model tests are separately authorized and excluded from public chat.
+3. For a sponsored test, ask “How does a bonding curve work on Filament Forge?” Look for the job ID below the answer. Open Mainnet inference and download the record before leaving the page. A directory result, transaction hash or missing job ID cannot satisfy the live call check. Verify the ID, cited records and answer together. An unsupported question without a model call does not consume sponsorship. Admin model tests are separately authorized and excluded from public chat.
 4. Check #forge for token-specific evidence. Creator metadata and opted-in replies are claims. Compare similar symbols by contract. #arena exports a standalone HTML launchpad and hands off a draft to #submit-project. Intake remains paused pending reviewer setup.
-5. Light Finance is simulation only. Payments, staking and trading are not active. Repository transfer conveys no authority to operate financial services.
+5. Light Finance is simulation only. Payments, staking and trading are not active. The program covers repository transfer to the DAO only. Approval and operation of financial services require a separate agreement with the Lightchain team.
 
 ## Limits and data handling
 

@@ -28,6 +28,11 @@ test('export requires provider evidence and strips session metadata',()=>{
  assert.equal(data.job_id,'22');
  assert.ok(!('session_id' in data));
 });
+test('a completion ID or transaction alone cannot stand in for a provider job ID',()=>{
+ assert.equal(jobProof({id:'completion-only',lightchain:{job_id:'invalid id'}},'test'),null);
+ const proof=jobProof({lightchain:{tx_hash:'0x'+'ab'.repeat(32)}},'test');
+ assert.equal(proof.job_id,null);
+});
 test('intake and both reviewer endpoints stay closed by default',async()=>{
  for(const k of ['PROJECT_SUBMISSIONS_ENABLED','LIGHTCHAIN_REVIEW_TOKEN','GUIDE_DEVELOPER_REVIEW_TOKEN']) delete process.env[k];
  for(const handler of [submissions,upload,download]){
