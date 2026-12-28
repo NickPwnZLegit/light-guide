@@ -1,3 +1,4 @@
+import AskGuide from './AskGuide'
 import React,{useState,useEffect} from 'react'
 import {useWallet} from './WalletContext'
 import {readLocal,writeLocal} from './Finance'
@@ -46,6 +47,7 @@ function Thread({coin}){
   request('forge-details',{token,wallet}).then(r=>current&&update(r)).catch(()=>current&&update({}))
   return ()=>{current=false}
  },[token,wallet])
+ const [showIntelligence,setIntelligence]=useState(false)
  const matches=rows?.filter(r=>r.reply?.learn&&filter.trim()&&filter.toLowerCase().trim().split(/\s+/).some(w=>w.length>2&&(r.text+' '+r.reply.text).toLowerCase().includes(w)))
  return <section>
   <p>Launch wallet <a href={'https://lightscan.app/address/'+creator} target="_blank" rel="noreferrer">{creator}</a></p>
@@ -64,13 +66,16 @@ function Thread({coin}){
    {rows.map(r=><article key={r.id}><small>{new Date(r.created).toLocaleDateString()}</small><p>{r.text}</p>
     {r.reply?<><strong>Signed creator reply</strong><p>{r.reply.text}</p></>:creator===wallet?<Composer token={token} question={r.id} onSave={save}/>:<small>Awaiting reply</small>}</article>)}
   </>}
+  <button onClick={()=>setIntelligence(v=>!v)} aria-expanded={showIntelligence}>{showIntelligence?'Close Intelligence':'Ask Intelligence about this token'}</button>
+  {showIntelligence&&<AskGuide project={{id:'forge:'+token,name:coin.name||coin.symbol||token}} onOpen={p=>{location.hash=p.route||'forge/'+token}}/>}
  </section>
 }
-export default function Forge(){
+export default function Forge({selectedToken=''}){
  const {connection}=useWallet(),wallet=connection?.address.toLowerCase()
  const key='forge-watch-'+(wallet||'guest')
  const [watch,setWatch]=useState(()=>readLocal(key,{}))
- const [feed,set]=useState(null),[error,warn]=useState(''),[filter,choose]=useState('All'),[query,search]=useState(''),[active,open]=useState('')
+ const [feed,set]=useState(null),[error,warn]=useState(''),[filter,choose]=useState('All'),[query,search]=useState(''),[active,open]=useState(selectedToken)
+ useEffect(()=>{if(selectedToken){open(selectedToken);search(selectedToken);choose('All')}},[selectedToken])
  const [version,reload]=useState(0)
  useEffect(()=>{
   let current=true
@@ -96,7 +101,7 @@ export default function Forge(){
   <p role="status">{error||(!feed?'Checking Forge…':visible.length+' matches · Block '+feed.block.toLocaleString()+' · '+new Date(feed.checked).toLocaleTimeString())}</p>
   {coins.filter(c=>c.graduated&&watch[c.token]===false).map(c=><p key={c.token}>Graduated since you followed · {c.symbol||c.token}</p>)}
   {visible.map(c=><article key={c.token}>
-   <div className="forge-row"><h2>{c.name||c.symbol||'Forge token'} {c.symbol&&'· $'+c.symbol}</h2><strong>{c.graduated?'Graduated':'On curve'}</strong></div>
+   <div className="forge-row"><h2>{c.name||c.symbol||'Forge token'} {c.symbol&&'· $'+c.symbol.replace(/^\$/,'')}</h2><strong>{c.graduated?'Graduated':'On curve'}</strong></div>
    <a href={'https://lightscan.app/token/'+c.token} target="_blank" rel="noreferrer">{c.token}</a>
    <div className="forge-row"><button aria-expanded={active===c.token} onClick={()=>open(active===c.token?'':c.token)}>{active===c.token?'Close':'Details & creator Q&A'}</button>
    <button aria-pressed={watch[c.token]!=null} onClick={()=>toggle(c)}>{watch[c.token]!=null?'Watching':'Watch'}</button>
