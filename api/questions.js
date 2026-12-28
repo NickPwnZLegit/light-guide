@@ -1,3 +1,4 @@
+import {metadataFromURI} from '../lib/forgeKnowledge.js';
 import {catalog,details,discussion,confirmCreator} from "../lib/forge.js"
 import {recipient} from '../lib/donations.js'
 import {closed} from '../lib/checkout.js';
@@ -20,7 +21,8 @@ export default async function handler(req,res) {
       const coin=feed.coins.find(c=>c.token===input.token);
       if(!coin)return res.status(404).json({error:"Unknown Forge token."});
       if(input.action==='forge-post')await confirmCreator(coin);
-      return res.status(200).json(input.action==="forge-details"?await details(coin,input.wallet):await discussion(input,coin,blob,originFor(req)));
+      if(input.action==="forge-details"){const {metadataURI,...publicDetails}=await details(coin,input.wallet);return res.status(200).json({...publicDetails,creatorMetadata:await metadataFromURI(metadataURI)});}
+      return res.status(200).json(await discussion(input,coin,blob,originFor(req)));
     }
     if(input?.action==='project-public')return res.status(200).json(await projectPublic(input.project,blob));
     if(input?.action==='public-search')return res.status(200).json(await publicSearch(input.text,blob));
