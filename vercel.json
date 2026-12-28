@@ -1,0 +1,4 @@
+{
+  "rewrites": [{"source":"/api/guide-reset","destination":"/api/questions?reset=chat"}],
+  "crons": [{"path":"/api/guide-reset","schedule":"5 0 * * *"}]
+}

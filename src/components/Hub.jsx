@@ -22,6 +22,9 @@ function Space({page,project,token,openWallet,connection,staff}){
   if(!token)return
   call('v5-me',{},token).then(setMe).catch(e=>fail(e.message))
   if(!academy&&(!studio||staff))load()
+  const update=e=>{if(!academy&&(!project||project===e.detail))load()}
+  window.addEventListener('guide-replied',update)
+  return ()=>window.removeEventListener('guide-replied',update)
  },[])
  async function save(action,body,message){
   if(busy)return
@@ -40,7 +43,15 @@ function Space({page,project,token,openWallet,connection,staff}){
  const next=courses.find(c=>me?.needsPractice?.includes(c.id)&&!done(c.id))||courses.find(c=>!done(c.id))
  const quest=me?.quests.find(q=>!me.completed.includes(q.id))
  const entries=stream?.feed.filter(f=>project||studio?f.project===target:filter==='Following'?me?.following.includes(f.project):filter==='All'||filter===f.kind)||[]
- const feed=(rows,empty)=><div className="lg-list">{rows.map((f,i)=><a key={i} href={f.passport?'#passport/'+f.passport:f.kind==='Quest'?'#journey':'#project/'+f.project}>
+ const feed=(rows,empty)=><div className="lg-list">{rows.map((f,i)=>f.kind==='Answer'?<div key={f.id||i} style={{paddingBlock:16,borderTop:'1px solid #39405c'}}>
+ <small>{name(f.project)} · {new Date(f.created).toLocaleDateString()}</small>
+ <strong style={{display:'block',whiteSpace:'pre-wrap',marginBlock:8}}>{f.text}</strong>
+ <div style={{borderLeft:'3px solid #81e5ce',paddingLeft:12}}>
+ <small>{f.author} answer</small>
+ <div style={{whiteSpace:'pre-wrap',marginBlock:6,color:'#e3e9ff'}}>{f.answer}</div>
+ </div>
+ <a style={{display:'inline-flex',padding:'6px 12px',background:'#232f49',color:'#99f4df',borderRadius:10}} href={'#project/'+f.project+'/qa/'+f.id}>{f.long?'Read full question and answer':'Open discussion'} →</a>
+ </div>:<a key={i} href={f.passport?'#passport/'+f.passport:f.kind==='Quest'?'#journey':'#project/'+f.project}>
  <small>{f.kind} · {f.project&&name(f.project)+' · '}{new Date(f.created).toLocaleDateString()}</small>{f.text}</a>)}{stream&&!rows.length&&<p>{empty}</p>}</div>
  const goals=me&&me.season.map((s,i)=><article key={s.id}><small>{s.xp} XP · {i?'Monthly':'Weekly'} · UTC</small><h3>{s.title}</h3>
  <p>{i?'Pass two new courses or project quizzes.':'Check in on three different project pages.'}</p>
@@ -65,7 +76,7 @@ function Space({page,project,token,openWallet,connection,staff}){
  <button disabled={busy} aria-pressed={me.favorites.includes(project)} onClick={()=>pref('favorites',!me.favorites.includes(project))}>{me.favorites.includes(project)?'★ Saved':'☆ Save project'}</button>
  <button disabled={busy} aria-pressed={me.following.includes(project)} onClick={()=>pref('following',!me.following.includes(project))}>{me.following.includes(project)?'✓ Following':'Follow updates'}</button>
  <button disabled={busy} onClick={()=>save('explore',{project},d=>'Weekly check-ins · '+d.season[0].count+' distinct projects')}>Weekly check-in</button>
- {entries.length>0&&<details open><summary>Latest from {name(project)}</summary>{feed(entries.slice(0,5))}</details>}</>}
+ {entries.length>0&&<details open><summary>Latest from {name(project)}</summary>{feed(entries.slice(0,5))}<a href={'#project/'+project+'/qa'}>All questions and answers →</a></details>}</>}
  {me&&home&&<>
  <small>LEVEL {me.level} · {me.xp} XP · {me.streak} DAY STREAK</small><h2>Welcome back, {me.name}</h2>
  <div className="lg-grid"><article><small>YOUR NEXT STEP</small><h3>{next?.title||quest?.title||'Explore another project'}</h3>

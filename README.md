@@ -46,9 +46,17 @@ The Guide is informational. Guests can browse projects and public discussion; fr
 
 Ask the Guide uses the Lightchain Developer API through server-side Vercel functions. API secrets must remain server-side and must never be committed or exposed in browser code.
 
+### V9 reviewer access
+
+Open the [review guide](docs/V9-LUNAR-REVIEW.md) and use the protected preview in a wallet browser. Open `#chatbot` for model answers. Any visitor with preview access and a verified wallet may ask one sponsored question per UTC day while sponsorship is enabled. Five calls are shared across all wallets each day. No administrator role or user payment is required. Check the provider job ID below the answer and download the inference record. Sponsored answers are public for 24 hours.
+
+The separate `#guide` directory allows five free questions per wallet per UTC day. New free questions and answers remain public permanently.
+
+Light Finance is a simulation. Payments, staking and trading are not active. The program covers repository transfer to the DAO only. Approval and operation of financial services require a separate agreement with the Lightchain team.
+
 ### Admin AI configuration
 
-- Set server-only GUIDE_AI_WALLETS to a JSON object mapping stable, unique person IDs to arrays of approved public EOA addresses. Group all of one person's wallets under one ID. An empty object locks everyone out. Remove an address to revoke access. Submission reviewer credentials grant no AI privileges.
+- Set server-only GUIDE_AI_WALLETS to a JSON object mapping stable, unique person IDs to arrays of approved public EOA addresses. Group all of one person's wallets under one ID. An empty object disables admin sign-in. Remove an address to revoke access. Submission reviewer credentials grant no AI privileges.
 - Set GUIDE_AI_ORIGIN to the exact HTTPS origin without trailing slash for a custom domain. Otherwise Production uses https://light-guide-lcai.vercel.app, accepts the previous https://light-of-hope-guide.vercel.app origin for compatibility, and previews use VERCEL_URL. Challenges expire after five minutes, admin sessions after fifteen minutes, and free-access sessions after 24 hours. Keep LIGHTCHAIN_API_KEY and the private BLOB_READ_WRITE_TOKEN server-side. Changing the Blob credential invalidates sessions and changes quota IDs.
 - Enable QR or mobile pairing with VITE_REOWN_PROJECT_ID for the Guide origin. Browser wallets work independently. Connect first to copy the public address. Only approved addresses can sign in as admins; any connected EOA can sign a separate free-access message. Balance reads use the Mainnet RPC (9200) and never pay for inference.
 - Five submitted AI questions per person per UTC day. Reservations include unsupported questions and downstream failures. Directory searches remain free. Private Blob stores single-use nonce records plus daily pseudonymous counts and aggregate Guide topic frequencies. Review retention of guide-ai/nonces and guide-ai/days periodically. No raw questions or answers are saved by this feature. The inference provider receives supported questions. Admin suggestions rank existing records only.

@@ -143,3 +143,19 @@ test('V7 tutor detects a missed course and clears it on completion',async()=>{
  assert.deepEqual((await run(db,'v5-course',{id:'intro',choice:0})).needsPractice,['intro']);
  assert.deepEqual((await run(db,'v5-course',{id:'intro',choice:1})).needsPractice,[]);
 })
+
+import {questions} from '../lib/questions.js'
+test('project feed includes public answers without needing a preview developer assignment',async()=>{
+ const db=mock(),project=projects[0].id
+ const row={text:'Can I join?',id:'thread-one',payment:'private-payment',reply:{text:'Yes, you can join.',role:'administrator',learn:false,created:1}}
+ db.rows.set('guide-questions/v1/'+project+'.json',{stream:JSON.stringify([row]),blob:{etag:'1'}})
+ const board=await questions({project,action:'list'},db,{})
+ assert.equal(board.owner,null)
+ assert.equal(board.enabled,false)
+ assert.equal(board.threads[0].reply.text,row.reply.text)
+ const item=(await run(db,'v5-activity',{brief:true})).feed.find(x=>x.kind==='Answer')
+ assert.equal(item.answer,row.reply.text)
+ assert.equal(item.id,row.id)
+ assert.equal(item.author,'Administrator')
+ assert.equal(JSON.stringify(item).includes(row.payment),false)
+})
