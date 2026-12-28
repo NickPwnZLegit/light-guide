@@ -1,0 +1,12 @@
+.forge9{max-width:820px;margin:32px auto 120px;overflow-wrap:anywhere;color:#edf4ff}
+.forge9 h1{font-size:clamp(28px,5vw,44px);margin:12px 0}
+.forge9 h2{font-size:19px;margin:0;flex:1;min-width:150px}
+.forge9 p,.forge9 small{line-height:1.6;color:#c2cce2;white-space:pre-wrap}
+.forge9 article{padding:clamp(14px,3vw,24px);margin:14px 0;border:1px solid #36425f;border-radius:18px;background:linear-gradient(125deg,#142038,#17162b)}
+.forge9 a,.forge9 strong,.forge9 summary{color:#89ebd7}
+.forge9 .forge-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0}
+.forge9 button,.forge9 textarea,.forge9 input[type=search]{border:1px solid #536284;border-radius:12px;padding:11px 14px;color:inherit;font:inherit;background:#1e2944;min-height:44px}
+.forge9 textarea,.forge9 input[type=search]{display:block;width:100%;font-size:16px;margin:12px 0;background:#0c1324}
+.forge9 button,.forge9 summary{cursor:pointer}
+.forge9 button[aria-pressed=true],.forge9 button[aria-expanded=true],.forge9 button:hover{background:#84e7ce;color:#101b30}
+.forge9 button:disabled{opacity:.55}
