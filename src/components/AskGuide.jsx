@@ -103,8 +103,12 @@ export default function AskGuide({project,onOpen,context}) {
         records=data.records||[];alternatives=data.alternatives||[];
         if(!records.length||data.unsupported){reply('Unknown from these sources. The Guide cannot verify live claims or assess safety.');return;}
         const sources=data.replies||[];
-        const notes=sources.map((r,i)=>r.name+' · '+(r.role==='administrator'?'Administrator':r.role==='creator'?'Creator':'Developer')+' statement ('+r.date.slice(0,10)+') ['+(records.length+i+1)+']: '+r.excerpt);
-        sync(text,records[0]?.id||project?.id);reply(data.comparison?comparisonAnswer(records)+(notes.length?'\n\nContributor statements:\n'+notes.join('\n\n'):'')+(data.statusUnverified?'\n\nCurrent deployment and launch dates are unknown from these sources.':''):sources.length?(records[0]?.id==='lightvault'?explain(text,records)+'\n\n':'')+notes.join('\n\n')+'\n\nContributor statements are not independently verified.':explain(text,records),false,sources);
+        const notes=sources.map((r,i)=>r.name+' · '+(r.role==='administrator'?'Administrator':r.role==='creator'?'Creator':r.role==='metadata'?'Creator metadata':'Developer')+' statement ('+r.date.slice(0,10)+') ['+(records.length+i+1)+']: '+r.excerpt);
+        sync(text,records[0]?.id||project?.id);
+        if(data.forgeAnswer){
+          reply(records.map((r,i)=>r.name+' ['+(i+1)+'] — '+r.summary).join('\n\n')+(notes.length?'\n\nCreator claims (independently unverified):\n'+notes.join('\n\n'):''),false,sources);return;
+        }
+        reply(data.comparison?comparisonAnswer(records)+(notes.length?'\n\nContributor statements:\n'+notes.join('\n\n'):'')+(data.statusUnverified?'\n\nCurrent deployment and launch dates are unknown from these sources.':''):sources.length?(records[0]?.id==='lightvault'?explain(text,records)+'\n\n':'')+notes.join('\n\n')+'\n\nContributor statements are not independently verified.':explain(text,records),false,sources);
       }catch(err){
         if(currentVersion===version.current){setMessages(messages);setDraft(text);setError(err.message||'Connect and verify your wallet to continue.');}
       }finally{if(currentVersion===version.current)setLoading(false);}
