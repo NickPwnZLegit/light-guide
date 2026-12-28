@@ -10,7 +10,7 @@ const keys=[]
 const storage={get:async key=>{keys.push(key);return {stream:JSON.stringify([
  {id:'yes',text:'What is the utility?',reply:{text:'The creator plans public gaming utilities.',created:feed.checked,learn:true}},
  {id:'no',text:'What is the utility?',reply:{text:'Never include this answer.',created:feed.checked,learn:false}}])}}}
-const options={readCatalog:async()=>feed,readDetails:async c=>({graduated:c.graduated,progress:31.49,curvePrice:'0.005',raised:'30690',checked:feed.checked,metadataURI:'data:application/json,'+encodeURIComponent(JSON.stringify({description:'A community token.'}))})}
+const options={enableForge:true,readCatalog:async()=>feed,readDetails:async c=>({graduated:c.graduated,progress:31.49,curvePrice:'0.005',raised:'30690',checked:feed.checked,metadataURI:'data:application/json,'+encodeURIComponent(JSON.stringify({description:'A community token.'}))})}
 test('duplicate tickers resolve to all candidate contracts and full name wins',()=>{
  assert.equal(findForgeTokens('what is $LOH?',coins).length,2)
  assert.equal(findForgeTokens('what is Light of Hope Project token?',coins)[0].token,token(1))
@@ -62,3 +62,5 @@ test('main Intelligence resolver routes a token query into the new retrieval lay
  const unknown=await resolveEvidence('Tell me about token '+token(5),undefined,storage,options)
  assert.match(unknown.records[0].summary,/No matching token contract/)
 })
+
+test('external inference defaults to no Forge retrieval without explicit enablement',async()=>{const {resolveEvidence}=await import('../lib/questions.js');const r=await resolveEvidence('token utility','forge:'+token(1),storage);assert.equal(r.unsupported,true);assert.deepEqual(r.replies,[])})
