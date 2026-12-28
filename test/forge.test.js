@@ -47,3 +47,20 @@ test('limit five per launch wallet and reject oversized questions',async()=>{
  await assert.rejects(discussion(await sign(user),coin,storage,origin),{publicStatus:429})
  await assert.rejects(discussion(await sign(user,{text:'a '.repeat(251)}),coin,storage,origin),{publicStatus:400})
 })
+
+test('verified event interface and scoped opted-in intelligence evidence',async()=>{
+ const abi=['event TokenCreated(address indexed token,address indexed creator,string name,string symbol,string metadataURI,uint256 vLcai0,address pair)','event Graduation(address indexed token,address indexed pair,uint256 lcaiToPool,uint256 tokensToPool,uint256 liquidityBurned)']
+ const iface=new Interface(abi)
+ const log=(name,args)=>({address:forge,blockNumber:'0xff',...iface.encodeEventLog(iface.getEvent(name),args)})
+ const created=log('TokenCreated',[token,creator.address,'A','A','',0,other])
+ const coins=decode(abi,[created,log('Graduation',[token,other,1,2,3])])
+ assert.equal(coins[0].graduated,true)
+ const storage=mock(),[row]=await discussion(await sign(user),coin,storage,origin)
+ await discussion(await sign(creator,{question:row.id,text:'We plan a game community.',learn:true}),coin,storage,origin)
+ const {forgeEvidence}=await import('../lib/forge.js')
+ const feed=async()=>({coins,block:255,checked:Date.now()})
+ const result=await forgeEvidence('game community','forge:'+token,storage,feed)
+ assert.equal(result.replies[0].role,'creator')
+ assert.equal(result.replies[0].excerpt,'We plan a game community.')
+ assert.deepEqual((await forgeEvidence('game community','forge:'+other,storage,feed)).replies,[])
+})
