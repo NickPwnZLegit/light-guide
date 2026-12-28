@@ -54,6 +54,7 @@ function Thread({coin}){
   {stats&&<p>{stats.name} {stats.symbol} · {stats.progress!=null?stats.progress+'% to graduation':'Progress unavailable'}{wallet&&' · LightVault balance '+(stats.balance??'unavailable')}</p>}
   {(stats?.graduated??coin.graduated)&&stats&&(stats.market?<p>Pool reserves · {stats.market.lcai} WLCAI and {stats.market.tokens} tokens<br/>Reserve ratio · {stats.market.price} WLCAI per token · <a target="_blank" rel="noreferrer" href={'https://lightscan.app/address/'+stats.market.pair}>Check pool</a></p>:<p>Pool data unavailable</p>)}
   {stats?.curvePrice!=null&&<p>Curve spot price · {stats.curvePrice} LCAI per token · {stats.raised} LCAI raised</p>}
+  {stats?.creatorMetadata&&<details><summary>Creator-supplied token description</summary><p>{stats.creatorMetadata}</p><small>Public metadata · claims are not independently verified.</small></details>}
   <h3>Ask the Creator</h3>
   <p>Public thread · Only the launch wallet can answer. Keep personal details private.</p>
   {error&&<p role="alert">{error}</p>}
