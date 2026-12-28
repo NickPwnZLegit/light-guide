@@ -11,6 +11,7 @@ import { Bot, Send, RefreshCw } from 'lucide-react';
 export default function AskGuide({project,onOpen,context}) {
   const {data:progress,sync}=useBadges();
   const [useAI,setUseAI] = useState(false);
+  const forgeScoped=project?.id?.startsWith('forge:');
   const [models, setModels] = useState([]);
   const [model, setModel] = useState('');
   const [messages, setMessages] = useState([]);
@@ -169,7 +170,7 @@ export default function AskGuide({project,onOpen,context}) {
         <div className="model-controls"><label htmlFor="guide-model">Model</label><select id="guide-model" value={model} onChange={e => setModel(e.target.value)} disabled={!models.length || loading}>{models.map(item => <option key={item.id} value={item.id}>{item.id}</option>)}</select><button type="button" className="icon-action" onClick={loadModels} disabled={loading || status==='loading'} aria-label="Refresh models"><RefreshCw size={15}/></button></div>
       </div>}
       <div className="guide-choice">
-        {session && <label><input type="checkbox" checked={useAI} disabled={!model || loading} onChange={e=>setUseAI(e.target.checked)}/> Use Lightchain AI · sends text to the Mainnet API and counts topics for Guide suggestions</label>}
+        {session && !forgeScoped && <label><input type="checkbox" checked={useAI} disabled={!model || loading} onChange={e=>setUseAI(e.target.checked)}/> Use Lightchain AI · sends text to the Mainnet API and counts topics for Guide suggestions</label>}
         {(context?.startsWith('Light Finance')?['How does this work?','What fees apply?','What is locked?']:context?['Explain this lesson','What can I practice?']:project?['What does this project do?', 'What is planned?']:['What is the difference between Lightchain Mainnet and Testnet?','Gaming communities','How do I submit?','What is LightVault?','Explore the DEX scanner']).map(q=><button key={q} disabled={!connection} onClick={()=>setDraft(q)}>{q}</button>)}
       </div>
       <BadgePrompt open={()=>openWallet('badges')}/>
