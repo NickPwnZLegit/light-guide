@@ -35,7 +35,7 @@ export default async function handler(req,res) {
       const {text,project}=input;
       if(typeof text!=='string'||!text.trim()||text.length>4000)
         return res.status(400).json({error:'Enter a question up to 4,000 characters.'});
-      const result=await resolveEvidence(text,project,blob);
+      const result=await resolveEvidence(text,project,blob,{enableForge:true});
       if(!evaluation&&!result.records[0]?.route?.startsWith('#finance')&&!result.unsupported&&result.records.length)await Promise.all([recordQuestion(blob,wallet,text).catch(()=>{}),progress(blob,wallet,text,result.records[0]?.id||project).catch(()=>{})]);
       return res.status(200).json(result);
     }
