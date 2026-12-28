@@ -1,3 +1,4 @@
+import {checkSources,citations} from '../lib/sourceCheck.js'
 import {purgeExpired,utcDay} from '../lib/chatDay.js'
 import {prioritize} from '../lib/chatLearning.js'
 import {directoryAnswer,publish,history,validPublic} from '../lib/publicChat.js'
@@ -50,11 +51,11 @@ export async function handleQuestions(req,res,storage) {
       if(!evaluation&&(input.publish!==true||!validPublic(text)))return res.status(400).json({error:'Public questions require consent. Remove addresses, emails and secrets.'})
       const allowance=evaluation?null:await reserveDaily(storage,wallet,'free')
       if(allowance&&!allowance.accepted)return res.status(429).json({allowance,error:'Five free questions used. Resets at midnight UTC.'})
-      const result=await prioritize(storage,text,project,await resolveEvidence(text,project,storage,{enableForge:true}));
+      const result=await checkSources(text,project,await prioritize(storage,text,project,await resolveEvidence(text,project,storage,{enableForge:true})));
       if(!evaluation&&!result.records[0]?.route?.startsWith('#finance')&&!result.unsupported&&result.records.length)await Promise.all([recordQuestion(blob,wallet,text).catch(()=>{}),progress(blob,wallet,text,result.records[0]?.id||project).catch(()=>{})]);
       if(evaluation)return res.status(200).json(result)
       const answer=directoryAnswer(text,result)
-      const published=await publish(storage,text,answer,'Directory',null,allowance.day)
+      const published=await publish(storage,text,answer,'Directory',null,allowance.day,citations(result))
       return res.status(200).json({...result,allowance,answer,published});
     }
     const knowledgeAction=['knowledge-list','knowledge-save'].includes(input?.action);

@@ -36,6 +36,7 @@ export default function PublicChat({latest=false}){
      <small>{r.kind} · {new Date(r.date).toLocaleString()}</small>
      <h3>{r.question}</h3>
      <div style={{whiteSpace:'pre-wrap',maxHeight:latest?180:undefined,overflow:'auto'}}>{r.answer}</div>
+     {r.links?.map(link=><p key={link.n}><a href={link.url} target="_blank" rel="noopener noreferrer">[{link.n}] {link.name} · {link.label} ↗</a></p>)}
      {r.jobId&&<small>Job ID <code>{r.jobId}</code></small>}
    </article>)}
    {status==='ready'&&!rows.length&&<p>No public answers yet.</p>}

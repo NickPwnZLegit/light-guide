@@ -23,3 +23,9 @@ Each completed sponsored answer contributes fixed topic and cited source counts,
 Use server-only LIGHTCHAIN_API_KEY, BLOB_READ_WRITE_TOKEN, GUIDE_AI_CONFIG and GUIDE_SPONSOR_ENABLED=true for sponsored mode. Set CRON_SECRET for the production cleanup route. Preview and production using the same store share counters and daily history. Verify real job proof before releasing. Disable sponsorship by removing the flag and redeploying.
 
 [Mainnet contracts](https://docs.lightchain.ai/docs/getting-started/mainnet/contracts) · [Model fees](https://docs.lightchain.ai/docs/worker-and-model/run-a-worker/mainnet)
+
+## Check an answer against its source
+
+Try “What is the Testnet chain ID?” and “What does the whitepaper say about token utility?” Expand the reference and compare the summary to the linked document. The first index covers selected Lightchain network facts, developer API methods and whitepaper sections. The index is curated and must be refreshed when documentation changes. The directory currently contains one ecosystem.
+
+For project questions the Guide ranks catalog records locally, then checks up to four listed pages from the best matching projects. It sends no user question to those sites. Only bounded public HTML or text responses are read. Redirects, arbitrary URLs and non-public IP addresses are refused. Set GUIDE_BLOCKED_HOSTS to a comma-separated list to suspend website lookups for a suspect domain and its subdomains. This is not a scam guarantee. Project excerpts are unverified, and a keyword match does not establish the truth of a claim.
