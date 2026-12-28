@@ -1,6 +1,8 @@
+import useChatDay from './useChatDay'
 import React,{useEffect,useState} from 'react'
 
 export default function PublicChat({latest=false}){
+ const day=useChatDay()
  const [rows,setRows]=useState([]),[cursor,setCursor]=useState(null)
  const [status,setStatus]=useState('loading')
  useEffect(()=>{
@@ -22,13 +24,14 @@ export default function PublicChat({latest=false}){
        setStatus('ready')
      }catch{if(!signal.aborted)setStatus('error')}
    }
-   load()
+   setRows([]);setCursor(null);load()
    window.addEventListener('guide-public-answer',load)
    return ()=>{controller?.abort();window.removeEventListener('guide-public-answer',load)}
- },[latest])
+ },[latest,day])
  return <section className="panel" style={{marginBlock:16,padding:18,overflowWrap:'anywhere'}}>
    <span className="eyebrow">{latest?'LATEST PUBLIC Q&A':'LIGHTCHAIN INTELLIGENCE'}</span>
-   {!latest&&<h1>Public questions & answers</h1>}
+   {!latest&&<h1>Today’s public questions & answers</h1>}
+   <p>Clears daily at midnight UTC.</p>
    {rows.map((r,i)=><article key={r.date+'-'+i} style={{borderBottom:'1px solid #384361',paddingBlock:14}}>
      <small>{r.kind} · {new Date(r.date).toLocaleString()}</small>
      <h3>{r.question}</h3>
@@ -39,7 +42,7 @@ export default function PublicChat({latest=false}){
    {status==='loading'&&<p>Loading answers…</p>}
    {status==='error'&&<button onClick={()=>window.dispatchEvent(new Event('guide-public-answer'))}>Retry loading answers</button>}
    <div className="guide-choice">
-     <a className="secondary-link" href={latest?'#answers':'#ask-guide'}>{latest?'All public answers →':'Ask a question →'}</a>
+     <a className="secondary-link" href={latest?'#answers':'#ask-guide'}>{latest?'Today’s public answers →':'Ask a question →'}</a>
      {!latest&&cursor&&status==='ready'&&<button onClick={()=>window.dispatchEvent(new CustomEvent('guide-public-answer',{detail:cursor}))}>Older answers</button>}
    </div>
  </section>

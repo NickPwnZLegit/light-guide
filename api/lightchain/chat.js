@@ -1,3 +1,4 @@
+import {learn,prioritize} from '../../lib/chatLearning.js'
 import {publish,validPublic} from '../../lib/publicChat.js'
 import {linkedEvidence} from '../../lib/publicSources.js';
 import {progress} from '../../lib/badges.js';
@@ -37,11 +38,17 @@ export default async function handler(req, res) {
     }
     if(sponsored&&(req.body.publish!==true||!validPublic(question)))return res.status(400).json({error:'Public questions require consent. Remove addresses, emails and secrets.'})
     async function respond(data){
-      if(sponsored)data.published=await publish(blob,question,data.answer,'Sponsored',data.lightchain)
+      if(sponsored){
+        if(data.quota?.accepted){
+          try{await learn(blob,question,data.answer,data.records,data.developerSources)}
+          catch{console.warn('guide.learning.writeFailed')}
+        }
+        data.published=await publish(blob,question,data.answer,'Sponsored',data.lightchain,data.quota?.day)
+      }
       return res.status(200).json(data)
     }
     const safeMessages = [{role:'user',content:question}];
-    const { records, unsupported, replies:learnedReplies, alternatives=[], statusUnverified, forgeAnswer } = await resolveEvidence(question, projectId, blob,{enableForge:true});
+    const { records, unsupported, replies:learnedReplies, alternatives=[], statusUnverified, forgeAnswer } = await prioritize(blob,question,projectId,await resolveEvidence(question, projectId, blob,{enableForge:true}));
     const replies=[...learnedReplies,...(!unsupported&&!forgeAnswer?await linkedEvidence(records,question):[])];
     const sources = records.map(p => ({
       name:p.name, summary:p.summary, description:p.description, reviewedAt:p.reviewedAt, source:p.sourceUrl||p.website, status:p.status || 'Guide reference',

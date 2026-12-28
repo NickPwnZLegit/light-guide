@@ -58,3 +58,33 @@ test('public archive preserves answers, excludes wallet metadata and blocks sens
  assert.equal(rows[0].answer,'Example [redacted]')
  assert.ok(!JSON.stringify(rows).includes(a))
 })
+import {sharedRemaining} from '../lib/daily.js'
+import {purgeExpired,archive,utcDay} from '../lib/chatDay.js'
+import {learn,prioritize} from '../lib/chatLearning.js'
+test('even a higher setting cannot exceed five global slots under contention',async()=>{
+ const s=store(),now=new Date('2026-12-28T23:59:59Z')
+ const addresses=Array.from({length:12},(_,i)=>'0x'+String(i).padStart(40,'0'))
+ const calls=await Promise.all(addresses.map(w=>reserveDaily(s,w,'sponsored',900,now)))
+ assert.equal(calls.filter(c=>c.accepted).length,5)
+ assert.equal(await sharedRemaining(s,now),0)
+ assert.equal(await sharedRemaining(s,+now+1000),5)
+ assert.equal((await reserveDaily(s,addresses[11],'free',0,now)).remaining,4)
+ assert.equal(capacity({GUIDE_SPONSOR_ENABLED:'true',GUIDE_AI_CONFIG:a,LIGHTCHAIN_API_KEY:'mock'}),5)
+})
+test('expired chats and quota records only, no unrelated deletes',async()=>{
+ const day='2026-12-27',path='/8233000000000-12345678-1234-1234-1234-123456789012.json'
+ const keys=[archive+day+path,'guide-ai/allowances/'+day+'/sponsored.json',archive+'2026-12-28'+path,'guide-ai/learning/source-counts.json','guide-questions/v1/abc.json',archive+day+'/misc']
+ const deleted=[]
+ await purgeExpired({list:async()=>({blobs:keys.map(pathname=>({pathname}))}),del:async paths=>deleted.push(...paths)},Date.parse('2026-12-28T00:00Z'))
+ assert.deepEqual(deleted,keys.slice(0,2))
+ assert.equal(await publish(store(),'Yesterday?','Yesterday','Sponsored',null,day),false)
+})
+test('only topic and citation counts survive, primary and scoped results stay fixed',async()=>{
+ const s=store(),records=['one','two','three'].map(id=>({id}))
+ await learn(s,'wallet private wording','Sample generated answer [3]',records)
+ await learn(s,'wallet private wording','Unknown from these sources.',records)
+ const counts=JSON.parse((await s.get('guide-ai/learning/source-counts.json')).stream)
+ assert.deepEqual(counts,{wallet:{'ref:three':1,'ref:unknown':1}})
+ assert.deepEqual((await prioritize(s,'wallet',null,{records})).records.map(r=>r.id),['one','three','two'])
+ assert.deepEqual((await prioritize(s,'wallet','one',{records})).records,records)
+})

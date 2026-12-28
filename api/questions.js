@@ -1,5 +1,7 @@
+import {purgeExpired,utcDay} from '../lib/chatDay.js'
+import {prioritize} from '../lib/chatLearning.js'
 import {directoryAnswer,publish,history,validPublic} from '../lib/publicChat.js'
-import {reserveDaily} from '../lib/daily.js'
+import {reserveDaily,sharedRemaining} from '../lib/daily.js'
 import {capacity} from '../lib/sponsor.js'
 import {metadataFromURI} from '../lib/forgeKnowledge.js';
 import {catalog,details,discussion,confirmCreator} from "../lib/forge.js"
@@ -17,8 +19,12 @@ export async function handleQuestions(req,res,storage) {
   res.setHeader('Cache-Control','no-store');
   if (!['GET','POST'].includes(req.method)) return res.status(405).end();
   try {
+    if(req.method==='GET'&&req.query.reset==='chat'){
+      if(!process.env.CRON_SECRET||req.headers.authorization!=='Bearer '+process.env.CRON_SECRET)return res.status(403).json({error:'Scheduler only'})
+      return res.status(200).json({deleted:await purgeExpired(storage)})
+    }
     if(req.method==='GET'&&req.query.chat==='public')return res.status(200).json(await history(storage,req.query.cursor,req.query.latest==='1'))
-    if(req.method==='GET'&&req.query.sponsor==='status')return res.status(200).json({enabled:capacity()>0});
+    if(req.method==='GET'&&req.query.sponsor==='status')return res.status(200).json({enabled:capacity()>0,day:utcDay(),remaining:capacity()?await sharedRemaining(storage):0});
     if(req.method==='GET'&&req.query.forge==='feed')return res.status(200).json(await catalog());
     const input=req.method==='GET'? (req.query.forge==='details'?{action:'forge-details',token:req.query.token}:req.query.forge==='list'?{action:'forge-list',token:req.query.token}:{project:req.query.project,action:'list'}):req.body;
     if(["forge-feed","forge-list","forge-post","forge-details"].includes(input?.action)){
@@ -44,11 +50,11 @@ export async function handleQuestions(req,res,storage) {
       if(!evaluation&&(input.publish!==true||!validPublic(text)))return res.status(400).json({error:'Public questions require consent. Remove addresses, emails and secrets.'})
       const allowance=evaluation?null:await reserveDaily(storage,wallet,'free')
       if(allowance&&!allowance.accepted)return res.status(429).json({allowance,error:'Five free questions used. Resets at midnight UTC.'})
-      const result=await resolveEvidence(text,project,blob,{enableForge:true});
+      const result=await prioritize(storage,text,project,await resolveEvidence(text,project,storage,{enableForge:true}));
       if(!evaluation&&!result.records[0]?.route?.startsWith('#finance')&&!result.unsupported&&result.records.length)await Promise.all([recordQuestion(blob,wallet,text).catch(()=>{}),progress(blob,wallet,text,result.records[0]?.id||project).catch(()=>{})]);
       if(evaluation)return res.status(200).json(result)
       const answer=directoryAnswer(text,result)
-      const published=await publish(storage,text,answer,'Directory')
+      const published=await publish(storage,text,answer,'Directory',null,allowance.day)
       return res.status(200).json({...result,allowance,answer,published});
     }
     const knowledgeAction=['knowledge-list','knowledge-save'].includes(input?.action);

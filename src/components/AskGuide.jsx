@@ -1,3 +1,4 @@
+import useChatDay from './useChatDay'
 import {BadgePrompt,BadgeStrip,useBadges} from './Badges';
 import JobProof from './JobProof';
 import {useWallet} from './WalletContext';
@@ -14,7 +15,22 @@ export default function AskGuide({project,onOpen,context}) {
   const [sponsor,setSponsor]=useState(false)
   const [enabled,enable]=useState(false)
   const [freeLeft,setLeft]=useState(null)
-  useEffect(()=>{fetch('/api/questions?sponsor=status').then(r=>r.json()).then(x=>enable(x.enabled===true)).catch(()=>{})},[])
+  const day=useChatDay()
+  const [remaining,setRemaining]=useState(0)
+  const [used,setUsed]=useState(null)
+  useEffect(()=>{
+    let live=true
+    const refresh=()=>fetch('/api/questions?sponsor=status').then(r=>r.json()).then(x=>{
+      if(!live)return
+      enable(x.enabled===true)
+      setRemaining(x.remaining||0)
+      if(!x.enabled||!x.remaining)setSponsor(false)
+    }).catch(()=>{if(live){enable(false);setSponsor(false)}})
+    refresh()
+    window.addEventListener('guide-budget',refresh)
+    window.addEventListener('focus',refresh)
+    return ()=>{live=false;window.removeEventListener('guide-budget',refresh);window.removeEventListener('focus',refresh)}
+  },[day])
   const [models, setModels] = useState([]);
   const [model, setModel] = useState('');
   const [messages, setMessages] = useState([]);
@@ -38,7 +54,7 @@ export default function AskGuide({project,onOpen,context}) {
     previousAddress.current=connection?.address;
     if(session)loadModels();
     return ()=>{version.current++};
-  },[connection,session]);
+  },[connection,session,day]);
 
   async function loadModels() {
     const currentVersion=version.current;
@@ -130,7 +146,11 @@ export default function AskGuide({project,onOpen,context}) {
       const data = await response.json();
       if (currentVersion!==version.current) return;
       if (response.status===403) { setFreeSession(null);disconnect(); setError(data.error); return; }
-      if(sponsor)setSponsor(false);
+      if(sponsor){
+        setSponsor(false)
+        if(data.quota?.remaining===0)setUsed(connection.address+day)
+        window.dispatchEvent(new Event('guide-budget'))
+      }
       if (!sponsor && data.quota) setQuota(data.quota);
       else if (response.headers.has('X-Guide-Remaining'))
         setQuota(q=>({...q,remaining:Number(response.headers.get('X-Guide-Remaining'))}));
@@ -156,7 +176,7 @@ export default function AskGuide({project,onOpen,context}) {
 
   return <section id={context!==undefined?"ask-context":"ask-guide"} className="ask-guide-section">
     <div className="ask-guide-heading">
-      <div><span className="eyebrow">LIGHTCHAIN INTELLIGENCE</span><h2>Ask <em>{project ? 'about '+project.name : 'the Guide'}</em></h2><p>Five free directory questions per wallet daily. {enabled?'One additional sponsored model question, in any order.':'Sponsored answers are paused.'} Resets at midnight UTC.</p></div>
+      <div><span className="eyebrow">LIGHTCHAIN INTELLIGENCE</span><h2>Ask <em>{project ? 'about '+project.name : 'the Guide'}</em></h2><p>Five free directory questions per wallet daily. {enabled?'One sponsored question per wallet, in any order.':'Sponsored answers are paused.'} Resets at midnight UTC.</p>{enabled&&<p role="status">{remaining} of 5 sponsored calls left across Light Guide today. {used===connection?.address+day?"You used your sponsored call.":""}</p>}</div>
       <span className="ai-mark"><Bot size={25}/></span>
     </div>
     {context&&<p>Asking about {reference(context)?.name||context}</p>}<div className="ask-guide-panel">
@@ -179,7 +199,7 @@ export default function AskGuide({project,onOpen,context}) {
       </div>}
       <div className="guide-choice">
          {freeLeft?.day===new Date().toISOString().slice(0,10)&&<span>{freeLeft.remaining} of 5 free questions left</span>}
-        {connection&&enabled&&<label><input type="checkbox" checked={sponsor} disabled={loading} onChange={e=>{setSponsor(e.target.checked);setUseAI(false)}}/> Use today’s sponsored answer · Guide pays. Sends your question and public sources to Mainnet AI. A dispatched call counts even on timeout.</label>}
+        {connection&&enabled&&<label><input type="checkbox" checked={sponsor} disabled={loading||remaining===0||used===connection?.address+day} onChange={e=>{setSponsor(e.target.checked);setUseAI(false)}}/> Use today’s sponsored answer · Guide pays. Sends your question and public sources to Mainnet AI. A dispatched call counts even on timeout.</label>}
         {session && !sponsor && <label><input type="checkbox" checked={useAI} disabled={!model || loading} onChange={e=>setUseAI(e.target.checked)}/> Admin test · sends your question and public evidence to the Mainnet API and counts topics for Guide suggestions</label>}
         {(context?.startsWith('Light Finance')?['How does this work?','What fees apply?','What is locked?']:context?['Explain this lesson','What can I practice?']:project?['What does this project do?', 'What is planned?']:['What is the difference between Lightchain Mainnet and Testnet?','Gaming communities','How do I submit?','What is LightVault?','Explore the DEX scanner']).map(q=><button key={q} disabled={!connection} onClick={()=>setDraft(q)}>{q}</button>)}
       </div>
@@ -192,7 +212,7 @@ export default function AskGuide({project,onOpen,context}) {
       </div>
       {error && <div className="ask-guide-error" role="alert">{error}</div>}
 
-      <form className="ask-guide-form" onSubmit={sendMessage} style={{flexWrap:"wrap"}}><small style={{width:"100%"}}>{useAI?"Admin test · excluded from public history":"Public Q&A · Your question and answer will be saved and shown to everyone. Leave out personal details, secrets and addresses."}</small><textarea aria-label="Guide question" value={draft} onChange={e => setDraft(e.target.value)} placeholder={connection?'Ask a question about a project or technology…':'Connect your wallet to ask free questions…'} rows={2} maxLength={4000} disabled={loading||!connection}/><button type="submit" disabled={!connection || !draft.trim() || (useAI && (!model || !session || status!=='ready' || (quota?.remaining===0 && quota.day===new Date().toISOString().slice(0,10)))) || loading} aria-label={useAI?"Send admin question":"Post public question"}><Send size={17}/></button></form>
+      <form className="ask-guide-form" onSubmit={sendMessage} style={{flexWrap:"wrap"}}><small style={{width:"100%"}}>{useAI?"Admin test · excluded from public history":"Public Q&A · Visible to everyone until midnight UTC. Sponsored topics and citation counts may be retained. Leave out personal details, secrets and addresses."}</small><textarea aria-label="Guide question" value={draft} onChange={e => setDraft(e.target.value)} placeholder={connection?'Ask a question about a project or technology…':'Connect your wallet to ask free questions…'} rows={2} maxLength={4000} disabled={loading||!connection}/><button type="submit" disabled={!connection || !draft.trim() || (useAI && (!model || !session || status!=='ready' || (quota?.remaining===0 && quota.day===new Date().toISOString().slice(0,10)))) || loading} aria-label={useAI?"Send admin question":"Post public question"}><Send size={17}/></button></form>
       <p className="ask-guide-disclaimer">Mainnet integration preview. AI responses can be inaccurate and are not endorsements. Do not enter secrets, wallet credentials, or private information. Free directory questions never use LCAI. Sponsored and admin inference may consume the API key's prepaid LCAI balance.</p>
     </div>
   </section>;
