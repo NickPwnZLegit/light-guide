@@ -16,11 +16,11 @@ export function Evidence({records,onOpen,replies=[]}) {
     <small>{network(p)} · {p.sourceLabel || 'Guide notes'} · Snapshot {p.reviewedAt||snapshot}</small>
     {p.testnetUrl && <a href={p.testnetUrl} target="_blank" rel="noreferrer">Testnet gas and faucet ↗</a>}
     {p.website && p.sourceUrl && <a href={p.website} target="_blank" rel="noreferrer">Project website ↗</a>}
-    {p.id && <button onClick={()=>onOpen(p)}>View record →</button>}
+    {p.id && <button onClick={()=>p.route?.startsWith('#forge')?location.hash=p.route:onOpen(p)}>View record →</button>}
     {(p.sourceUrl || p.route || p.website) && <a href={p.sourceUrl || p.route || p.website}>{p.sourceUrl?(p.listingType==='lightchain-hub'?'Hub':'Public source'):p.route?'Open tool':'Network documentation'} ↗</a>}
   </article>)}{replies.map((r,i)=><article key={r.id}>
-    <strong>[{records.length+i+1}] {r.name} · {r.role==='website'?'Public website excerpt':r.role==='administrator'?'Administrator answer':r.role==='creator'?'Creator reply':'Developer reply'}</strong>
-    <small>{r.date.slice(0,10)} · UTC</small><p>{r.excerpt}</p>{r.source&&<a href={r.source} target="_blank" rel="noreferrer">{r.role==='website'?'Original public page ↗':'Reviewed public source ↗'}</a>}
+    <strong>[{records.length+i+1}] {r.name} · {r.role==='website'?'Public website excerpt':r.role==='administrator'?'Administrator answer':r.role==='creator'?'Creator reply':r.role==='metadata'?'Creator metadata':'Developer reply'}</strong>
+    <small>{r.date.slice(0,10)} · UTC</small><p>{r.excerpt}</p>{r.source&&<a href={r.source} target="_blank" rel="noreferrer">{r.role==='website'?'Original public page ↗':r.role==='metadata'?'Token contract ↗':'Reviewed public source ↗'}</a>}
     <button onClick={()=>{location.hash=r.project.startsWith('forge:')?'forge/'+r.project.slice(6):'project/'+r.project+'/qa';requestAnimationFrame(()=>document.querySelector('.ask-devs:not(.dev-inbox)')?.scrollIntoView())}}>View project discussion →</button>
   </article>)}</div>;
 }
