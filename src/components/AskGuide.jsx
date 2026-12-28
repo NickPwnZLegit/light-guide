@@ -103,7 +103,7 @@ export default function AskGuide({project,onOpen,context}) {
         records=data.records||[];alternatives=data.alternatives||[];
         if(!records.length||data.unsupported){reply('Unknown from these sources. The Guide cannot verify live claims or assess safety.');return;}
         const sources=data.replies||[];
-        const notes=sources.map((r,i)=>r.name+' · '+(r.role==='administrator'?'Administrator':'Developer')+' statement ('+r.date.slice(0,10)+') ['+(records.length+i+1)+']: '+r.excerpt);
+        const notes=sources.map((r,i)=>r.name+' · '+(r.role==='administrator'?'Administrator':r.role==='creator'?'Creator':'Developer')+' statement ('+r.date.slice(0,10)+') ['+(records.length+i+1)+']: '+r.excerpt);
         sync(text,records[0]?.id||project?.id);reply(data.comparison?comparisonAnswer(records)+(notes.length?'\n\nContributor statements:\n'+notes.join('\n\n'):'')+(data.statusUnverified?'\n\nCurrent deployment and launch dates are unknown from these sources.':''):sources.length?(records[0]?.id==='lightvault'?explain(text,records)+'\n\n':'')+notes.join('\n\n')+'\n\nContributor statements are not independently verified.':explain(text,records),false,sources);
       }catch(err){
         if(currentVersion===version.current){setMessages(messages);setDraft(text);setError(err.message||'Connect and verify your wallet to continue.');}
