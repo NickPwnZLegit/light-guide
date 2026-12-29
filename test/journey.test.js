@@ -166,14 +166,14 @@ test('delisted projects disappear from existing passports and feeds without chan
  const file=db.rows.get('guide-journey/v1/passports/'+me.id+'.json')
  const state=JSON.parse(file.stream)
  state.xp=425
- state.following.push('orcalearn')
- state.explored=['orcamail']
- state.favorites=['node-builder',project]
+ state.following.push('withdrawn-1')
+ state.explored=['withdrawn-2']
+ state.favorites=['withdrawn-0',project]
  file.stream=JSON.stringify(state)
  const before=file.stream
  await run(db,'v5-announce',{project,text:'Current news',kind:'Update'},b,admin)
  const posts=[...db.rows.values()].find(f=>f.stream.includes('Current news'))
- posts.stream=JSON.stringify([...JSON.parse(posts.stream),{project:'smart-contract-explainer',text:'Archived news',kind:'Update'}])
+ posts.stream=JSON.stringify([...JSON.parse(posts.stream),{project:'withdrawn-3',text:'Archived news',kind:'Update'}])
  const profile=await run(db,'v5-me')
  assert.deepEqual(profile.following,[project])
  assert.deepEqual(profile.favorites,[project])

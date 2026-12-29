@@ -6,13 +6,6 @@ import {useWallet} from './WalletContext'
 import {call} from './Journey'
 const name=id=>projects.find(p=>p.id===id)?.name||id
 const link=id=><a key={id} href={'#project/'+id}>{name(id)} ↗</a>
-function DirectoryUpdate(){
- return <article>
-  <small>DIRECTORY UPDATE · <time dateTime="2026-12-29">December 29, 2026</time></small>
-  <p>Light Guide removed four listings at developer Keiko’s request, as reported by the Guide maintainer. This change applies only to Light Guide.</p>
- </article>
-}
-
 export default function Hub({page,project}){
  const {session,freeSession,connection,openWallet}=useWallet()
  const token=session?.token||freeSession?.token
@@ -75,7 +68,7 @@ function Space({page,project,token,openWallet,connection,staff}){
  {error&&<p role="alert">{error} <a href="#journey">Check sign-in</a></p>}
  {notice&&<p role="status">{notice}</p>}
  {academy&&<><small>LIGHTCHAIN ACADEMY · {me?.certificates.length||0} / 6</small><h1>Learn by doing</h1><p>Try each exercise at your own pace. Pass the quiz for a Guide certificate and 75 XP. Three attempts per lesson each UTC day.</p></>}
- {activity&&<><h1>Community feed</h1><p>Catch up on announcements, developer answers and learning milestones.</p>{(filter==='All'||filter==='Update')&&<DirectoryUpdate/>}</>}
+ {activity&&<><h1>Community feed</h1><p>Catch up on announcements, developer answers and learning milestones.</p></>}
  {studio&&<h1>Developer studio</h1>}
  {project&&!me&&<p>Save {name(project)} and follow developer updates with your wallet.</p>}
  {gate}
@@ -113,7 +106,6 @@ function Space({page,project,token,openWallet,connection,staff}){
    }}>Prepare a question →</button>}</>}
  </details>
  <details><summary>Latest updates</summary>
-   <DirectoryUpdate/>
    {feed((me.following.length?entries.filter(f=>me.following.includes(f.project)):entries).slice(0,3),'No updates yet.')}
    <a href="#activity">All activity →</a>
  </details></>}

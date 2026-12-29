@@ -49,7 +49,7 @@ test('Home renders independent free and sponsored forms above Forge and shortcut
   assert.equal(html.split('<textarea').length-1,2)
   assert(html.includes('published permanently')&&html.includes('Public for 24 hours'))
   assert(!html.includes('Admin test'))
-  for(const id of ['orcalearn','orcamail','smart-contract-explainer','node-builder']){
+  for(const id of ['withdrawn-1','withdrawn-2','withdrawn-3','withdrawn-0']){
    globalThis.location.hash='#project/'+id+'/qa'
    const old=renderToStaticMarkup(React.createElement(App))
    assert(old.includes('Explore dApps'))
@@ -57,6 +57,16 @@ test('Home renders independent free and sponsored forms above Forge and shortcut
   }
   globalThis.location.hash='#activity'
   const feed=renderToStaticMarkup(React.createElement(App))
-  assert(feed.includes('developer Keiko’s request'))
+  assert(feed.includes('Community feed')&&!feed.includes('DIRECTORY UPDATE'))
  }finally{globalThis.location=previous;await server.close()}
+})
+
+import {isReviewedProject} from '../src/data/projects.js'
+import {networks} from '../src/data/networks.js'
+test('unreviewed records cannot be restored by refreshing the catalog',()=>{
+ for(const listingType of ['lightchain-hub','developer-test','external']){
+  assert.equal(isReviewedProject({networkId:'lightchain',listingType,id:'withdrawn-project'}),false)
+ }
+ assert.deepEqual(projects.filter(p=>p.listingType==='lightchain-hub').map(p=>p.id),networks[0].projectIds)
+ assert.equal(projects.filter(p=>p.listingType==='developer-test').length,7)
 })
