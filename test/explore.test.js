@@ -49,5 +49,14 @@ test('Home renders independent free and sponsored forms above Forge and shortcut
   assert.equal(html.split('<textarea').length-1,2)
   assert(html.includes('published permanently')&&html.includes('Public for 24 hours'))
   assert(!html.includes('Admin test'))
+  for(const id of ['orcalearn','orcamail','smart-contract-explainer','node-builder']){
+   globalThis.location.hash='#project/'+id+'/qa'
+   const old=renderToStaticMarkup(React.createElement(App))
+   assert(old.includes('Explore dApps'))
+   assert(!old.includes('#project/'+id))
+  }
+  globalThis.location.hash='#activity'
+  const feed=renderToStaticMarkup(React.createElement(App))
+  assert(feed.includes('developer Keiko’s request'))
  }finally{globalThis.location=previous;await server.close()}
 })

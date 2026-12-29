@@ -22,7 +22,8 @@ export function Shortcuts(){
  const [editing,edit]=useState(false)
  const visible=Object.keys(shortcuts).filter(k=>!['guide','chatbot','academy','answers','chatbot-answers','forge'].includes(k))
  const pinned=[...new Set(pins)].filter(k=>visible.includes(k))
- const resume=last && !pinned.includes(last.path) && !['guide','chatbot','academy','answers','chatbot-answers','forge'].includes(last.path)
+ const savedProject=last?.path?.match(/^(?:project|finance\/give)\/([^/]+)/)?.[1]
+ const resume=last && (!savedProject||projects.some(p=>p.id===savedProject)) && !pinned.includes(last.path) && !['guide','chatbot','academy','answers','chatbot-answers','forge'].includes(last.path)
  return <section className="pins8" aria-label="Shortcuts">
    <header><h2>Shortcuts</h2>
      <button aria-expanded={editing} onClick={()=>edit(!editing)}>{editing?'Done':'Edit'}</button>

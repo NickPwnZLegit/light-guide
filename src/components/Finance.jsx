@@ -11,9 +11,9 @@ const views={services:'Payments',give:'Donations',earn:'Learn & earn',stake:'Sta
 const fmt=n=>n.toLocaleString('en-US',{maximumSignificantDigits:7})
 export default function Finance({view='services'}){
  const target=view==='give'?location.hash.split('/')[2]:null
- const redirect=target&&projects.some(p=>p.id===target)&&!allowsDonationPreview(target)
+ const redirect=target&&!allowsDonationPreview(target)
  useEffect(()=>{
-  if(redirect)location.replace('#project/'+target)
+  if(redirect)location.replace(projects.some(p=>p.id===target)?'#project/'+target:'#explore')
  },[redirect,target])
  if(redirect)return null
  return <FinancePanel view={view}/>

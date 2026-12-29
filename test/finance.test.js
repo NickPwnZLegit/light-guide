@@ -49,7 +49,7 @@ import {createServer} from 'vite'
 import React from 'react'
 import {renderToStaticMarkup as render} from 'react-dom/server'
 
-test('opted-out projects remain listed without donation links, previews or payout eligibility',async()=>{
+test('removed projects cannot open donation previews or receive payouts',async()=>{
  const excluded=['node-builder','orcalearn','orcamail','smart-contract-explainer']
  const previous=globalThis.location
  const server=await createServer({server:{middlewareMode:true,hmr:false},optimizeDeps:{noDiscovery:true},plugins:[{
@@ -66,7 +66,8 @@ test('opted-out projects remain listed without donation links, previews or payou
   }
   const picker=give('')
   for(const id of excluded){
-   assert(projects.some(p=>p.id===id))
+   assert(!projects.some(p=>p.id===id))
+   assert(!picker.includes('value="'+id+'"'))
    assert.equal(give(id),'')
    const record={project:id,active:true,projectVerified:true,walletVerified:true,chainId:9200,reviewId:'test',wallet:'0x1111111111111111111111111111111111111111',expires:100}
    assert.equal(recipient(id,{[id]:record},10),null)

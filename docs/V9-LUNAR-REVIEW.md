@@ -1,5 +1,13 @@
 # Light Guide V9 | Lunar review
 
+## December 29, 2026 — Directory update
+
+Nick, the Light Guide maintainer, reports that developer Keiko requested removal of their projects from Light Guide. The Guide removed Node Builder, OrcaLearn, OrcaMail and Smart Contract Explainer from discovery, project pages, developer Q&A, recommendations and project-specific Intelligence sources. This supersedes the earlier donation-only change in PR #17.
+
+The change is limited to Light Guide. It does not change the official Lightchain Hub or the underlying applications. Existing user records and earned XP are preserved.
+
+## Review setup
+
 Use the PR preview’s exact deployment hostname in a wallet browser. Preview protection may require Vercel access. Production activation is separate.
 
 ## Review the experience
