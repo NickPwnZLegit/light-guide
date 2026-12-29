@@ -7,13 +7,12 @@ import LightVault from './components/LightVault';
 import {useWallet} from './components/WalletContext';
 import Journey from './components/Journey';
 import GuideDemo from './components/GuideDemo';
-import {WalletButton} from './components/WalletContext';
-import React, { useEffect, useMemo, useState } from 'react';
-import { Search, Network, ArrowUpRight, Menu, X, Gamepad2, Users, Heart, Wallet, Repeat2, Landmark, Sprout, GitBranch, BarChart3, Image, Rocket, BookOpen, BrainCircuit, Fingerprint, Server, Handshake, Building2 } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Network, ArrowUpRight } from 'lucide-react';
 import { categories } from './data/categories';
 import { networks } from './data/networks';
 import { projects } from './data/projects';
-import ProjectCard from './components/ProjectCard';
+import Explore from './components/Explore';
 import ProjectDetail from './components/ProjectDetail';
 import Intelligence from './components/Intelligence';
 import './styles/intelligence.css';
@@ -80,41 +79,25 @@ function LightchainDexPreview({ onOpenScanner }) {
 export default function App() {
   const {connection}=useWallet();
   const [path,setPath]=useState(location.hash.slice(1));
-  const [query, setQuery] = useState('');
-  const [sortBy, setSortBy] = useState('featured');
-  const [selectedProject, setSelectedProject] = useState(null);
-  const [selectedCategory, setSelectedCategory] = useState(null);
-  const [mobileMenu, setMobileMenu] = useState(false);
-  const [activePage, setActivePage] = useState('home');
-  const [publicId,setPublicId]=useState(null);
-  const networkById = id => networks.find(n => n.id === id);
-  const categoryProjects = useMemo(() => {
-    if (!selectedCategory) return [];
-    const matches = projects.filter(p => p.categoryIds.includes(selectedCategory.id));
-    if (sortBy === 'az') matches.sort((a,b) => a.name.localeCompare(b.name));
-    if (sortBy === 'za') matches.sort((a,b) => b.name.localeCompare(a.name));
-    if (sortBy === 'network') matches.sort((a,b) => (networkById(a.networkId)?.name || '').localeCompare(networkById(b.networkId)?.name || ''));
-    return matches;
-  }, [selectedCategory, sortBy]);
-  const searchResults = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return [];
-    return projects.filter(p => [p.name,p.summary,p.description,...p.categoryIds].join(' ').toLowerCase().includes(q));
-  }, [query]);
+  const [target,id]=path.split('/')
+  const selectedProject=target==='project'?projects.find(p=>p.id===id):null
+  const publicId=target==='passport'?id:null
+  const activePage=['explore','categories','category'].includes(target)?'explore':
+    ({'ask-guide':'guide',guide:'guide',chatbot:'chatbot','chatbot-answers':'chatbot-answers',answers:'answers','dev-answers':'dev-answers',arena:'arena',forge:'forge',admin:'admin',lightvault:'lightvault',finance:'finance',learning:'learning',academy:'academy',activity:'activity',studio:'studio',journey:'journey',passport:'journey',demo:'demo','dex-scanner':'scanner','submit-project':'submit','review-queue':'review'})[target] || 'home'
+  const networkById = id => networks.find(n => n.id === id)
+  const [directory,setDirectory]=useState({query:'',category:'',order:'hub'})
   const openProject = project => { location.hash = 'project/'+project.id; };
-  const goHome = () => { location.hash='home'; setQuery(''); setMobileMenu(false); window.scrollTo(0,0); };
+  const goHome = () => { location.hash='home';window.scrollTo(0,0) }
   useEffect(() => {
     function navigate(){
-      setPath(location.hash.slice(1));
-      const [target,id] = location.hash.slice(1).split('/');
-      setMobileMenu(false);
-      setSelectedProject(target==='project' ? projects.find(p=>p.id===id) : null);
-      setSelectedCategory(target==='category' ? categories.find(c=>c.id===id) : null);
-      setPublicId(target==='passport'?id:null);
-      setActivePage(({'ask-guide':'guide',guide:'guide',chatbot:'chatbot','chatbot-answers':'chatbot-answers',answers:'answers',arena:'arena',forge:'forge',admin:'admin',lightvault:'lightvault',finance:'finance',learning:'learning',academy:'academy',activity:'activity',studio:'studio',journey:'journey',passport:'journey',demo:'demo','dex-scanner':'scanner','submit-project':'submit','review-queue':'review'})[target] || 'home');
-      if(target!=='project') setQuery('');
+      const nextPath=location.hash.slice(1)
+      const [target,id]=nextPath.split('/')
+      setPath(nextPath)
+      if(target==='category'||target==='categories'){
+        setDirectory({query:'',category:target==='category'&&categories.some(c=>c.id===id)?id:'',order:'hub'})
+      }
       requestAnimationFrame(()=>requestAnimationFrame(()=>{
-        const section = target==='categories'?null:document.getElementById(target);
+        const section = ['categories','networks','about'].includes(target)?null:document.getElementById(target);
         if(section) section.scrollIntoView(); else window.scrollTo(0,0);
       }));
     }
@@ -125,18 +108,12 @@ export default function App() {
 
   return <div className="app-shell">
     <Navigation path={path} project={selectedProject} onOpen={openProject} goHome={goHome}/>
-    {['guide','chatbot','answers','chatbot-answers'].includes(activePage)?<main key={activePage} className="page-wrap standalone-page">
+    {['guide','chatbot','answers','chatbot-answers','dev-answers'].includes(activePage)?<main key={activePage} className="page-wrap standalone-page">
       {['guide','chatbot'].includes(activePage)&&<AskGuide sponsor={activePage==='chatbot'} onOpen={openProject}/>}
-      <PublicChat paid={activePage.startsWith('chatbot')} latest={!activePage.endsWith('answers')}/>
-    </main>:activePage==='arena'?<Arena key={path} source={path.split('/')[1]}/>:activePage==='forge'?<Forge key={path+connection?.address} selectedToken={path.split('/')[1]}/>:activePage==='lightvault'?<LightVault/>:activePage==='finance'?<main className="page-wrap"><Finance key={path+connection?.address} view={path.split('/')[1]}/></main>:activePage==='admin'?<main className="page-wrap"><Admin/></main>:activePage==='learning'?<main className="page-wrap"><Learning/></main>:['academy','activity','studio'].includes(activePage)?<main className="page-wrap"><Hub key={path} page={activePage}/></main>:activePage === 'journey' ? <Journey key={location.hash} publicId={publicId} onOpen={openProject}/> : activePage === 'demo' ? <GuideDemo onOpen={openProject}/> : activePage === 'scanner' ? <main className="page-wrap standalone-page"><DexScanner/></main> : activePage === 'submit' ? <main className="page-wrap standalone-page"><ProjectSubmission categories={categories}/></main> : activePage === 'review' ? <main className="page-wrap standalone-page"><ReviewerPortal/></main> : selectedProject ? <main className="page-wrap"><ProjectDetail key={path} section={path.split('/')[2]} project={selectedProject} network={networkById(selectedProject.networkId)} categories={categories} onBack={()=>location.hash="categories"}/>{(!path.split("/")[2] || path.split("/")[2]==="overview" || path.split("/")[2]==="intelligence")&&<AskGuide key={selectedProject.id} project={selectedProject} onOpen={openProject}/>}</main> :
-    selectedCategory ? <main className="page-wrap category-page">
-      <button className="back-link" onClick={() => location.hash="categories"}>← All categories</button>
-      <div className="category-page-heading"><span className="eyebrow">BROWSE BY INTEREST</span><h1>{selectedCategory.name}</h1><p>{selectedCategory.description}</p><span className="result-count">{categoryProjects.length} listed {categoryProjects.length === 1 ? 'project' : 'projects'}</span></div>
-      <div className="category-page-toolbar"><label className="search-box"><Search size={18}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Find a project in this category..." /></label><select value={sortBy} onChange={e=>setSortBy(e.target.value)} aria-label="Sort projects"><option value="featured">Curated order</option><option value="az">Name: A to Z</option><option value="za">Name: Z to A</option><option value="network">Group by network</option></select></div>
-      <div className="project-grid">{categoryProjects.filter(p => !query.trim() || [p.name,p.summary,p.description].join(' ').toLowerCase().includes(query.toLowerCase())).map(p=><ProjectCard key={p.id} project={p} networkName={networkById(p.networkId)?.name} onOpen={()=>openProject(p)}/>)}</div>
-      {categoryProjects.filter(p => !query.trim() || [p.name,p.summary,p.description].join(' ').toLowerCase().includes(query.toLowerCase())).length===0 && <div className="empty-state">No projects are listed here yet. Try another category or check back as the directory grows.</div>}
-    </main> :
-    !['categories','networks','about','learn'].includes(path.split('/')[0]) ?
+      <PublicChat devs={activePage==='dev-answers'} paid={activePage.startsWith('chatbot')} latest={!activePage.endsWith('answers')}/>
+    </main>:activePage==='arena'?<Arena key={path} source={path.split('/')[1]}/>:activePage==='forge'?<Forge key={path+connection?.address} selectedToken={path.split('/')[1]}/>:activePage==='lightvault'?<LightVault/>:activePage==='finance'?<main className="page-wrap"><Finance key={path+connection?.address} view={path.split('/')[1]}/></main>:activePage==='admin'?<main className="page-wrap"><Admin/></main>:activePage==='learning'?<main className="page-wrap"><Learning/></main>:['academy','activity','studio'].includes(activePage)?<main className="page-wrap"><Hub key={path} page={activePage}/></main>:activePage === 'journey' ? <Journey key={location.hash} publicId={publicId} onOpen={openProject}/> : activePage === 'demo' ? <GuideDemo onOpen={openProject}/> : activePage === 'scanner' ? <main className="page-wrap standalone-page"><DexScanner/></main> : activePage === 'submit' ? <main className="page-wrap standalone-page"><ProjectSubmission categories={categories}/></main> : activePage === 'review' ? <main className="page-wrap standalone-page"><ReviewerPortal/></main> : selectedProject ? <main className="page-wrap"><ProjectDetail key={path} section={path.split('/')[2]} project={selectedProject} network={networkById(selectedProject.networkId)} categories={categories} onBack={()=>location.hash="explore"}/>{(!path.split("/")[2] || path.split("/")[2]==="overview" || path.split("/")[2]==="intelligence")&&<AskGuide key={selectedProject.id} project={selectedProject} onOpen={openProject}/>}</main> :
+    activePage==='explore'? <Explore filters={directory} setFilters={setDirectory}/> :
+    !['networks','about','learn'].includes(target) ?
     <main className="page-wrap compact-home">
       <Intelligence home/>
       <ForgePreview/>
@@ -144,23 +121,14 @@ export default function App() {
       <Hub page="home"/>
       <section className="recent-guide" aria-label="Latest public answers">
         <h2>Latest Q&amp;A</h2>
-        <PublicChat compact latest/><PublicChat compact latest paid/>
+        <a className="latest-link" href="#dev-answers"><span>Ask the Devs</span><strong>All project questions and replies</strong><span>→</span></a><PublicChat compact latest/><PublicChat compact latest paid/>
       </section>
       <LightchainDexPreview onOpenScanner={()=>{location.hash='dex-scanner'}}/>
-    </main> :
-    <main>
-      <div className="page-wrap"><Intelligence onOpen={openProject}/><ForgePreview/></div>
-      <div id="categories" className="page-wrap directory-query"><label className="home-search category-search"><Search size={19}/><input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search projects, tools, or communities…" aria-label="Search the directory"/></label></div>
-      {query.trim() ? <section className="page-wrap section search-results"><div className="section-heading"><div><span className="eyebrow">DIRECTORY SEARCH</span><h2>Matching projects</h2></div><span className="result-count">{searchResults.length} results</span></div><div className="project-grid">{searchResults.map(p=><ProjectCard key={p.id} project={p} networkName={networkById(p.networkId)?.name} onOpen={()=>openProject(p)}/>)}</div>{!searchResults.length && <div className="empty-state">No matches yet. Try a broader search or browse a category below.</div>}</section> :
-      <section className="category-band"><div className="page-wrap section category-home"><div className="section-heading"><div><span className="eyebrow">FIND YOUR STARTING POINT</span><h2>Explore what <em>moves you.</em></h2></div></div>
-        <div className="category-grid">{categories.map(c => <button key={c.id} className={"category-tile category-" + c.id} onClick={() => {location.hash="category/"+c.id;setQuery('');setSortBy('featured');window.scrollTo({top:0,behavior:'smooth'});}}>
-          <span className="category-icon">{(() => { const icons = { gaming:Gamepad2, social:Users, food:Heart, wallets:Wallet, dex:Repeat2, lending:Landmark, staking:Sprout, bridges:GitBranch, derivatives:BarChart3, nft:Image, launchpads:Rocket, analytics:Search, education:BookOpen, ai:BrainCircuit, identity:Fingerprint, infrastructure:Server, impact:Handshake, communities:Building2 }; const Icon = icons[c.id] || Network; return <Icon size={21}/>; })()}</span>
-          <span className="category-name">{c.name}</span><small>{projects.filter(p=>p.categoryIds.includes(c.id)).length} listed {projects.filter(p=>p.categoryIds.includes(c.id)).length===1?'project':'projects'}</small><ArrowUpRight className="category-arrow" size={17}/>
-        </button>)}</div>
-      </div></section>}
-      <section className="page-wrap section network-directory" id="networks"><div className="section-heading"><div><span className="eyebrow">NETWORK DIRECTORY</span><h2>Explore networks</h2></div><p>Hub listings and developer test entries.</p></div><div className="network-grid">{networks.map(n=><article className={n.featured?'network-card featured':'network-card'} key={n.id}><div className="network-card-head"><span className="network-symbol"><Network size={21}/></span>{n.featured&&<span className="flagship">PRIMARY ECOSYSTEM</span>}</div><h3>{n.name}</h3><p>{n.description}</p><span className="network-status">{n.status}</span></article>)}</div></section>
-      <LightchainDexPreview onOpenScanner={() => {location.hash="dex-scanner";setSelectedProject(null);setSelectedCategory(null);window.scrollTo({top:0,behavior:"smooth"});}}/>
+    </main> : target==='about'?<main>
       <section className="guide-band" id="about"><div className="page-wrap guide-inner"><div className="guide-icon">✦</div><div><span className="eyebrow">INFORMATION WITH CONTEXT</span><h2>Explore with <em>clarity.</em></h2><p>Light Guide is an independent informational directory built around public project information. A listing is not an endorsement or verification of every project claim.</p></div><aside className="guide-note"><b>Public information only</b><span>No member accounts, private records, wallet credentials, or connections to production community databases.</span></aside></div></section>
+    </main> : <main>
+      <div className="page-wrap"><Intelligence onOpen={openProject}/></div>
+      <section className="page-wrap section network-directory" id="networks"><div className="section-heading"><div><span className="eyebrow">NETWORK DIRECTORY</span><h2>Explore networks</h2></div><p>Hub listings and developer test entries.</p></div><div className="network-grid">{networks.map(n=><article className={n.featured?'network-card featured':'network-card'} key={n.id}><div className="network-card-head"><span className="network-symbol"><Network size={21}/></span>{n.featured&&<span className="flagship">PRIMARY ECOSYSTEM</span>}</div><h3>{n.name}</h3><p>{n.description}</p><span className="network-status">{n.status}</span></article>)}</div></section>
     </main>}
     <footer className="footer"><div className="page-wrap footer-inner"><a href="#review-queue">Review Queue</a><a href="#networks">Networks</a><span>Discover responsibly. Verify details with official project sources.</span></div></footer>
   </div>;

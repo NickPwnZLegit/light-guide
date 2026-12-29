@@ -6,10 +6,10 @@ import {courses} from '../data/academy'
 import {readLocal,writeLocal} from './Finance'
 import {call} from './Journey'
 import AskGuide from './AskGuide'
-const links=[['home','Home',House],['categories','Explore',Compass],['guide','Intelligence',BrainCircuit],['academy','Learn',GraduationCap],['journey/profile','Profile',UserRound]]
-const shortcuts={guide:'Free Light Guide',chatbot:'Sponsored chatbot',answers:'Free archive','chatbot-answers':'Chatbot history',arena:'App Arena',forge:'Filament Forge',lightvault:'LightVault',finance:'Light Finance','finance/give':'Donations','dex-scanner':'DEX scanner',learning:'Knowledge Centre',activity:'Community feed',journey:'Quests & badges',academy:'Academy','submit-project':'Submit project',about:'About',demo:'Demo',networks:'Networks'}
+const links=[['home','Home',House],['explore','Explore',Compass],['guide','Intelligence',BrainCircuit],['academy','Learn',GraduationCap],['journey/profile','Profile',UserRound]]
+const shortcuts={guide:'Free Light Guide',chatbot:'Sponsored chatbot',answers:'Free archive','dev-answers':'Ask the Devs','chatbot-answers':'Chatbot history',arena:'App Arena',forge:'Filament Forge',lightvault:'LightVault',finance:'Light Finance','finance/give':'Donations','dex-scanner':'DEX scanner',learning:'Knowledge Centre',activity:'Community feed',journey:'Quests & badges',academy:'Academy','submit-project':'Submit project',about:'About',demo:'Demo',networks:'Networks'}
 const groups=[
- ['Intelligence',['guide','chatbot','answers','chatbot-answers']],
+ ['Intelligence',['dev-answers','guide','chatbot','answers','chatbot-answers']],
  ['Community',['activity','learning','journey','academy']],
  ['Network',['lightvault','finance','finance/give','dex-scanner','forge','networks']],
  ['Build',['arena','submit-project','demo','about']]
@@ -50,7 +50,7 @@ export default function Navigation({path,project,onOpen,goHome}){
  const token=session?.token||freeSession?.token
  const [panel,set]=useState(''),[collapsed,fold]=useState(false),[query,search]=useState(''),[remote,results]=useState([]),[alerts,show]=useState([]),[lesson,study]=useState(null)
  const dialog=useRef(null),route=path.split('/')[0]
- const active=['categories','networks','about','learn','project','category','activity','arena','forge','dex-scanner','finance'].includes(route)?1:['learning','ask-guide','guide','chatbot','answers','chatbot-answers'].includes(route)?2:route==='academy'?3:['passport','journey','lightvault'].includes(route)?4:0
+ const active=['explore','categories','networks','about','learn','project','category','activity','arena','forge','dex-scanner','finance'].includes(route)?1:['dev-answers','learning','ask-guide','guide','chatbot','answers','chatbot-answers'].includes(route)?2:route==='academy'?3:['passport','journey','lightvault'].includes(route)?4:0
  useEffect(()=>{
   set('');study(null)
   const k='resume-pins-'+(connection?.address||'guest')

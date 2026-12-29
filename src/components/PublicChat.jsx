@@ -1,14 +1,14 @@
 import useChatDay from './useChatDay'
 import React,{useEffect,useState} from 'react'
 
-export default function PublicChat({latest=false,paid=false,compact=false}){
+export default function PublicChat({devs=false,latest=false,paid=false,compact=false}){
  const day=useChatDay()
  const [rows,setRows]=useState([]),[cursor,setCursor]=useState(null)
  const [status,setStatus]=useState('loading')
  useEffect(()=>{
    let controller
    async function load(event){
-     if(event?.detail&&event.detail.paid!==paid)return
+     if(event?.detail&&(event.detail.paid!==paid||event.detail.devs!==devs||compact))return
      controller?.abort()
      controller=new AbortController()
      const {signal}=controller
@@ -16,8 +16,8 @@ export default function PublicChat({latest=false,paid=false,compact=false}){
      if(event?.detail&&!page)return
      setStatus('loading')
      try{
-       const url='/api/questions?chat=public&service='+(paid?'sponsored':'directory')+(compact?'&latest=1':page?'&cursor='+encodeURIComponent(page):'')
-       const res=await fetch(url,{signal})
+       const url=(devs?'/api/questions?chat=devs':'/api/questions?chat=public&service='+(paid?'sponsored':'directory'))+(compact?'&latest=1':page?'&cursor='+encodeURIComponent(page):'')
+       const res=await fetch(url,{signal,cache:'no-store'})
        if(!res.ok)throw Error()
        const data=await res.json()
        if(signal.aborted)return
@@ -29,8 +29,10 @@ export default function PublicChat({latest=false,paid=false,compact=false}){
    }
    setRows([]);setCursor(null);load()
    window.addEventListener('guide-public-answer',load)
-   return ()=>{controller?.abort();window.removeEventListener('guide-public-answer',load)}
- },[latest,day,paid,compact])
+   const refresh=()=>{if(!document.hidden)load()}
+   document.addEventListener('visibilitychange',refresh)
+   return ()=>{controller?.abort();document.removeEventListener('visibilitychange',refresh);window.removeEventListener('guide-public-answer',load)}
+ },[latest,day,paid,compact,devs])
  useEffect(()=>{
    if(!paid||!rows.length)return
    const expire=()=>setRows(old=>old.filter(r=>r.expiresAt>Date.now()))
@@ -46,26 +48,33 @@ export default function PublicChat({latest=false,paid=false,compact=false}){
      <span aria-hidden="true">→</span>
    </a>
  }
- const label=paid?'Sponsored chatbot · last 24 hours':'Light Guide · free archive'
+ const label=devs?'Ask the Devs':paid?'Sponsored chatbot · last 24 hours':'Light Guide · free archive'
  return <section className="panel" style={{marginBlock:16,padding:18,overflowWrap:'anywhere'}}>
    <span className="eyebrow">LIGHTCHAIN INTELLIGENCE</span>
    {latest?<h2>{label}</h2>:<h1>{label}</h1>}
-   <p>{paid?'Each answer expires 24 hours after posting.':'Free questions and answers stay public permanently.'}</p>
+   <nav className="tabs8" aria-label="Public answers">
+     <a href="#dev-answers" aria-current={devs?'page':undefined}>Ask the Devs</a>
+     <a href="#answers" aria-current={!paid&&!devs?'page':undefined}>Free Guide</a>
+     <a href="#chatbot-answers" aria-current={paid?'page':undefined}>Sponsored · 24h</a>
+     <button onClick={()=>window.dispatchEvent(new Event('guide-public-answer'))}>Refresh</button>
+   </nav>
+   <p>{devs?'Public project questions and replies, including those still awaiting an answer.':paid?'Each answer expires 24 hours after posting.':'Free questions and answers stay public permanently.'}</p>
    {rows.map((r,i)=><article key={r.date+'-'+i+'-'+r.question} style={{borderBottom:'1px solid #384361',paddingBlock:14}}>
      <small>{r.kind} · {new Date(r.date).toLocaleString()}</small>
      <details open={!latest||i===0}>
      <summary style={{cursor:'pointer',fontWeight:700,paddingBlock:10}}>{r.question}</summary>
-     <div style={{whiteSpace:'pre-wrap'}}>{r.answer}</div>
+     <div style={{whiteSpace:'pre-wrap'}}>{r.answer||'Awaiting a reply'}</div>
+     {devs&&<a href={'#project/'+r.project+'/qa/'+r.id}>Open project discussion →</a>}
      {r.links?.map(link=><p key={link.n}><a href={link.url} target="_blank" rel="noopener noreferrer">[{link.n}] {link.name} · {link.label} ↗</a></p>)}
      {r.jobId&&<small>Job ID <code>{r.jobId}</code></small>}
      </details>
    </article>)}
-   {status==='ready'&&!rows.length&&<p>No public answers yet.</p>}
+   {status==='ready'&&!rows.length&&<p>{devs||paid?'No public answers yet.':'No saved public Guide answers yet. Admin tests and older private chats are excluded.'}</p>}
    {status==='loading'&&<p>Loading answers…</p>}
    {status==='error'&&<button onClick={()=>window.dispatchEvent(new Event('guide-public-answer'))}>Retry loading answers</button>}
    <div className="guide-choice">
-     <a className="secondary-link" href={latest?(paid?'#chatbot-answers':'#answers'):(paid?'#chatbot':'#guide')}>{latest?'Open full answers →':'Ask a question →'}</a>
-     {cursor&&status==='ready'&&<button onClick={()=>window.dispatchEvent(new CustomEvent('guide-public-answer',{detail:{cursor,paid}}))}>Older answers</button>}
+     {devs?<a className="secondary-link" href="#explore">Choose a dApp →</a>:<a className="secondary-link" href={latest?(paid?'#chatbot-answers':'#answers'):(paid?'#chatbot':'#guide')}>{latest?'Open full answers →':'Ask a question →'}</a>}
+     {cursor&&status==='ready'&&<button onClick={()=>window.dispatchEvent(new CustomEvent('guide-public-answer',{detail:{cursor,paid,devs}}))}>Older answers</button>}
    </div>
  </section>
 }

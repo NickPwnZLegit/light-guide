@@ -88,14 +88,14 @@ const stages=[['launched','Launched',false],['graduated','Graduated',true]]
 export function ForgePreview(){
  const {feed,error,retry}=useForgeFeed()
  return <section aria-label="Filament Forge" className="forge-preview">
-   <header><h2>Filament Forge</h2><a href="#forge">All tokens →</a></header>
+   <h2><a href="#forge" style={{display:"flex",justifyContent:"space-between",alignItems:"center",minHeight:48,font:"inherit"}}>Filament Forge <small>All tokens →</small></a></h2>
    {error&&<p role="alert">{feed?'Showing the last available snapshot. ':''}{error} <button onClick={retry}>Retry</button></p>}
    {!feed&&!error&&<p role="status">Loading Mainnet tokens…</p>}
    {feed&&<div className="forge-columns">{stages.map(([key,title,graduated])=>{
-     const group=feed.coins.filter(c=>c.graduated===graduated)
+     const group=feed.coins.filter(c=>c.graduated===graduated).sort((a,b)=>graduated?b.graduationBlock-a.graduationBlock:b.block-a.block)
      return <section key={key}>
        <a className="forge-stage" href={'#forge/'+key} aria-label={'Browse '+group.length+' '+title.toLowerCase()+' tokens'}>
-         {title} <b>{group.length}</b> <span aria-hidden="true">›</span>
+         Recent {title==='Launched'?'launches':'graduations'} <span aria-hidden="true">›</span>
        </a>
        {group.slice(0,2).map(c=><a className="forge-coin" key={c.token} href={'#forge/'+c.token}
          aria-label={(c.name||c.symbol||'Token')+' '+c.token+' details and creator questions'}>
@@ -105,10 +105,6 @@ export function ForgePreview(){
        {!group.length&&<p>No tokens in this stage.</p>}
      </section>
    })}</div>}
-   <details><summary>How does graduation work?</summary>
-     <p>Launched tokens trade on a bonding curve. Buying and selling change the curve’s quoted price. When the allocation sells out, liquidity moves to a Filament DEX pool. Graduation describes the token’s stage and does not establish safety.</p>
-     <a href="https://filament.exchange/forge/guide" target="_blank" rel="noreferrer">Filament guide ↗</a>
-   </details>
  </section>
 }
 
@@ -137,8 +133,13 @@ export default function Forge({selectedToken=''}){
  return <main className="page-wrap standalone-page"><section className="forge9">
   <span className="eyebrow">TOKEN DISCOVERY · LIGHTCHAIN MAINNET</span>
   <h1>Filament Forge</h1>
+   <details><summary>How does graduation work?</summary>
+     <p>Launched tokens trade on a bonding curve. Buying and selling change the curve’s quoted price. When the allocation sells out, liquidity moves to a Filament DEX pool. Graduation describes the token’s stage and does not establish safety.</p>
+     <a href="https://filament.exchange/forge/guide" target="_blank" rel="noreferrer">Filament guide ↗</a>
+   </details>
+
   <p>Anyone can launch a token. Check the contract before interacting. Trading takes place on Filament.</p>
-  <div className="forge-row"><a href="https://filament.exchange/forge" target="_blank" rel="noreferrer">Open Filament ↗</a><a href="#lightvault">LightVault</a>
+  <div className="forge-row"><a href="https://filament.exchange/forge" target="_blank" rel="noreferrer">Participate on Filament ↗</a><a href="#lightvault">LightVault</a>
   <button onClick={retry}>Refresh</button></div>
   {token&&<a href="#forge">← Browse all tokens</a>}
   <input type="search" aria-label="Search tokens"  placeholder="Name, symbol, contract or creator" value={query} onChange={e=>search(e.target.value)}/>

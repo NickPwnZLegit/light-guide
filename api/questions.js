@@ -13,7 +13,7 @@ import * as blob from '@vercel/blob';
 import {progress} from '../lib/badges.js';
 import {recordQuestion,projectPublic} from '../lib/journey.js';
 import { knowledge } from '../lib/knowledge.js';
-import { questions, resolveEvidence, publicSearch } from '../lib/questions.js';
+import { publicDiscussions, questions, resolveEvidence, publicSearch } from '../lib/questions.js';
 
 export default function handler(req,res){return handleQuestions(req,res,blob)}
 export async function handleQuestions(req,res,storage) {
@@ -24,6 +24,7 @@ export async function handleQuestions(req,res,storage) {
       if(!process.env.CRON_SECRET||req.headers.authorization!=='Bearer '+process.env.CRON_SECRET)return res.status(403).json({error:'Scheduler only'})
       return res.status(200).json({deleted:await purgeExpired(storage)})
     }
+    if(req.method==='GET'&&req.query.chat==='devs')return res.status(200).json(await publicDiscussions(storage,req.query.cursor))
     if(req.method==='GET'&&req.query.chat==='public')return res.status(200).json(await history(storage,req.query.cursor,req.query.latest==='1',req.query.service==='sponsored'?'sponsored':'directory'))
     if(req.method==='GET'&&req.query.sponsor==='status')return res.status(200).json(await dailyStatus(storage,questionWallet(req),capacity()>0));
     if(req.method==='GET'&&req.query.forge==='feed')return res.status(200).json(await catalog());
@@ -59,6 +60,12 @@ export async function handleQuestions(req,res,storage) {
       const published=await publish(storage,text,answer,'Directory',null,allowance.day,citations(result))
       return res.status(200).json({...result,allowance,answer,published});
     }
+    if(input?.action==='community-post'){
+      const wallet=questionWallet(req)
+      if(!wallet)return res.status(403).json({error:'Verify your wallet to post a public question.'})
+      if(input.publish!==true||!validPublic(input.text))return res.status(400).json({error:'Use up to 4,000 characters. Remove addresses, emails and secrets.'})
+      return res.status(200).json(await questions(input,storage,{...process.env,GUIDE_QUESTIONS_ENABLED:'false'},undefined,null,wallet))
+    }
     const knowledgeAction=['knowledge-list','knowledge-save'].includes(input?.action);
     const needsAdmin=knowledgeAction||['admin-post','admin-reply'].includes(input?.action);
     const admin=needsAdmin?authorize(req,res):null;
@@ -66,7 +73,7 @@ export async function handleQuestions(req,res,storage) {
     if(knowledgeAction)return res.status(200).json(await knowledge(input,blob,admin));
     const origin=input?.action==='reply'?originFor(req):null;
     if(input?.action==='reply'&&!origin)return res.status(403).json({error:'Open the Guide on its verified domain and sign again.'});
-    return res.status(200).json(await questions(input,blob,origin?{...process.env,GUIDE_AI_ORIGIN:origin}:{...process.env,GUIDE_QUESTIONS_ENABLED:'false'},undefined,admin));
+    return res.status(200).json(await questions(input,storage,origin?{...process.env,GUIDE_AI_ORIGIN:origin}:{...process.env,GUIDE_QUESTIONS_ENABLED:'false'},undefined,admin));
   } catch (error) {
     return res.status(error.publicStatus || 503).json({error:error.publicStatus ? error.message :
       'Could not update the discussion. Refresh and retry without paying again.'});
