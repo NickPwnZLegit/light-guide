@@ -19,7 +19,7 @@ import './styles/intelligence.css';
 import Hub from './components/Hub';
 import Learning from './components/Learning';
 import './styles/v6.css';
-import AskGuide from './components/AskGuide';
+import AskGuide,{HomeChats} from './components/AskGuide';
 import DexScanner from './components/DexScanner';
 import ProjectSubmission from './components/ProjectSubmission';
 import ReviewerPortal from './components/ReviewerPortal';
@@ -116,6 +116,7 @@ export default function App() {
     !['networks','about','learn'].includes(target) ?
     <main className="page-wrap compact-home">
       <Intelligence home/>
+      <HomeChats onOpen={openProject}/>
       <ForgePreview/>
       <Shortcuts key={connection?.address}/>
       <Hub page="home"/>

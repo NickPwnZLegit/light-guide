@@ -75,3 +75,27 @@
 .guide-alternatives button{display:grid;gap:5px;text-align:left;padding:12px;border:1px solid #ada5f34d;border-radius:11px;background:#23243d;color:#e3e7ff;font:inherit;cursor:pointer}
 .guide-alternatives button b{color:#a0ede5}
 .guide-alternatives button span,.guide-alternatives button small{font-size:13px;line-height:1.5}
+
+.compact-home .home-intro .sky{padding:14px 18px}
+.compact-home .home-intro .sky h1{margin:0 0 4px;font-size:clamp(24px,4vw,32px)}
+.compact-home .home-intro .sky p{font-size:14px;margin:0;max-width:82%;line-height:1.4}
+.home-chats{margin-top:12px}
+.chat-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.chat-pair .ask-guide-section{min-width:0;padding:0;border:1px solid #395260;border-radius:18px;background:linear-gradient(135deg,#152c3a,#12152a 80%);overflow:hidden}
+.chat-pair #home-lightchain{border-color:#524a75;background:linear-gradient(135deg,#292447,#12152a 80%)}
+.chat-pair header{padding:12px 15px 6px}
+.chat-pair h2{margin:0;font:650 20px/1.25 'Space Grotesk',sans-serif}
+.chat-pair a,.home-chats button{color:#95f4df}
+#home-lightchain a{color:#d3c3ff}
+.chat-pair header p,.chat-limit,.chat-note,.chat-pair form small{font-size:13px;line-height:1.4;color:#c7cbe2;margin:4px 0 0}
+.chat-limit,.chat-note{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chat-limit{font-weight:600;color:#f2f5ff}
+.chat-note{margin-top:8px}
+.home-chats :is(.chat-limit,.chat-note) button{background:#1a263e;border:1px solid #416477;padding:8px 12px;border-radius:10px;cursor:pointer}
+.chat-pair .ask-guide-panel{border:0;border-radius:0;background:transparent;box-shadow:none;margin:0}
+.chat-pair .ask-guide-messages:has(.ask-guide-empty){display:none}
+.chat-pair .ask-guide-form{padding:4px 14px 0;border:0;gap:7px;background:none;align-items:center}
+.chat-pair .ask-guide-form textarea{min-width:0;font-size:16px;padding:9px 10px;line-height:1.35}
+.chat-pair .ask-guide-form small{margin:0;order:2}
+.chat-pair .ask-guide-form{padding-bottom:12px}
+@media(max-width:760px){.chat-pair{grid-template-columns:minmax(0,1fr);gap:10px}.chat-pair header{padding-top:10px}.chat-pair .ask-guide-messages{max-height:45dvh}}

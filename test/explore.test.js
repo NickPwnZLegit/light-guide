@@ -32,3 +32,22 @@ test('all project discussions include unanswered and answered records with pagin
  assert.equal(second.cursor,null)
  assert.equal(new Set([...first.rows,...second.rows].map(r=>r.id)).size,12)
 })
+
+test('Home renders independent free and sponsored forms above Forge and shortcuts',async()=>{
+ const server=await createServer({server:{middlewareMode:true,hmr:false},optimizeDeps:{noDiscovery:true},plugins:[{
+  name:'guest',enforce:'pre',transform(code,id){
+   if(id.endsWith('WalletContext.jsx')||id.endsWith('Badges.jsx'))return code.replace('createContext(null)','createContext({})')
+  }
+ }]})
+ const previous=globalThis.location
+ try{
+  globalThis.location={hash:'#home'}
+  const App=(await server.ssrLoadModule('/src/App.jsx')).default
+  const html=renderToStaticMarkup(React.createElement(App)).split('<main')[1].split('</main>')[0]
+  const positions=['home-intro','home-guide','Ask free Light Guide','home-lightchain','Ask sponsored chatbot','forge-preview','pins8'].map(x=>html.indexOf(x))
+  assert(positions.every((n,i)=>n>=0&&(!i||positions[i-1]<n)),positions.join(','))
+  assert.equal(html.split('<textarea').length-1,2)
+  assert(html.includes('published permanently')&&html.includes('Public for 24 hours'))
+  assert(!html.includes('Admin test'))
+ }finally{globalThis.location=previous;await server.close()}
+})

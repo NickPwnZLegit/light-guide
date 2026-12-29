@@ -1,5 +1,5 @@
 import React, {useState} from 'react';
-import {Compass, ArrowUpRight, Blocks, Waves} from 'lucide-react';
+import {Compass, Blocks, Waves} from 'lucide-react';
 import {network,snapshot} from '../data/evidence';
 import {projects} from '../data/projects';
 
@@ -30,12 +30,8 @@ export default function Intelligence({onOpen,home=false}) {
   if(home)return <section className="intel home-intro">
     <div className="sky">
       <div className="orbits" aria-hidden="true"><i/><i/><i/><b>✦</b></div>
-      <span className="eyebrow">LIGHT GUIDE</span>
-      <h1>Ask <em>Lightchain</em></h1>
-      <div className="ask-options">
-        <a href="#guide">Free Guide <ArrowUpRight size={16}/></a>
-        <a href="#chatbot">Sponsored AI <ArrowUpRight size={16}/></a>
-      </div>
+      <h1>Light <em>Guide</em></h1>
+      <p>Explore Lightchain projects, networks and communities.</p>
     </div>
   </section>
   return <section className="intel explore-paths">
