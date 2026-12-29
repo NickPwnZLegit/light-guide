@@ -7,7 +7,7 @@ import {readLocal,writeLocal} from './Finance'
 import {call} from './Journey'
 import AskGuide from './AskGuide'
 const links=[['home','Home',House],['categories','Explore',Compass],['guide','Intelligence',BrainCircuit],['academy','Learn',GraduationCap],['journey/profile','Profile',UserRound]]
-const shortcuts={guide:'Free Light Guide',chatbot:'Sponsored chatbot',answers:'Free archive','chatbot-answers':'Chatbot history',arena:'App Arena',forge:'Forge tokens',lightvault:'LightVault',finance:'Light Finance','finance/give':'Donations','dex-scanner':'DEX scanner',learning:'Knowledge Centre',activity:'Community feed',journey:'Quests & badges',academy:'Academy','submit-project':'Submit project',about:'About',demo:'Demo',networks:'Networks'}
+const shortcuts={guide:'Free Light Guide',chatbot:'Sponsored chatbot',answers:'Free archive','chatbot-answers':'Chatbot history',arena:'App Arena',forge:'Filament Forge',lightvault:'LightVault',finance:'Light Finance','finance/give':'Donations','dex-scanner':'DEX scanner',learning:'Knowledge Centre',activity:'Community feed',journey:'Quests & badges',academy:'Academy','submit-project':'Submit project',about:'About',demo:'Demo',networks:'Networks'}
 const groups=[
  ['Intelligence',['guide','chatbot','answers','chatbot-answers']],
  ['Community',['activity','learning','journey','academy']],
@@ -20,9 +20,9 @@ export function Shortcuts(){
  const [pins,change]=useState(()=>readLocal(key,['lightvault','finance','activity','learning']))
  const last=readLocal('resume-'+key,null)
  const [editing,edit]=useState(false)
- const visible=Object.keys(shortcuts).filter(k=>!['guide','chatbot','academy','answers','chatbot-answers'].includes(k))
+ const visible=Object.keys(shortcuts).filter(k=>!['guide','chatbot','academy','answers','chatbot-answers','forge'].includes(k))
  const pinned=[...new Set(pins)].filter(k=>visible.includes(k))
- const resume=last && !pinned.includes(last.path) && !['guide','chatbot','academy','answers','chatbot-answers'].includes(last.path)
+ const resume=last && !pinned.includes(last.path) && !['guide','chatbot','academy','answers','chatbot-answers','forge'].includes(last.path)
  return <section className="pins8" aria-label="Shortcuts">
    <header><h2>Shortcuts</h2>
      <button aria-expanded={editing} onClick={()=>edit(!editing)}>{editing?'Done':'Edit'}</button>

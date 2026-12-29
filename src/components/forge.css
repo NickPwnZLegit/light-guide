@@ -10,3 +10,32 @@
 .forge9 button,.forge9 summary{cursor:pointer}
 .forge9 button[aria-pressed=true],.forge9 button[aria-expanded=true],.forge9 button:hover{background:#84e7ce;color:#101b30}
 .forge9 button:disabled{opacity:.55}
+
+.forge-preview{margin:14px 0;padding:0 16px;background:linear-gradient(120deg,#151f37,#18162f);border:1px solid #3c4364;border-radius:16px;color:#f3f4ff}
+.forge-preview header,.forge-stage{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:46px}
+.forge-preview h2{margin:0;font:650 18px/1.2 'Space Grotesk',sans-serif;letter-spacing:-.02em}
+.forge-preview a,.forge-preview summary,.forge-preview button{color:#9af2dc;font-size:14px;cursor:pointer}
+.forge-preview header a{display:flex;align-items:center;min-height:44px}
+.forge-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;border-block:1px solid #383e5d}
+.forge-columns section{min-width:0;padding-bottom:4px}
+.forge-stage{justify-content:flex-start;font-weight:650}
+.forge-stage b{font-size:12px;padding:2px 6px;border-radius:7px;background:#214346;font-variant-numeric:tabular-nums}
+.forge-stage span{margin-left:auto;font-size:20px}
+.forge-columns section+section .forge-stage{color:#d8c4ff}
+.forge-columns section+section b{background:#392e57}
+.forge-coin{display:grid;gap:4px;padding:7px 0;min-height:48px;border-top:1px solid #ffffff12}
+.forge-coin strong,.forge-coin small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f1f3ff}
+.forge-coin small{font-size:12px;color:#b3bed9}
+.forge-preview a:hover strong,.forge-preview a:focus-visible strong{color:#9af2dc}
+.forge-preview summary{padding:13px 0;min-height:44px}
+.forge-preview p{font-size:14px;line-height:1.5;color:#ced6ee;margin:4px 0 12px}
+.forge-preview details[open]{padding-bottom:16px}
+.forge-preview button{background:transparent;border:1px solid #697598;padding:8px;border-radius:8px}
+@media(max-width:480px){
+ .forge-preview{padding:0 12px}
+ .forge-columns{gap:12px}
+ .forge-stage,.forge-preview a{font-size:13px}
+ .forge9 article{padding:12px;margin:10px 0}
+ .forge9 .forge-row{gap:6px;margin:8px 0}
+ .forge9 button{padding:8px 10px;font-size:13px}
+}

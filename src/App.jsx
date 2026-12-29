@@ -1,6 +1,6 @@
 import PublicChat from './components/PublicChat'
 import Arena from './components/Arena'
-import Forge from './components/Forge'
+import Forge,{ForgePreview} from './components/Forge'
 import Navigation,{Admin,Shortcuts} from './components/Navigation';
 import Finance from './components/Finance';
 import LightVault from './components/LightVault';
@@ -71,7 +71,6 @@ function LightchainDexPreview({ onOpenScanner }) {
       </div>
       <div className="home-dex-foot">
         <span className="home-dex-note">{status === 'ready' ? (snapshot.totalPools > 0 ? snapshot.returned + ' recent pools currently readable.' : 'The factory currently reports no registered V2 pools.') : status === 'loading' ? 'Checking the Lightchain Mainnet factory…' : 'Mainnet data could not be reached. No substitute network data is shown.'}</span>
-        <a className="home-dex-action" href="#forge">Discover Forge tokens</a>
         <button type="button" className="home-dex-action" onClick={onOpenScanner}>Open full DEX Scanner <ArrowUpRight size={15}/></button>
       </div>
     </section>
@@ -129,7 +128,7 @@ export default function App() {
     {['guide','chatbot','answers','chatbot-answers'].includes(activePage)?<main key={activePage} className="page-wrap standalone-page">
       {['guide','chatbot'].includes(activePage)&&<AskGuide sponsor={activePage==='chatbot'} onOpen={openProject}/>}
       <PublicChat paid={activePage.startsWith('chatbot')} latest={!activePage.endsWith('answers')}/>
-    </main>:activePage==='arena'?<Arena key={path} source={path.split('/')[1]}/>:activePage==='forge'?<Forge key={connection?.address} selectedToken={path.split('/')[1]}/>:activePage==='lightvault'?<LightVault/>:activePage==='finance'?<main className="page-wrap"><Finance key={path+connection?.address} view={path.split('/')[1]}/></main>:activePage==='admin'?<main className="page-wrap"><Admin/></main>:activePage==='learning'?<main className="page-wrap"><Learning/></main>:['academy','activity','studio'].includes(activePage)?<main className="page-wrap"><Hub key={path} page={activePage}/></main>:activePage === 'journey' ? <Journey key={location.hash} publicId={publicId} onOpen={openProject}/> : activePage === 'demo' ? <GuideDemo onOpen={openProject}/> : activePage === 'scanner' ? <main className="page-wrap standalone-page"><DexScanner/></main> : activePage === 'submit' ? <main className="page-wrap standalone-page"><ProjectSubmission categories={categories}/></main> : activePage === 'review' ? <main className="page-wrap standalone-page"><ReviewerPortal/></main> : selectedProject ? <main className="page-wrap"><ProjectDetail key={path} section={path.split('/')[2]} project={selectedProject} network={networkById(selectedProject.networkId)} categories={categories} onBack={()=>location.hash="categories"}/>{(!path.split("/")[2] || path.split("/")[2]==="overview" || path.split("/")[2]==="intelligence")&&<AskGuide key={selectedProject.id} project={selectedProject} onOpen={openProject}/>}</main> :
+    </main>:activePage==='arena'?<Arena key={path} source={path.split('/')[1]}/>:activePage==='forge'?<Forge key={path+connection?.address} selectedToken={path.split('/')[1]}/>:activePage==='lightvault'?<LightVault/>:activePage==='finance'?<main className="page-wrap"><Finance key={path+connection?.address} view={path.split('/')[1]}/></main>:activePage==='admin'?<main className="page-wrap"><Admin/></main>:activePage==='learning'?<main className="page-wrap"><Learning/></main>:['academy','activity','studio'].includes(activePage)?<main className="page-wrap"><Hub key={path} page={activePage}/></main>:activePage === 'journey' ? <Journey key={location.hash} publicId={publicId} onOpen={openProject}/> : activePage === 'demo' ? <GuideDemo onOpen={openProject}/> : activePage === 'scanner' ? <main className="page-wrap standalone-page"><DexScanner/></main> : activePage === 'submit' ? <main className="page-wrap standalone-page"><ProjectSubmission categories={categories}/></main> : activePage === 'review' ? <main className="page-wrap standalone-page"><ReviewerPortal/></main> : selectedProject ? <main className="page-wrap"><ProjectDetail key={path} section={path.split('/')[2]} project={selectedProject} network={networkById(selectedProject.networkId)} categories={categories} onBack={()=>location.hash="categories"}/>{(!path.split("/")[2] || path.split("/")[2]==="overview" || path.split("/")[2]==="intelligence")&&<AskGuide key={selectedProject.id} project={selectedProject} onOpen={openProject}/>}</main> :
     selectedCategory ? <main className="page-wrap category-page">
       <button className="back-link" onClick={() => location.hash="categories"}>← All categories</button>
       <div className="category-page-heading"><span className="eyebrow">BROWSE BY INTEREST</span><h1>{selectedCategory.name}</h1><p>{selectedCategory.description}</p><span className="result-count">{categoryProjects.length} listed {categoryProjects.length === 1 ? 'project' : 'projects'}</span></div>
@@ -140,6 +139,7 @@ export default function App() {
     !['categories','networks','about','learn'].includes(path.split('/')[0]) ?
     <main className="page-wrap compact-home">
       <Intelligence home/>
+      <ForgePreview/>
       <Shortcuts key={connection?.address}/>
       <Hub page="home"/>
       <section className="recent-guide" aria-label="Latest public answers">
@@ -149,7 +149,7 @@ export default function App() {
       <LightchainDexPreview onOpenScanner={()=>{location.hash='dex-scanner'}}/>
     </main> :
     <main>
-      <div className="page-wrap"><Intelligence onOpen={openProject}/></div>
+      <div className="page-wrap"><Intelligence onOpen={openProject}/><ForgePreview/></div>
       <div id="categories" className="page-wrap directory-query"><label className="home-search category-search"><Search size={19}/><input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search projects, tools, or communities…" aria-label="Search the directory"/></label></div>
       {query.trim() ? <section className="page-wrap section search-results"><div className="section-heading"><div><span className="eyebrow">DIRECTORY SEARCH</span><h2>Matching projects</h2></div><span className="result-count">{searchResults.length} results</span></div><div className="project-grid">{searchResults.map(p=><ProjectCard key={p.id} project={p} networkName={networkById(p.networkId)?.name} onOpen={()=>openProject(p)}/>)}</div>{!searchResults.length && <div className="empty-state">No matches yet. Try a broader search or browse a category below.</div>}</section> :
       <section className="category-band"><div className="page-wrap section category-home"><div className="section-heading"><div><span className="eyebrow">FIND YOUR STARTING POINT</span><h2>Explore what <em>moves you.</em></h2></div></div>

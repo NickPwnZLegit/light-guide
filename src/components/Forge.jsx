@@ -51,10 +51,11 @@ function Thread({coin}){
  const matches=rows?.filter(r=>r.reply?.learn&&filter.trim()&&filter.toLowerCase().trim().split(/\s+/).some(w=>w.length>2&&(r.text+' '+r.reply.text).toLowerCase().includes(w)))
  return <section>
   <p>Launch wallet <a href={'https://lightscan.app/address/'+creator} target="_blank" rel="noreferrer">{creator}</a></p>
-  {stats&&<p>{stats.name} {stats.symbol} · {stats.progress!=null?stats.progress+'% to graduation':'Progress unavailable'}{wallet&&' · LightVault balance '+(stats.balance??'unavailable')}</p>}
+  {stats&&<p>{stats.name} {stats.symbol} · {stats.progress!=null?(stats.graduated?'Graduated':stats.progress+'% to graduation'):'Progress unavailable'}{wallet&&' · LightVault balance '+(stats.balance??'unavailable')}</p>}
   {(stats?.graduated??coin.graduated)&&stats&&(stats.market?<p>Pool reserves · {stats.market.lcai} WLCAI and {stats.market.tokens} tokens<br/>Reserve ratio · {stats.market.price} WLCAI per token · <a target="_blank" rel="noreferrer" href={'https://lightscan.app/address/'+stats.market.pair}>Check pool</a></p>:<p>Pool data unavailable</p>)}
   {stats?.curvePrice!=null&&<p>Curve spot price · {stats.curvePrice} LCAI per token · {stats.raised} LCAI raised</p>}
   {stats?.creatorMetadata&&<details><summary>Creator-supplied token description</summary><p>{stats.creatorMetadata}</p><small>Public metadata · claims are not independently verified.</small></details>}
+  <p>{(stats?.graduated??coin.graduated)?'Graduated tokens have moved to a DEX pool. Reserve ratios can differ from trade quotes.':'On the bonding curve, purchases and sales change the quoted price. Graduation moves liquidity to a DEX pool.'} <a href="https://filament.exchange/forge/guide" target="_blank" rel="noreferrer">Learn more ↗</a></p>
   <h3>Ask the Creator</h3>
   <p>Public thread · Only the launch wallet can answer. Keep personal details private.</p>
   {error&&<p role="alert">{error}</p>}
@@ -71,12 +72,8 @@ function Thread({coin}){
   {showIntelligence&&<AskGuide project={{id:'forge:'+token,name:coin.name||coin.symbol||token}} onOpen={p=>{location.hash=p.route||'forge/'+token}}/>}
  </section>
 }
-export default function Forge({selectedToken=''}){
- const {connection}=useWallet(),wallet=connection?.address.toLowerCase()
- const key='forge-watch-'+(wallet||'guest')
- const [watch,setWatch]=useState(()=>readLocal(key,{}))
- const [feed,set]=useState(null),[error,warn]=useState(''),[filter,choose]=useState('All'),[query,search]=useState(''),[active,open]=useState(selectedToken)
- useEffect(()=>{if(selectedToken){open(selectedToken);search(selectedToken);choose('All')}},[selectedToken])
+function useForgeFeed(){
+ const [feed,set]=useState(null),[error,warn]=useState('')
  const [version,reload]=useState(0)
  useEffect(()=>{
   let current=true
@@ -84,22 +81,74 @@ export default function Forge({selectedToken=''}){
   refresh();const timer=setInterval(refresh,90000)
   return ()=>{current=false;clearInterval(timer)}
  },[version])
+ return {feed,error,version,retry:()=>{warn('');reload(v=>v+1)}}
+}
+
+const stages=[['launched','Launched',false],['graduated','Graduated',true]]
+export function ForgePreview(){
+ const {feed,error,retry}=useForgeFeed()
+ return <section aria-label="Filament Forge" className="forge-preview">
+   <header><h2>Filament Forge</h2><a href="#forge">All tokens →</a></header>
+   {error&&<p role="alert">{feed?'Showing the last available snapshot. ':''}{error} <button onClick={retry}>Retry</button></p>}
+   {!feed&&!error&&<p role="status">Loading Mainnet tokens…</p>}
+   {feed&&<div className="forge-columns">{stages.map(([key,title,graduated])=>{
+     const group=feed.coins.filter(c=>c.graduated===graduated)
+     return <section key={key}>
+       <a className="forge-stage" href={'#forge/'+key} aria-label={'Browse '+group.length+' '+title.toLowerCase()+' tokens'}>
+         {title} <b>{group.length}</b> <span aria-hidden="true">›</span>
+       </a>
+       {group.slice(0,2).map(c=><a className="forge-coin" key={c.token} href={'#forge/'+c.token}
+         aria-label={(c.name||c.symbol||'Token')+' '+c.token+' details and creator questions'}>
+         <strong>{c.name||c.symbol||'Unnamed token'}</strong>
+         <small>{c.symbol&&'$'+c.symbol.replace(/^\$/,'')+' · '}{c.token.slice(0,6)}…{c.token.slice(-4)}</small>
+       </a>)}
+       {!group.length&&<p>No tokens in this stage.</p>}
+     </section>
+   })}</div>}
+   <details><summary>How does graduation work?</summary>
+     <p>Launched tokens trade on a bonding curve. Buying and selling change the curve’s quoted price. When the allocation sells out, liquidity moves to a Filament DEX pool. Graduation describes the token’s stage and does not establish safety.</p>
+     <a href="https://filament.exchange/forge/guide" target="_blank" rel="noreferrer">Filament guide ↗</a>
+   </details>
+ </section>
+}
+
+export default function Forge({selectedToken=''}){
+ const {connection}=useWallet(),wallet=connection?.address.toLowerCase()
+ const key='forge-watch-'+(wallet||'guest')
+ const [watch,setWatch]=useState(()=>readLocal(key,{}))
+ const stage=stages.find(([key])=>key===selectedToken)
+ const token=stage?'':selectedToken.toLowerCase()
+ const [filter,choose]=useState(stage?.[1]||'All'),[query,search]=useState(token),[active,open]=useState(token)
+ const {feed,error,version,retry}=useForgeFeed()
  const coins=feed?.coins||[]
- const visible=coins.filter(c=>(filter==='All'||(filter==='Watching'?watch[c.token]!=null:filter==='My launches'?wallet===c.creator:filter==='Graduated'?c.graduated:!c.graduated))&&[c.name,c.symbol,c.token,c.creator].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
+ function inStage(c,f){
+  if(f==='Watching')return watch[c.token]!=null
+  if(f==='My launches')return wallet===c.creator
+  if(f==='Graduated')return c.graduated
+  if(f==='Launched')return !c.graduated
+  return true
+ }
+ const visible=coins.filter(c=>inStage(c,filter)&&[c.name,c.symbol,c.token,c.creator].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
  function toggle(c){
   const next={...watch}
   if(next[c.token]!=null)delete next[c.token];else next[c.token]=c.graduated
   setWatch(next);writeLocal(key,next)
  }
  return <main className="page-wrap standalone-page"><section className="forge9">
-  <span className="eyebrow">FILAMENT FORGE · LIGHTCHAIN MAINNET</span>
-  <h1>Token discovery</h1>
+  <span className="eyebrow">TOKEN DISCOVERY · LIGHTCHAIN MAINNET</span>
+  <h1>Filament Forge</h1>
   <p>Anyone can launch a token. Check the contract before interacting. Trading takes place on Filament.</p>
   <div className="forge-row"><a href="https://filament.exchange/forge" target="_blank" rel="noreferrer">Open Filament ↗</a><a href="#lightvault">LightVault</a>
-  <button onClick={()=>{warn('');reload(v=>v+1)}}>Refresh</button></div>
-  <input type="search" aria-label="Search tokens" placeholder="Name, symbol, contract or creator" value={query} onChange={e=>search(e.target.value)}/>
-  <div className="forge-row">{['All','On curve','Graduated','Watching',...(wallet?['My launches']:[])].map(f=><button key={f} aria-pressed={filter===f} onClick={()=>choose(f)}>{f}</button>)}</div>
+  <button onClick={retry}>Refresh</button></div>
+  {token&&<a href="#forge">← Browse all tokens</a>}
+  <input type="search" aria-label="Search tokens"  placeholder="Name, symbol, contract or creator" value={query} onChange={e=>search(e.target.value)}/>
+  <div className="forge-row">{['All','Launched','Graduated','Watching',...(wallet?['My launches']:[])].map(f=>
+    <button key={f} aria-pressed={filter===f} onClick={()=>{if(token&&query===token)search('');choose(f)}}>
+      {f}{feed&&' · '+coins.filter(c=>inStage(c,f)).length}
+    </button>)}
+  </div>
   <p role="status">{error||(!feed?'Checking Forge…':visible.length+' matches · Block '+feed.block.toLocaleString()+' · '+new Date(feed.checked).toLocaleTimeString())}</p>
+  {feed&&!visible.length&&<p>{filter==='Watching'&&!query?'Choose Watch on a token to save it here.':'No matching tokens.'} <button onClick={()=>{choose('All');search('')}}>Show all</button></p>}
   {coins.filter(c=>c.graduated&&watch[c.token]===false).map(c=><p key={c.token}>Graduated since you followed · {c.symbol||c.token}</p>)}
   {visible.map(c=><article key={c.token}>
    <div className="forge-row"><h2>{c.name||c.symbol||'Forge token'} {c.symbol&&'· $'+c.symbol.replace(/^\$/,'')}</h2><strong>{c.graduated?'Graduated':'On curve'}</strong></div>
