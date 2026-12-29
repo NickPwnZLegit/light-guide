@@ -43,3 +43,42 @@ test('donation context states restrictions and keeps gas distinct',()=>{
  const r=reference('Light Finance give — How does this work?')
  assert.match(r.summary,/separately/);assert.match(r.summary,/locked/)
 })
+
+import {projects} from '../src/data/projects.js'
+import {createServer} from 'vite'
+import React from 'react'
+import {renderToStaticMarkup as render} from 'react-dom/server'
+
+test('opted-out projects remain listed without donation links, previews or payout eligibility',async()=>{
+ const excluded=['node-builder','orcalearn','orcamail','smart-contract-explainer']
+ const previous=globalThis.location
+ const server=await createServer({server:{middlewareMode:true,hmr:false},optimizeDeps:{noDiscovery:true},plugins:[{
+  name:'guest',enforce:'pre',transform(code,id){
+   if(id.endsWith('WalletContext.jsx')||id.endsWith('Badges.jsx'))return code.replace('createContext(null)','createContext({})')
+  }
+ }]})
+ try{
+  const Finance=(await server.ssrLoadModule('/src/components/Finance.jsx')).default
+  const Detail=(await server.ssrLoadModule('/src/components/ProjectDetail.jsx')).default
+  function give(id){
+   globalThis.location={hash:'#finance/give/'+id}
+   return render(React.createElement(Finance,{view:'give'}))
+  }
+  const picker=give('')
+  for(const id of excluded){
+   assert(projects.some(p=>p.id===id))
+   assert.equal(give(id),'')
+   const record={project:id,active:true,projectVerified:true,walletVerified:true,chainId:9200,reviewId:'test',wallet:'0x1111111111111111111111111111111111111111',expires:100}
+   assert.equal(recipient(id,{[id]:record},10),null)
+  }
+  for(const project of projects){
+   const allowed=!excluded.includes(project.id)
+   globalThis.location={hash:'#project/'+project.id+'/knowledge'}
+   const page=render(React.createElement(Detail,{project,categories:[],section:'knowledge'}))
+   assert.equal(page.includes('#finance/give/'+project.id),allowed,project.id)
+   assert.equal(picker.includes('value="'+project.id+'"'),allowed,project.id)
+   assert(page.includes('#project/'+project.id+'/qa'))
+  }
+  assert(give('pwnz').includes('DONATION PREVIEW'))
+ }finally{globalThis.location=previous;await server.close()}
+})
