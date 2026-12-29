@@ -12,6 +12,7 @@ test('same ticker stays separate, foreign logs ignored and graduation scoped to 
  const rows=decode(abi,[token,other].map(t=>log('CoinCreated',[t,creator.address,'Same','S'])).concat(log('Graduated',[other]),{...log('Graduated',[token]),address:other}))
  assert.deepEqual(rows.map(r=>r.graduated),[false,true])
  assert.equal(rows[0].creator,coin.creator)
+ assert.deepEqual(rows.map(c=>c.graduationBlock),[null,255])
  assert.throws(()=>decode(abi,[]))
 })
 async function sign(account,fields={}){

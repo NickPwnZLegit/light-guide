@@ -23,7 +23,8 @@ export default function AskDevs({project}) {
   const [board,setBoard]=useState(null);
   const [search,setSearch]=useState(''),[filter,setFilter]=useState('all');
   const [compose,setCompose]=useState(true),[answering,setAnswering]=useState(null),[learning,setLearning]=useState({});
-  const {connection,openWallet,disconnect,session,setSession}=useWallet();
+  const {connection,openWallet,disconnect,session,setSession,freeSession,setFreeSession}=useWallet();
+  const canAsk=board?.communityPosting===true&&!board.enabled;
   const admin=!!session && connection?.address===session.address;
   const requestId=useRef(null);
   const composer=useRef(null);
@@ -40,7 +41,7 @@ export default function AskDevs({project}) {
   async function run(task) {
     setBusy(true); setNotice('');
     try { await task(); }
-    catch(e) { if(e.expired)setSession(null);setNotice(e.message || 'Request cancelled.'); }
+    catch(e) { if(e.expired){if(admin)setSession(null);else setFreeSession(null)}setNotice(e.message || 'Request cancelled.'); }
     finally { setBusy(false); }
   }
   const refresh=()=>run(async()=>setBoard(await api(project)));
@@ -67,13 +68,16 @@ export default function AskDevs({project}) {
   async function publish() {
     await checkWallet();
     const {wallet,address}=connection;
-    if(admin && !pending){
+    if((admin||canAsk) && !pending){
       if(!validQuestion(draft))return;
       requestId.current??=crypto.randomUUID();
-      const result=await api(project,{action:'admin-post',requestId:requestId.current,text:draft,shareBadges,sharePassport},session.token);
+      const auth=admin?session:freeSession?.address===address?freeSession:await signIn(connection,'free');
+      await checkWallet();
+      if(!admin)setFreeSession(auth);
+      const result=await api(project,{action:admin?'admin-post':'community-post',publish:true,requestId:requestId.current,text:draft,shareBadges,sharePassport},auth.token);
       if(active.current!==connection)return;
       requestId.current=null;
-      setBoard(result);setDraft('');setCompose(false);setFilter('all');setSearch('');setNotice('Admin question published. No fee charged.');
+      setBoard(result);setDraft('');setCompose(false);setFilter('all');setSearch('');setNotice('Public question published. No fee charged.');
       sync();
       window.dispatchEvent(new Event('guide-question-posted'));
       return;
@@ -131,15 +135,15 @@ export default function AskDevs({project}) {
     </div>
     {compose&&<section className="qa-compose" ref={composer} aria-label="Submit a question">
       <h5>New public question</h5>
-      <small>{admin?'Verified admin · No question fee.':board?.enabled?fee+' LCAI per question plus gas.':'Paid questions are paused. No payment will be requested.'}</small>
-      <label className="qa-field">Your question<textarea rows={3} maxLength={16000}
+      <small>{admin?'Verified admin · No question fee.':canAsk?'Free with wallet verification · 5 per project per 24 hours. Questions stay public. Leave out private details.':board?.enabled?fee+' LCAI per question plus gas.':'Paid questions are paused. No payment will be requested.'}</small>
+      <label className="qa-field">Your question<textarea rows={3} maxLength={canAsk&&!admin?4000:16000}
         placeholder={connection?'What would you like to know?':'Connect your wallet to write a question.'}
         disabled={!connection || busy || !!pending} value={draft} onChange={e=>{requestId.current=null;setDraft(e.target.value)}}/></label>
       {connection&&<label><input type="checkbox" checked={shareBadges} onChange={e=>setShareBadges(e.target.checked)}/> Share earned badges</label>}{admin&&<label><input type="checkbox" checked={sharePassport} onChange={e=>setSharePassport(e.target.checked)}/> Link my public passport</label>}
       <div className="qa-controls"><span className={count>250?'qa-limit':''} aria-live="polite">{count} / 250 words</span></div>
-      {connection && (admin || pending || board?.enabled) && <button className="qa-send" disabled={busy || !board || (!admin&&!pending&&!board.enabled) || (!pending&&!validQuestion(draft))}
-        onClick={()=>run(publish)}>{pending?'Check payment · no new fee':admin?'Post public question · Free':'Post question · '+fee+' LCAI'}</button>}
-      {!connection&&<button onClick={openWallet}>Connect wallet to continue</button>}
+      {connection && (admin || canAsk || pending || board?.enabled) && <button className="qa-send" disabled={busy || !board || (!admin&&!canAsk&&!pending&&!board.enabled) || (!pending&&!validQuestion(draft))}
+        onClick={()=>run(publish)}>{pending?'Check payment · no new fee':admin||canAsk?'Post public question · Free':'Post question · '+fee+' LCAI'}</button>}
+      <a href="#dev-answers">All project discussions →</a>
     </section>}
     {notice&&<p className="qa-notice" role="status">{notice}</p>}
     <section className="qa-discussion" aria-label="Public discussion">

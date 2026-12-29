@@ -6,16 +6,38 @@ import {courses} from '../data/academy'
 import {readLocal,writeLocal} from './Finance'
 import {call} from './Journey'
 import AskGuide from './AskGuide'
-const links=[['home','Home',House],['categories','Explore',Compass],['ask-guide','Intelligence',BrainCircuit],['academy','Learn',GraduationCap],['journey/profile','Profile',UserRound]]
-const shortcuts={guide:'Free Light Guide',chatbot:'Sponsored chatbot',answers:'Free archive','chatbot-answers':'Chatbot history',arena:'App Arena',forge:'Forge tokens',lightvault:'LightVault',finance:'Light Finance','finance/give':'Donations','dex-scanner':'DEX scanner',learning:'Knowledge Centre',activity:'Community feed',journey:'Quests & badges',academy:'Academy','submit-project':'Submit project',about:'About',demo:'Demo',networks:'Networks'}
+const links=[['home','Home',House],['explore','Explore',Compass],['guide','Intelligence',BrainCircuit],['academy','Learn',GraduationCap],['journey/profile','Profile',UserRound]]
+const shortcuts={guide:'Free Light Guide',chatbot:'Sponsored chatbot',answers:'Free archive','dev-answers':'Ask the Devs','chatbot-answers':'Chatbot history',arena:'App Arena',forge:'Filament Forge',lightvault:'LightVault',finance:'Light Finance','finance/give':'Donations','dex-scanner':'DEX scanner',learning:'Knowledge Centre',activity:'Community feed',journey:'Quests & badges',academy:'Academy','submit-project':'Submit project',about:'About',demo:'Demo',networks:'Networks'}
+const groups=[
+ ['Intelligence',['dev-answers','guide','chatbot','answers','chatbot-answers']],
+ ['Community',['activity','learning','journey','academy']],
+ ['Network',['lightvault','finance','finance/give','dex-scanner','forge','networks']],
+ ['Build',['arena','submit-project','demo','about']]
+]
 export function Shortcuts(){
  const {connection}=useWallet()
  const key='pins-'+(connection?.address||'guest')
  const [pins,change]=useState(()=>readLocal(key,['lightvault','finance','activity','learning']))
  const last=readLocal('resume-'+key,null)
- return <section className="pins8"><div>{last&&<a href={'#'+last.path}>Resume {last.label} →</a>}{pins.map(k=><a key={k} href={'#'+k}>{shortcuts[k]}</a>)}</div>
- <details><summary>Customize shortcuts</summary>{Object.entries(shortcuts).map(([k,v])=><label key={k}><input type="checkbox" checked={pins.includes(k)} onChange={()=>{const next=pins.includes(k)?pins.filter(x=>x!==k):[...pins,k];writeLocal(key,next);change(next)}}/>{v}</label>)}</details>
- {!readLocal('welcome',false)&&<Tour/>}</section>
+ const [editing,edit]=useState(false)
+ const visible=Object.keys(shortcuts).filter(k=>!['guide','chatbot','academy','answers','chatbot-answers','forge'].includes(k))
+ const pinned=[...new Set(pins)].filter(k=>visible.includes(k))
+ const resume=last && !pinned.includes(last.path) && !['guide','chatbot','academy','answers','chatbot-answers','forge'].includes(last.path)
+ return <section className="pins8" aria-label="Shortcuts">
+   <header><h2>Shortcuts</h2>
+     <button aria-expanded={editing} onClick={()=>edit(!editing)}>{editing?'Done':'Edit'}</button>
+   </header>
+   {editing?<div className="pin-options">{visible.map(k=><label key={k}>
+     <input type="checkbox" checked={pinned.includes(k)} onChange={()=>{
+       const next=pinned.includes(k)?pins.filter(x=>x!==k):[...pins,k]
+       writeLocal(key,next);change(next)
+     }}/>{shortcuts[k]}
+   </label>)}</div>:<>
+     {resume&&<a className="resume" href={'#'+last.path}>Resume {last.label} →</a>}
+     <div className="pinned">{pinned.map(k=><a key={k} href={'#'+k}>{shortcuts[k]}</a>)}</div>
+     {!pinned.length&&!resume&&<button onClick={()=>edit(true)}>Choose tools</button>}
+   </>}
+ </section>
 }
 function Tour(){
  const [step,set]=useState(0)
@@ -28,7 +50,7 @@ export default function Navigation({path,project,onOpen,goHome}){
  const token=session?.token||freeSession?.token
  const [panel,set]=useState(''),[collapsed,fold]=useState(false),[query,search]=useState(''),[remote,results]=useState([]),[alerts,show]=useState([]),[lesson,study]=useState(null)
  const dialog=useRef(null),route=path.split('/')[0]
- const active=['categories','project','category','activity','arena','forge','dex-scanner','finance'].includes(route)?1:['learning','ask-guide','guide','chatbot','answers','chatbot-answers'].includes(route)?2:route==='academy'?3:['passport','journey','lightvault'].includes(route)?4:0
+ const active=['explore','categories','networks','about','learn','project','category','activity','arena','forge','dex-scanner','finance'].includes(route)?1:['dev-answers','learning','ask-guide','guide','chatbot','answers','chatbot-answers'].includes(route)?2:route==='academy'?3:['passport','journey','lightvault'].includes(route)?4:0
  useEffect(()=>{
   set('');study(null)
   const k='resume-pins-'+(connection?.address||'guest')
@@ -60,11 +82,18 @@ export default function Navigation({path,project,onOpen,goHome}){
  <header className="topbar top8"><button className="brand brand-button" onClick={goHome}><span className="brand-mark">✦</span><span>LIGHT <b>GUIDE</b></span></button>
  <div className="actions8"><button aria-label="Search Guide" onClick={()=>set('Search')}><Search/></button><button aria-label="Notifications" onClick={()=>set('Notifications')}><Bell/></button><a href="#finance" aria-label="Light Finance"><Coins/><span>Finance</span></a><WalletButton beforeOpen={()=>set('')}/><button aria-label="All tools" onClick={()=>set('All tools')}><Menu/></button></div></header>
  <nav className={'rail8 '+(collapsed?'mini8':'')} aria-label="Primary"><button onClick={()=>fold(!collapsed)} aria-label="Toggle sidebar" aria-expanded={!collapsed}><PanelLeft/></button>
- {links.map(([k,label,Icon],i)=><a key={k} aria-label={label} onClick={e=>{if(i===2&&route!=='ask-guide'&&matchMedia('(max-width:960px)').matches){e.preventDefault();window.dispatchEvent(new Event('lg-assist'))}}} aria-current={i===active?'page':undefined} href={'#'+k}><Icon/><span>{label}</span></a>)}</nav>
- {route!=='ask-guide'&&<button className="float8" aria-label="Ask Lightchain Intelligence" onClick={()=>window.dispatchEvent(new Event('lg-assist'))}><BrainCircuit/></button>}
+ {links.map(([k,label,Icon],i)=><a key={k} aria-label={label} onClick={e=>{
+   if(i===2&&(project||route==='academy'||route==='finance')&&matchMedia('(max-width:960px)').matches){
+     e.preventDefault()
+     window.dispatchEvent(new Event('lg-assist'))
+   }
+ }} aria-current={i===active?'page':undefined} href={'#'+k}><Icon/><span>{label}</span></a>)}</nav>
+ {active!==2&&<button className="float8" aria-label="Ask Lightchain Intelligence" onClick={()=>window.dispatchEvent(new Event('lg-assist'))}><BrainCircuit/></button>}
  <dialog ref={dialog} className="dialog8" onCancel={()=>set('')} onClick={e=>{if(e.target===dialog.current||e.target.closest('a'))set('')}}>
  <div><header><h2>{panel}</h2><button aria-label="Close" onClick={()=>set('')}><X/></button></header>
- {panel==='All tools'&&<div className="links8">{Object.entries(shortcuts).map(([k,label])=><a key={k} href={'#'+k}>{label}</a>)}{session&&<a href="#admin">Admin console</a>}<Tour/></div>}
+ {panel==='All tools'&&<div className="links8 tools-grid">
+ {groups.map(([title,items])=><section key={title}><h3>{title}</h3>{items.map(k=><a key={k} href={'#'+k}>{shortcuts[k]}</a>)}</section>)}
+ {session&&<><a href="#admin">Admin console</a><a href="#studio">Developer studio</a></>}<details><summary>Quick tour</summary><Tour/></details></div>}
  {panel==='Notifications'&&<div className="links8">{!token?<a href="#journey">Verify wallet to see updates →</a>:alerts.length?alerts.map((a,i)=>typeof a==='string'?<p key={i}>{a}</p>:<a key={i} href={'#'+a.path}>{a.label}</a>):<p>No updates yet.</p>}</div>}
  {panel==='Search'&&<div className="links8"><input type="search" autoFocus value={query} placeholder="Projects, lessons, public answers…" aria-label="Search everything" maxLength={80} onChange={e=>search(e.target.value)}/>{options.map(([k,v])=><a key={k} href={'#'+k}>{v}</a>)}{remote.map((r,i)=><a key={i} href={'#project/'+r.project+'/'+r.section}>{r.name} · {r.label}</a>)}{!options.length&&!remote.length&&<p>No matches yet.</p>}</div>}
  {panel==='Intelligence'&&<AskGuide project={project} context={lesson|| (route==='finance'?'Light Finance '+(path.split('/')[1]||'services'):'')} onOpen={p=>{set('');onOpen(p)}}/>}

@@ -1,5 +1,5 @@
 import React, {useState} from 'react';
-import {Compass, ArrowUpRight, Blocks, Waves} from 'lucide-react';
+import {Compass, Blocks, Waves} from 'lucide-react';
 import {network,snapshot} from '../data/evidence';
 import {projects} from '../data/projects';
 
@@ -25,17 +25,18 @@ export function Evidence({records,onOpen,replies=[]}) {
   </article>)}</div>;
 }
 
-export default function Intelligence({onOpen}) {
+export default function Intelligence({onOpen,home=false}) {
   const [path,setPath] = useState(0);
-  return <section className="intel">
+  if(home)return <section className="intel home-intro">
     <div className="sky">
       <div className="orbits" aria-hidden="true"><i/><i/><i/><b>✦</b></div>
-      <span className="eyebrow">LIGHT GUIDE &nbsp; / &nbsp; V8</span>
-      <h1>Welcome to<br/><em>Lightchain</em></h1>
-      <p>Discover your first app, earn a badge, or ask Lightchain Intelligence where to start.</p>
-      <a href="#ask-guide">Ask the Guide <ArrowUpRight size={17}/></a><a href="#categories">Browse directory</a><a href="#academy">Start learning</a><a href="#learning">Knowledge Centre</a><a href="#finance">Light Finance</a>
+      <span className="eyebrow">Lightchain Intelligence</span>
+      <h1>Light <em>Guide</em></h1>
+      <p>Explore Lightchain projects, networks and communities.</p>
     </div>
-    <div className="paths" id="learn">{paths.map(([Icon,name],i)=><button key={name} aria-pressed={path===i} onClick={()=>setPath(i)}><Icon size={19}/>{name}</button>)}</div>
+  </section>
+  return <section className="intel explore-paths">
+    <div className="paths" id="learn">{paths.map(([Icon,name],i)=><button key={name} aria-pressed={path===i} onClick={()=>setPath(i)}><Icon aria-hidden="true" size={17}/>{['Community','Testnet','Mainnet'][i]}</button>)}</div>
     <div className="steps"><p>{paths[path][2]}</p>{paths[path][3].map((id,i)=>{
       const p = projects.find(item=>item.id===id);
       return <button key={id} onClick={()=>p?onOpen(p):location.hash='dex-scanner'}>{i+1}. {p?.name || 'DEX Scanner'} ↗</button>;

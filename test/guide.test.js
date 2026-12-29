@@ -8,6 +8,9 @@ import models from '../api/lightchain/models.js';
 function store() {
   const files=new Map();
   return {
+    async list({prefix}){
+      return {blobs:[...files.keys()].filter(k=>k.startsWith(prefix)).map(pathname=>({pathname})),hasMore:false};
+    },
     async get(key) {
       const row=files.get(key);
       return row && {stream:row.value,blob:{etag:row.etag}};
@@ -132,6 +135,24 @@ test('free questions require a verified wallet session without granting admin or
   const res=response();
   await questionHandler({headers,method:'POST',body:{action:'knowledge-search',text:'mainnet'}},res);
   assert.equal(res.code,403);
+  const post=async(overrides={},h=req.headers)=>{
+    const out=response();
+    await handleQuestions({headers:h,method:'POST',body:{action:'community-post',publish:true,project:'filament',text:'When is the next update?',requestId:'1'.repeat(36),...overrides}},out,db);
+    return out;
+  };
+  assert.equal((await post({wallet:wallet.address},headers)).code,403);
+  assert.equal((await post({project:'pwnz'})).code,403);
+  assert.equal((await post({text:'word '.repeat(251)})).code,400);
+  assert.equal((await post({publish:false})).code,400);
+  assert.equal((await post({action:'admin-reply'})).code,403);
+  const board=(await post()).data;
+  assert.equal(board.enabled,false);
+  assert.equal(board.communityPosting,true);
+  assert.equal(board.threads.length,1);
+  assert.equal('authorKey' in board.threads[0],false);
+  assert.equal((await post()).data.threads.length,1);
+  for(let i=2;i<=5;i++)assert.equal((await post({requestId:String(i).repeat(36)})).code,200);
+  assert.equal((await post({requestId:'6'.repeat(36)})).code,429);
   const legacy=response();
   await handleQuestions({...req,method:'POST',body:{action:'knowledge-search',publish:true,text:'Old client'}},legacy,db);
   assert.equal(legacy.code,400);
@@ -139,6 +160,10 @@ test('free questions require a verified wallet session without granting admin or
   await handleQuestions({...req,method:'POST',body:{action:'knowledge-search',publish:true,permanent:true,text:'what is the current price today?'}},permitted,db);
   assert.equal(permitted.data.published,true);
   assert.equal(permitted.code,200);
+  const archive=response();
+  await handleQuestions({method:'GET',query:{chat:'public',service:'directory'}},archive,db);
+  assert.equal(archive.data.rows[0].question,'what is the current price today?');
+  assert.equal(archive.data.rows[0].answer,permitted.data.answer);
   assert.equal(configuredOrigin({VERCEL_ENV:'production',VERCEL_URL:'random.vercel.app'}),'https://light-guide-lcai.vercel.app');
   assert.equal(configuredOrigin({VERCEL_ENV:'preview',VERCEL_URL:'random.vercel.app'}),'https://random.vercel.app');
 });

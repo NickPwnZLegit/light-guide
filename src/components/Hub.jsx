@@ -17,6 +17,11 @@ function Space({page,project,token,openWallet,connection,staff}){
  const [depth,setDepth]=useState(1);
  const [target,pick]=useState(project||projects[0].id)
  const studio=page==='studio',home=page==='home',academy=page==='academy',activity=page==='activity'
+ useEffect(()=>{
+  if(!home||!notice)return
+  const timer=setTimeout(()=>tell(''),3500)
+  return ()=>clearTimeout(timer)
+ },[home,notice])
  const load=()=>call(studio?'v5-stats':'v5-activity',{brief:!activity},token).then(setStream).catch(e=>fail(e.message))
  useEffect(()=>{
   if(!token)return
@@ -57,11 +62,11 @@ function Space({page,project,token,openWallet,connection,staff}){
  <p>{i?'Pass two new courses or project quizzes.':'Check in on three different project pages.'}</p>
  <progress aria-label={s.title} max={s.target} value={Math.min(s.count,s.target)}/>
  {s.claimed?'✓ Claimed':s.count>=s.target?<button disabled={busy} onClick={()=>save('claim',{id:s.id},'XP added to your passport.')}>Claim {s.xp} XP</button>:<a href={i?'#academy':'#categories'}>{s.count} / {s.target} · Continue →</a>}</article>)
- return <section className="lg6">
- {!project&&<nav><a href="#journey/profile">My passport</a><a href="#academy">Academy</a><a href="#learning">Knowledge Centre</a><a href="#activity">Community feed</a>{staff&&<a href="#studio">Developer studio</a>}</nav>}
+ if(home&&!token)return null
+ return <section className={home?'lg6 home-passport':'lg6'}>
+ {!home&&!project&&<nav><a href="#journey/profile">My passport</a><a href="#academy">Academy</a><a href="#learning">Knowledge Centre</a><a href="#activity">Community feed</a>{staff&&<a href="#studio">Developer studio</a>}</nav>}
  {error&&<p role="alert">{error} <a href="#journey">Check sign-in</a></p>}
  {notice&&<p role="status">{notice}</p>}
- {home&&!me&&<><h2>Make this space yours</h2><p>Save projects and collect XP with just your wallet. Your passport starts private.</p></>}
  {academy&&<><small>LIGHTCHAIN ACADEMY · {me?.certificates.length||0} / 6</small><h1>Learn by doing</h1><p>Try each exercise at your own pace. Pass the quiz for a Guide certificate and 75 XP. Three attempts per lesson each UTC day.</p></>}
  {activity&&<><h1>Community feed</h1><p>Catch up on announcements, developer answers and learning milestones.</p></>}
  {studio&&<h1>Developer studio</h1>}
@@ -78,14 +83,32 @@ function Space({page,project,token,openWallet,connection,staff}){
  <button disabled={busy} onClick={()=>save('explore',{project},d=>'Weekly check-ins · '+d.season[0].count+' distinct projects')}>Weekly check-in</button>
  {entries.length>0&&<details open><summary>Latest from {name(project)}</summary>{feed(entries.slice(0,5))}<a href={'#project/'+project+'/qa'}>All questions and answers →</a></details>}</>}
  {me&&home&&<>
- <small>LEVEL {me.level} · {me.xp} XP · {me.streak} DAY STREAK</small><h2>Welcome back, {me.name}</h2>
- <div className="lg-grid"><article><small>YOUR NEXT STEP</small><h3>{next?.title||quest?.title||'Explore another project'}</h3>
- <a href={next?'#academy':quest?'#journey':'#categories'}>Continue →</a><p>{me.today} / 5 daily questions</p></article>{goals}</div>
- <div className="lg-grid"><article><h3>Saved projects</h3>{me.favorites.length?me.favorites.map(link):<a href="#categories">Find a favorite →</a>}
- <h3>Following</h3>{me.following.length?me.following.map(link):'Follow updates on a project page.'}</article>
- <article><h3>Lightchain Intelligence</h3><label><input type="checkbox" checked={me.guidance} disabled={busy} onChange={e=>pref('guidance',e.target.checked)}/> Suggest projects from my passport</label>
- {me.guidance&&<><p>Based on your saved, followed and explored categories</p>{me.recommended.map(link)}{me.recommended[0]&&<button onClick={()=>{window.dispatchEvent(new CustomEvent('guide-suggest',{detail:'What can I do with '+name(me.recommended[0])+'?'}));location.hash='ask-guide'}}>Prepare a question →</button>}</>}</article>
- <article><h3>Latest updates</h3>{feed((me.following.length?entries.filter(f=>me.following.includes(f.project)):entries).slice(0,3),'No updates yet.')}<a href="#activity">All activity →</a></article></div></>}
+ <header>
+   <h2>{me.name}</h2>
+   <a href="#journey/profile">Passport →</a>
+ </header>
+ <small>Level {me.level} · {me.xp} XP · {me.streak} day streak</small>
+ <a className="next-lesson" href={next?'#academy/'+next.id:quest?'#journey':'#categories'}>
+    <span>Continue · {next?.title||quest?.title||'Explore projects'}</span> →
+ </a>
+ <details><summary>Goals · {me.today}/5 daily questions</summary><div className="lg-grid">{goals}</div></details>
+ <details><summary>Saved {me.favorites.length} · Following {me.following.length}</summary>
+   {me.favorites.length+me.following.length===0?<a href="#categories">Find projects →</a>:<>
+     {me.favorites.length>0&&<><h3>Saved</h3>{me.favorites.map(link)}</>}
+     {me.following.length>0&&<><h3>Following</h3>{me.following.map(link)}</>}
+   </>}
+ </details>
+ <details><summary>Recommendations</summary>
+   <label><input type="checkbox" checked={me.guidance} disabled={busy} onChange={()=>pref('guidance',!me.guidance)}/> Use my passport to suggest projects</label>
+   {me.guidance&&<>{me.recommended.map(link)}{me.recommended[0]&&<button onClick={()=>{
+     try{sessionStorage.setItem('guide-prompt','What can I do with '+name(me.recommended[0])+'?')}catch{}
+     location.hash='guide'
+   }}>Prepare a question →</button>}</>}
+ </details>
+ <details><summary>Latest updates</summary>
+   {feed((me.following.length?entries.filter(f=>me.following.includes(f.project)):entries).slice(0,3),'No updates yet.')}
+   <a href="#activity">All activity →</a>
+ </details></>}
  {me&&activity&&<>
  {stream&&<article><small>COMMUNITY GOAL · OPTED-IN PASSPORTS {stream.more&&'· FIRST 100 SCANNED'}</small><h2>{stream.community.toLocaleString()} XP</h2>
  <progress aria-label="Community XP" max={10000} value={Math.min(stream.community,10000)}/>{stream.community>=10000?'10,000 XP milestone reached!':'Together toward 10,000 XP'}</article>}

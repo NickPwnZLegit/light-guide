@@ -10,9 +10,9 @@ export default function ProjectDetail({ project, section, network, categories, o
   if (!project) return null;
   const projectCategories = categories.filter(c => project.categoryIds.includes(c.id));
   return <section className="detail-view">
-    <button className="back-link" onClick={onBack}><ArrowLeft size={16}/> Back to discovery</button>
+    <button className="back-link" onClick={onBack}><ArrowLeft size={16}/> Back to Explore</button>
     <div className="detail-hero"><span className="eyebrow">{network?.name || 'Network project'}</span><h1>{project.name}</h1><p className="lead">{project.summary}</p><span className="status">{project.status}</span></div>
-    <nav className="tabs8">{project.id==='filament'&&<a href="#forge">Forge tokens & creator Q&A</a>}{['overview','updates','qa','intelligence','knowledge','quests'].map(t=><a key={t} aria-current={t===tab?'page':undefined} href={'#project/'+project.id+'/'+t}>{t==='qa'?'Ask the Devs':t==='intelligence'?'Ask AI':t}</a>)}<a href={'#finance/give/'+project.id}>Support project</a></nav>
+    <nav className="tabs8">{project.id==='filament'&&<a href="#forge">Filament Forge · Tokens & creator Q&A</a>}{['overview','updates','qa','intelligence','knowledge','quests'].map(t=><a key={t} aria-current={t===tab?'page':undefined} href={'#project/'+project.id+'/'+t}>{t==='qa'?'Ask the Devs':t==='intelligence'?'Ask AI':t}</a>)}<a href={'#finance/give/'+project.id}>Support project</a></nav>
     {tab==='updates'&&<Hub page="project" project={project.id}/>}
     {['updates','knowledge','quests'].includes(tab)&&<section className="lg6">{!data?'Loading…':data.error?'Unable to load project records.':data[tab].length?data[tab].map((r,i)=><article key={i}><h3>{r.title}</h3><p>{r.text}</p>{tab==='quests'&&<a href="#journey">Open quests</a>}</article>):'No '+tab+' published yet.'}</section>}
     {tab==='qa'&&<AskDevs key={project.id} project={project.id}/>}
