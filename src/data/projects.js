@@ -94,3 +94,7 @@ export const projects = [
   },
 ];
 
+// Project owners can opt out of the donation simulation independently of listing status.
+const donationOptOut = new Set(['node-builder','orcalearn','orcamail','smart-contract-explainer']);
+export const donationProjects = projects.filter(p=>!donationOptOut.has(p.id));
+export const allowsDonationPreview = id=>donationProjects.some(p=>p.id===id);

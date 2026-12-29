@@ -1,6 +1,6 @@
 import React,{useState,useEffect} from 'react'
 import {LockKeyhole,Sparkles} from 'lucide-react'
-import {projects} from '../data/projects'
+import {projects,donationProjects,allowsDonationPreview} from '../data/projects'
 import {useWallet} from './WalletContext'
 import {scenario,services,display,buckets,quote,amount} from '../data/finance'
 export function readLocal(key,fallback){
@@ -10,6 +10,15 @@ export function writeLocal(key,value){try{localStorage.setItem('lg8:'+key,JSON.s
 const views={services:'Payments',give:'Donations',earn:'Learn & earn',stake:'Staking',trade:'Markets',history:'Activity'}
 const fmt=n=>n.toLocaleString('en-US',{maximumSignificantDigits:7})
 export default function Finance({view='services'}){
+ const target=view==='give'?location.hash.split('/')[2]:null
+ const redirect=target&&projects.some(p=>p.id===target)&&!allowsDonationPreview(target)
+ useEffect(()=>{
+  if(redirect)location.replace('#project/'+target)
+ },[redirect,target])
+ if(redirect)return null
+ return <FinancePanel view={view}/>
+}
+function FinancePanel({view}){
  const {connection,chain,openWallet}=useWallet()
  const page=Object.hasOwn(views,view)?view:'services'
  const [service,setService]=useState(page==='earn'?'campaign':'chat')
@@ -81,17 +90,17 @@ function Markets({save,walletKey}){
 }
 function Donations({save}){
  const initial=location.hash.split('/')[2]
- const [project,pick]=useState(projects.find(p=>p.id===initial)?.id||''),[value,setValue]=useState('10'),[status,setStatus]=useState(null)
+ const [project,pick]=useState(donationProjects.find(p=>p.id===initial)?.id||''),[value,setValue]=useState('10'),[status,setStatus]=useState(null)
  useEffect(()=>{
   let current=true
-  if(project)fetch('/api/questions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'donation-status',project})}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>{if(current)setStatus(d)}).catch(()=>{if(current)setStatus({error:true})})
+  if(allowsDonationPreview(project))fetch('/api/questions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'donation-status',project})}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>{if(current)setStatus(d)}).catch(()=>{if(current)setStatus({error:true})})
   return ()=>{current=false}
  },[project])
  let total
  try{total=display(amount(value))}catch{}
- const item=projects.find(p=>p.id===project)
+ const item=donationProjects.find(p=>p.id===project)
  return <div className="lg-grid"><article><h2>Support a project</h2><p>Preview a one-time contribution. Only projects with a verified payout wallet will qualify.</p>
- <label>Project<select value={project} onChange={e=>{pick(e.target.value);setStatus(null)}}><option value="">Choose a project</option>{projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+ <label>Project<select value={project} onChange={e=>{pick(e.target.value);setStatus(null)}}><option value="">Choose a project</option>{donationProjects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
  {item&&<><p>{item.summary}</p><small>{!status?'Checking eligibility…':status.error?'Verification unavailable':status.recipient?'Verified payout · '+status.recipient:'No verified payout wallet'}</small></>}
  <label>Example donation in LCAI<input type="text" inputMode="decimal" value={value} onChange={e=>setValue(e.target.value)}/></label>
  {[1,10,50,100].map(n=><button key={n} onClick={()=>setValue(String(n))}>{n} LCAI</button>)}</article>
