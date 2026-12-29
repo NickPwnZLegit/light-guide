@@ -9,6 +9,7 @@ export const networks = [
     approval:'Official Lightchain dApp Hub source or dual approval',
     website:'https://hub.lightchain.ai/',
     featured:true,
-    projectIds:['filament','gaim-arcade','lightapps','lightnode','lighttable','lyricsai','node-builder','orcalearn','orcamail','smart-contract-explainer','lightchain-bridge','lcai-faucet','lightchain-explorer','worker-explorer','lightchain-ide']
+    projectIds:['filament','gaim-arcade','lightapps','lightnode','lighttable','lyricsai','lightchain-bridge','lcai-faucet','lightchain-explorer','worker-explorer','lightchain-ide']
   }
 ];
+

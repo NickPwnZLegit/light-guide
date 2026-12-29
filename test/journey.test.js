@@ -159,3 +159,26 @@ test('project feed includes public answers without needing a preview developer a
  assert.equal(item.author,'Administrator')
  assert.equal(JSON.stringify(item).includes(row.payment),false)
 })
+
+test('delisted projects disappear from existing passports and feeds without changing stored XP',async()=>{
+ const db=mock(),project=projects[0].id
+ const me=await run(db,'v5-preference',{key:'following',project,value:true})
+ const file=db.rows.get('guide-journey/v1/passports/'+me.id+'.json')
+ const state=JSON.parse(file.stream)
+ state.xp=425
+ state.following.push('orcalearn')
+ state.explored=['orcamail']
+ state.favorites=['node-builder',project]
+ file.stream=JSON.stringify(state)
+ const before=file.stream
+ await run(db,'v5-announce',{project,text:'Current news',kind:'Update'},b,admin)
+ const posts=[...db.rows.values()].find(f=>f.stream.includes('Current news'))
+ posts.stream=JSON.stringify([...JSON.parse(posts.stream),{project:'smart-contract-explainer',text:'Archived news',kind:'Update'}])
+ const profile=await run(db,'v5-me')
+ assert.deepEqual(profile.following,[project])
+ assert.deepEqual(profile.favorites,[project])
+ assert.deepEqual(profile.explored,[])
+ assert.equal(profile.xp,425)
+ assert.deepEqual((await run(db,'v5-activity')).feed.map(f=>f.text),['Current news'])
+ assert.equal(file.stream,before)
+})

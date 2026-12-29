@@ -82,7 +82,7 @@ export default function App() {
   const [target,id]=path.split('/')
   const selectedProject=target==='project'?projects.find(p=>p.id===id):null
   const publicId=target==='passport'?id:null
-  const activePage=['explore','categories','category'].includes(target)?'explore':
+  const activePage=target==='project'&&!selectedProject?'explore':['explore','categories','category'].includes(target)?'explore':
     ({'ask-guide':'guide',guide:'guide',chatbot:'chatbot','chatbot-answers':'chatbot-answers',answers:'answers','dev-answers':'dev-answers',arena:'arena',forge:'forge',admin:'admin',lightvault:'lightvault',finance:'finance',learning:'learning',academy:'academy',activity:'activity',studio:'studio',journey:'journey',passport:'journey',demo:'demo','dex-scanner':'scanner','submit-project':'submit','review-queue':'review'})[target] || 'home'
   const networkById = id => networks.find(n => n.id === id)
   const [directory,setDirectory]=useState({query:'',category:'',order:'hub'})
@@ -92,6 +92,10 @@ export default function App() {
     function navigate(){
       const nextPath=location.hash.slice(1)
       const [target,id]=nextPath.split('/')
+      if(target==='project'&&!projects.some(p=>p.id===id)){
+        location.replace('#explore')
+        return
+      }
       setPath(nextPath)
       if(target==='category'||target==='categories'){
         setDirectory({query:'',category:target==='category'&&categories.some(c=>c.id===id)?id:'',order:'hub'})
