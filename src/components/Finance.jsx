@@ -25,12 +25,14 @@ function FinancePanel({view}){
  const [value,setValue]=useState(page==='earn'?'1000':page==='services'?'0.00001':'10')
  const [count,setCount]=useState('100'),[term,setTerm]=useState(30),[developer,toggle]=useState(false)
  const key='history-'+(connection?.address||'guest')
- const [history,setHistory]=useState(()=>readLocal(key,[]))
+ const [saved,setHistory]=useState(()=>readLocal(key,[]))
+ const history=saved.filter(h=>!h.label?.startsWith('Donation preview · ')||
+   donationProjects.some(p=>h.label.startsWith('Donation preview · '+p.name+' · ')))
  let preview,issue
  try{preview=scenario(service,value,Number(count))}catch(e){issue=e.message}
  const campaign=['campaign','bounty'].includes(service)
  function save(label){
-  const updated=[{label,date:Date.now()},...history].slice(0,30)
+  const updated=[{label,date:Date.now()},...saved].slice(0,30)
   setHistory(updated);writeLocal(key,updated)
  }
  return <section className="lg6 finance">

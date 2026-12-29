@@ -1,3 +1,4 @@
+import {networks} from './networks.js';
 // Public directory entries must be part of the Lightchain ecosystem.
 // Seeded entries are sourced from the official Lightchain dApp Hub.
 const hub = 'https://hub.lightchain.ai/';
@@ -7,7 +8,7 @@ const make = (id,name,categoryIds,summary,description,website,status='Listed in 
   planned:['Consult the official project destination for current features and availability.'],
   website, documentation, listingType:'lightchain-hub', sourceLabel:'Official Lightchain dApp Hub', sourceUrl:hub
 });
-export const projects = [
+const catalog = [
   make('filament','Filament',['dex','wallets','infrastructure'],'Non-custodial DEX and memecoin launchpad on Lightchain AI.','The official hub describes Filament as a non-custodial DEX and memecoin launchpad. Verify contracts, liquidity, and risk details independently.','https://filament.exchange/'),
   {...make('gaim-arcade','GAIM Arcade',['gaming','ai','communities'],'AI-powered game creation platform for creating, remixing, and sharing games.','The official hub describes GAIM Arcade as an AI-powered game creation platform with Lightchain AI integration.','https://www.gaimarcade.com/'), discovery:['gaming'],topics:['game creator','game creation','gaming creator','game remixing']},
   make('lightapps','LightApps',['infrastructure','communities'],'Independent discovery hub for apps, tools, infrastructure, and community projects across Lightchain.','LightApps is listed in the official Lightchain dApp Hub as an ecosystem discovery hub.','https://www.lightapps.ai/'),
@@ -90,7 +91,13 @@ export const projects = [
   },
 ];
 
-// Project owners can opt out of the donation simulation independently of listing status.
-const donationOptOut = new Set(['node-builder','orcalearn','orcamail','smart-contract-explainer']);
-export const donationProjects = projects.filter(p=>!donationOptOut.has(p.id));
-export const allowsDonationPreview = id=>donationProjects.some(p=>p.id===id);
+// Only explicitly reviewed projects are eligible. A new upstream listing alone
+// must never restore a withdrawn project or imply developer participation.
+const reviewedTests = new Set(['light-of-hope-social','pwnz','edennetwork','lightvault','loh-pantry','loh-library','hope-labs']);
+export function isReviewedProject(p){
+  if(p.listingType==='developer-test')return reviewedTests.has(p.id);
+  return p.listingType==='lightchain-hub' && networks.some(n=>n.id===p.networkId && n.projectIds.includes(p.id));
+}
+export const projects=catalog.filter(isReviewedProject);
+export const donationProjects=projects.filter(p=>p.donationPreview!==false);
+export const allowsDonationPreview=id=>donationProjects.some(p=>p.id===id);

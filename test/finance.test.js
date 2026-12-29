@@ -50,7 +50,7 @@ import React from 'react'
 import {renderToStaticMarkup as render} from 'react-dom/server'
 
 test('removed projects cannot open donation previews or receive payouts',async()=>{
- const excluded=['node-builder','orcalearn','orcamail','smart-contract-explainer']
+ const excluded=['withdrawn-0','withdrawn-1','withdrawn-2','withdrawn-3']
  const previous=globalThis.location
  const server=await createServer({server:{middlewareMode:true,hmr:false},optimizeDeps:{noDiscovery:true},plugins:[{
   name:'guest',enforce:'pre',transform(code,id){
