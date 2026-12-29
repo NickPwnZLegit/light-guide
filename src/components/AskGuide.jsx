@@ -153,7 +153,7 @@ function Chat({project,onOpen,context,sponsor=false,home=false,budget}) {
     setDraft('');
     const {records:localRecords} = retrieve(text,project?.id);
     let records=localRecords, alternatives=[];
-    const reply = (content,ai=false,developerSources=[],job=null) => setMessages([...next,{role:'assistant',content,records,ai,developerSources,job,alternatives}]);
+    const reply = (content,ai=false,developerSources=[],job=null,archived=false) => setMessages([...next,{role:'assistant',content,records,ai,developerSources,job,archived,alternatives}]);
     setError('');
 
     if (!useAI && !sponsor) {
@@ -175,7 +175,7 @@ function Chat({project,onOpen,context,sponsor=false,home=false,budget}) {
         if(records.length&&!data.unsupported)sync(text,records[0]?.id||project?.id);
         if(data.published)window.dispatchEvent(new Event('guide-public-answer'))
         else setError('Answer received but the public archive could not save it.')
-        reply(data.answer,false,data.replies||[])
+        reply(data.answer,false,data.replies||[],null,data.published===true)
       }catch(err){
         if(currentVersion===version.current){setMessages(messages);setDraft(text);setError(err.message||'Connect and verify your wallet to continue.');}
       }finally{window.dispatchEvent(new Event('guide-budget'));if(currentVersion===version.current)setLoading(false);}
@@ -290,7 +290,7 @@ function Chat({project,onOpen,context,sponsor=false,home=false,budget}) {
       </>}
       <div className="ask-guide-messages"  aria-live="polite">
         {messages.length === 0 && <div className="ask-guide-empty"><Bot size={30}/><b>{connection?'Your questions start here.':'Connect your wallet to ask questions.'}</b><span>{connection?'Sign a wallet message if prompted. No payment required.':'You can still browse the directory and public Q&A without connecting.'}</span>{!connection&&<button onClick={openWallet}>Connect wallet</button>}</div>}
-        {messages.map((message, index) => <article key={index} className={message.role === 'user' ? 'chat-message user-message' : 'chat-message assistant-message'}><b>{message.role === 'user' ? 'You' : message.ai?'Lightchain AI':'Directory'}</b>{message.role==='user' && <BadgeStrip badges={progress?.badges}/>}<p>{message.content}</p>{message.alternatives?.length>0&&<section className="guide-alternatives"><strong>Other platforms to explore</strong>{message.alternatives.map(p=><button key={p.id} onClick={()=>onOpen(p)}><b>{p.name} →</b><span>{p.summary}</span><small>{p.status} · Check availability</small></button>)}</section>}{message.role==='assistant'&&<SourceCheck records={message.records} replies={message.developerSources}/>}{message.job && <JobProof job={message.job}/>}{message.records?.length>0 && <details className="guide-sources"><summary>View sources · {message.records.length+(message.developerSources?.length||0)}</summary><Evidence records={message.records} onOpen={onOpen} replies={message.developerSources}/></details>}{message.role==='assistant'&&<a className="lg-feedback" href="#learning" onClick={()=>{try{sessionStorage.setItem('guide-feedback',JSON.stringify({project:project?.id||message.records?.find(p=>p.id)?.id||''}))}catch{}}}>Review or improve this answer →</a>}</article>)}
+        {messages.map((message, index) => <article key={index} className={message.role === 'user' ? 'chat-message user-message' : 'chat-message assistant-message'}><b>{message.role === 'user' ? 'You' : message.ai?'Lightchain AI':'Directory'}</b>{message.role==='user' && <BadgeStrip badges={progress?.badges}/>}<p>{message.content}</p>{message.alternatives?.length>0&&<section className="guide-alternatives"><strong>Other platforms to explore</strong>{message.alternatives.map(p=><button key={p.id} onClick={()=>onOpen(p)}><b>{p.name} →</b><span>{p.summary}</span><small>{p.status} · Check availability</small></button>)}</section>}{message.role==='assistant'&&<SourceCheck records={message.records} replies={message.developerSources}/>}{message.archived&&<a className="archive-confirm" href="#answers">Saved to Free Guide archive →</a>}{message.job && <JobProof job={message.job}/>}{message.records?.length>0 && <details className="guide-sources"><summary>View sources · {message.records.length+(message.developerSources?.length||0)}</summary><Evidence records={message.records} onOpen={onOpen} replies={message.developerSources}/></details>}{message.role==='assistant'&&<a className="lg-feedback" href="#learning" onClick={()=>{try{sessionStorage.setItem('guide-feedback',JSON.stringify({project:project?.id||message.records?.find(p=>p.id)?.id||''}))}catch{}}}>Review or improve this answer →</a>}</article>)}
         {loading && <div className="chat-message assistant-message"><b>Ask the Guide</b><p className="thinking">Working on your answer…</p></div>}
         <div ref={bottomRef}/>
       </div>

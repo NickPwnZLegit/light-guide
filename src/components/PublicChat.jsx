@@ -6,7 +6,7 @@ export default function PublicChat({devs=false,latest=false,paid=false,compact=f
  const [rows,setRows]=useState([]),[cursor,setCursor]=useState(null)
  const [status,setStatus]=useState('loading')
  useEffect(()=>{
-   let controller
+   let controller,empty=false,retries=0
    async function load(event){
      if(event?.detail&&(event.detail.paid!==paid||event.detail.devs!==devs||compact))return
      controller?.abort()
@@ -22,6 +22,7 @@ export default function PublicChat({devs=false,latest=false,paid=false,compact=f
        const data=await res.json()
        if(signal.aborted)return
        if(!Array.isArray(data.rows))throw Error()
+       empty=!page&&!data.rows.length&&!data.cursor
        setRows(old=>page?[...old,...data.rows]:data.rows)
        setCursor(data.cursor)
        setStatus('ready')
@@ -30,8 +31,13 @@ export default function PublicChat({devs=false,latest=false,paid=false,compact=f
    setRows([]);setCursor(null);load()
    window.addEventListener('guide-public-answer',load)
    const refresh=()=>{if(!document.hidden)load()}
+   const restore=e=>{if(e.persisted)refresh()}
+   window.addEventListener('pageshow',restore)
+   const timer=!paid&&!devs&&!compact?setInterval(()=>{
+     if(!document.hidden&&empty&&retries<3){retries++;load()}
+   },30000):null
    document.addEventListener('visibilitychange',refresh)
-   return ()=>{controller?.abort();document.removeEventListener('visibilitychange',refresh);window.removeEventListener('guide-public-answer',load)}
+   return ()=>{clearInterval(timer);window.removeEventListener('pageshow',restore);controller?.abort();document.removeEventListener('visibilitychange',refresh);window.removeEventListener('guide-public-answer',load)}
  },[latest,day,paid,compact,devs])
  useEffect(()=>{
    if(!paid||!rows.length)return
@@ -48,15 +54,17 @@ export default function PublicChat({devs=false,latest=false,paid=false,compact=f
      <span aria-hidden="true">→</span>
    </a>
  }
- const label=devs?'Ask the Devs':paid?'Sponsored chatbot · last 24 hours':'Light Guide · free archive'
- return <section className="panel" style={{marginBlock:16,padding:18,overflowWrap:'anywhere'}}>
-   <span className="eyebrow">LIGHTCHAIN INTELLIGENCE</span>
+ const label=devs?'Ask the Devs':paid?'Sponsored chatbot · last 24 hours':'Free Guide archive'
+ return <section className="panel public-history">
+   <header className="history-head"><span className="eyebrow">LIGHTCHAIN INTELLIGENCE</span>
    {latest?<h2>{label}</h2>:<h1>{label}</h1>}
-   <nav className="tabs8" aria-label="Public answers">
+   <button type="button" disabled={status==='loading'} onClick={()=>window.dispatchEvent(new Event('guide-public-answer'))}>↻ Refresh</button>
+   </header>
+   <nav className="history-tabs"  aria-label="Public answers">
      <a href="#dev-answers" aria-current={devs?'page':undefined}>Ask the Devs</a>
      <a href="#answers" aria-current={!paid&&!devs?'page':undefined}>Free Guide</a>
      <a href="#chatbot-answers" aria-current={paid?'page':undefined}>Sponsored · 24h</a>
-     <button onClick={()=>window.dispatchEvent(new Event('guide-public-answer'))}>Refresh</button>
+
    </nav>
    <p>{devs?'Public project questions and replies, including those still awaiting an answer.':paid?'Each answer expires 24 hours after posting.':'Free questions and answers stay public permanently.'}</p>
    {rows.map((r,i)=><article key={r.date+'-'+i+'-'+r.question} style={{borderBottom:'1px solid #384361',paddingBlock:14}}>
@@ -69,7 +77,7 @@ export default function PublicChat({devs=false,latest=false,paid=false,compact=f
      {r.jobId&&<small>Job ID <code>{r.jobId}</code></small>}
      </details>
    </article>)}
-   {status==='ready'&&!rows.length&&<p>{devs||paid?'No public answers yet.':'No saved public Guide answers yet. Admin tests and older private chats are excluded.'}</p>}
+   {status==='ready'&&!rows.length&&<p>{devs||paid?'No public answers yet.':'No published free questions yet. Ask Free Light Guide to start the archive.'}</p>}
    {status==='loading'&&<p>Loading answers…</p>}
    {status==='error'&&<button onClick={()=>window.dispatchEvent(new Event('guide-public-answer'))}>Retry loading answers</button>}
    <div className="guide-choice">

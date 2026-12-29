@@ -99,3 +99,38 @@
 .chat-pair .ask-guide-form small{margin:0;order:2}
 .chat-pair .ask-guide-form{padding-bottom:12px}
 @media(max-width:760px){.chat-pair{grid-template-columns:minmax(0,1fr);gap:10px}.chat-pair header{padding-top:10px}.chat-pair .ask-guide-messages{max-height:45dvh}}
+
+/* Keep the orbital illustration clear of the title on narrow screens. */
+.compact-home .home-intro .sky{
+  padding:clamp(18px,3vw,32px);
+  background:radial-gradient(ellipse at 81% 65%,#b46389 0%,#654693 20%,transparent 49%),
+    linear-gradient(108deg,#10182e 20%,#242751 66%,#172444);
+}
+.compact-home .home-intro .sky:before{
+  background:radial-gradient(1px 1px at 18% 13%,#fff,transparent) 0 0/63px 43px,
+    radial-gradient(1.5px 1.5px at 70% 26%,#d7f3ff,transparent) 0 0/83px 71px;
+}
+.compact-home .home-intro .sky:after{opacity:.7;top:42%;left:25%}
+.compact-home .sky .eyebrow,.history-head .eyebrow{font-size:clamp(9px,1.7vw,11px);text-transform:uppercase;letter-spacing:.12em;color:#92efdf}
+.compact-home .home-intro .sky h1{margin:7px 0;font-size:clamp(32px,7vw,58px);line-height:1.06}
+.compact-home .home-intro .sky p{max-width:min(65%,420px);font-size:clamp(13px,2vw,16px);color:#e0e7ff}
+.compact-home .home-intro .sky .orbits{opacity:1;width:min(32%,254px);left:81%;top:47%}
+.compact-home .sky .orbits:before{
+  content:"";position:absolute;inset:22%;border-radius:50%;
+  background:radial-gradient(circle at 34% 25%,#fff9ca,#ffa779 38%,#ce648f 66%,#5e357a 87%);
+  box-shadow:0 0 28px #ffae9877,inset -6px -8px 12px #45205944;
+}
+.compact-home .sky .orbits b{position:absolute;top:8%;right:10%;font-size:clamp(18px,4vw,36px)}
+.compact-home .sky .orbits i{border-color:#fff9d2d1;clip-path:polygon(0 0,22% 0,22% 50%,78% 50%,78% 0,100% 0,100% 100%,0 100%)}
+.topbar.top8{background:linear-gradient(100deg,#11192efc,#0c0e20fc 52%,#191733fc);border-bottom:1px solid #434663}
+.topbar.top8 .brand-mark{filter:drop-shadow(0 0 9px #67e7fc88)}
+.app-shell .public-history{margin:14px 0;padding:clamp(14px,3vw,24px);overflow-wrap:anywhere}
+.app-shell .standalone-page:has(>.public-history:first-child){padding-top:0}
+.history-head{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 8px}
+.history-head .eyebrow{grid-column:1/-1}
+.history-head :is(h1,h2){margin:0;font:650 clamp(22px,4vw,34px)/1.14 'Space Grotesk',sans-serif;letter-spacing:-.035em}
+.public-history button,.history-tabs a,.archive-confirm{display:inline-flex;align-items:center;justify-content:center;min-height:42px;color:#a4f7e6;border:1px solid #465071;border-radius:12px;background:#202740;font:600 13px/1.25 "Space Grotesk",sans-serif;padding:8px 10px;cursor:pointer}
+.history-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:16px}
+.history-tabs a{text-align:center;color:#e2e3fc;padding:6px 4px;font-size:13px}
+.history-tabs a[aria-current]{background:#213e4a;color:#a6fce7;border-color:#548f92}
+.archive-confirm{margin:8px 0;font-size:14px}

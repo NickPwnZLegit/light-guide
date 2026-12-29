@@ -30,6 +30,7 @@ export default function Intelligence({onOpen,home=false}) {
   if(home)return <section className="intel home-intro">
     <div className="sky">
       <div className="orbits" aria-hidden="true"><i/><i/><i/><b>✦</b></div>
+      <span className="eyebrow">Lightchain Intelligence</span>
       <h1>Light <em>Guide</em></h1>
       <p>Explore Lightchain projects, networks and communities.</p>
     </div>
