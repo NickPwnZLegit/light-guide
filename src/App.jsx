@@ -112,10 +112,10 @@ export default function App() {
       setSelectedProject(target==='project' ? projects.find(p=>p.id===id) : null);
       setSelectedCategory(target==='category' ? categories.find(c=>c.id===id) : null);
       setPublicId(target==='passport'?id:null);
-      setActivePage(({guide:'guide',chatbot:'chatbot','chatbot-answers':'chatbot-answers',answers:'answers',arena:'arena',forge:'forge',admin:'admin',lightvault:'lightvault',finance:'finance',learning:'learning',academy:'academy',activity:'activity',studio:'studio',journey:'journey',passport:'journey',demo:'demo','dex-scanner':'scanner','submit-project':'submit','review-queue':'review'})[target] || 'home');
+      setActivePage(({'ask-guide':'guide',guide:'guide',chatbot:'chatbot','chatbot-answers':'chatbot-answers',answers:'answers',arena:'arena',forge:'forge',admin:'admin',lightvault:'lightvault',finance:'finance',learning:'learning',academy:'academy',activity:'activity',studio:'studio',journey:'journey',passport:'journey',demo:'demo','dex-scanner':'scanner','submit-project':'submit','review-queue':'review'})[target] || 'home');
       if(target!=='project') setQuery('');
       requestAnimationFrame(()=>requestAnimationFrame(()=>{
-        const section = document.getElementById(target);
+        const section = target==='categories'?null:document.getElementById(target);
         if(section) section.scrollIntoView(); else window.scrollTo(0,0);
       }));
     }
@@ -137,9 +137,19 @@ export default function App() {
       <div className="project-grid">{categoryProjects.filter(p => !query.trim() || [p.name,p.summary,p.description].join(' ').toLowerCase().includes(query.toLowerCase())).map(p=><ProjectCard key={p.id} project={p} networkName={networkById(p.networkId)?.name} onOpen={()=>openProject(p)}/>)}</div>
       {categoryProjects.filter(p => !query.trim() || [p.name,p.summary,p.description].join(' ').toLowerCase().includes(query.toLowerCase())).length===0 && <div className="empty-state">No projects are listed here yet. Try another category or check back as the directory grows.</div>}
     </main> :
+    !['categories','networks','about','learn'].includes(path.split('/')[0]) ?
+    <main className="page-wrap compact-home">
+      <Intelligence home/>
+      <Shortcuts key={connection?.address}/>
+      <Hub page="home"/>
+      <section className="recent-guide" aria-label="Latest public answers">
+        <h2>Latest Q&amp;A</h2>
+        <PublicChat compact latest/><PublicChat compact latest paid/>
+      </section>
+      <LightchainDexPreview onOpenScanner={()=>{location.hash='dex-scanner'}}/>
+    </main> :
     <main>
-      <div className="page-wrap"><Intelligence onOpen={openProject}/><Shortcuts key={connection?.address}/><Hub page="home"/></div>
-      <section className="page-wrap section ask-guide-top"><AskGuide onOpen={openProject}/><PublicChat latest/><PublicChat latest paid/></section>
+      <div className="page-wrap"><Intelligence onOpen={openProject}/></div>
       <div id="categories" className="page-wrap directory-query"><label className="home-search category-search"><Search size={19}/><input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search projects, tools, or communities…" aria-label="Search the directory"/></label></div>
       {query.trim() ? <section className="page-wrap section search-results"><div className="section-heading"><div><span className="eyebrow">DIRECTORY SEARCH</span><h2>Matching projects</h2></div><span className="result-count">{searchResults.length} results</span></div><div className="project-grid">{searchResults.map(p=><ProjectCard key={p.id} project={p} networkName={networkById(p.networkId)?.name} onOpen={()=>openProject(p)}/>)}</div>{!searchResults.length && <div className="empty-state">No matches yet. Try a broader search or browse a category below.</div>}</section> :
       <section className="category-band"><div className="page-wrap section category-home"><div className="section-heading"><div><span className="eyebrow">FIND YOUR STARTING POINT</span><h2>Explore what <em>moves you.</em></h2></div></div>
@@ -155,4 +165,3 @@ export default function App() {
     <footer className="footer"><div className="page-wrap footer-inner"><a href="#review-queue">Review Queue</a><a href="#networks">Networks</a><span>Discover responsibly. Verify details with official project sources.</span></div></footer>
   </div>;
 }
-

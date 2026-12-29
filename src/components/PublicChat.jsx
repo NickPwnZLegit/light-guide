@@ -1,7 +1,7 @@
 import useChatDay from './useChatDay'
 import React,{useEffect,useState} from 'react'
 
-export default function PublicChat({latest=false,paid=false}){
+export default function PublicChat({latest=false,paid=false,compact=false}){
  const day=useChatDay()
  const [rows,setRows]=useState([]),[cursor,setCursor]=useState(null)
  const [status,setStatus]=useState('loading')
@@ -16,7 +16,7 @@ export default function PublicChat({latest=false,paid=false}){
      if(event?.detail&&!page)return
      setStatus('loading')
      try{
-       const url='/api/questions?chat=public&service='+(paid?'sponsored':'directory')+(page?'&cursor='+encodeURIComponent(page):'')
+       const url='/api/questions?chat=public&service='+(paid?'sponsored':'directory')+(compact?'&latest=1':page?'&cursor='+encodeURIComponent(page):'')
        const res=await fetch(url,{signal})
        if(!res.ok)throw Error()
        const data=await res.json()
@@ -30,7 +30,7 @@ export default function PublicChat({latest=false,paid=false}){
    setRows([]);setCursor(null);load()
    window.addEventListener('guide-public-answer',load)
    return ()=>{controller?.abort();window.removeEventListener('guide-public-answer',load)}
- },[latest,day,paid])
+ },[latest,day,paid,compact])
  useEffect(()=>{
    if(!paid||!rows.length)return
    const expire=()=>setRows(old=>old.filter(r=>r.expiresAt>Date.now()))
@@ -38,6 +38,14 @@ export default function PublicChat({latest=false,paid=false}){
    document.addEventListener('visibilitychange',expire)
    return ()=>{clearTimeout(timer);document.removeEventListener('visibilitychange',expire)}
  },[paid,rows])
+ if(compact){
+   const row=rows[0]
+   return <a className="latest-link" href={paid?'#chatbot-answers':'#answers'}>
+     <span>{paid?'Sponsored · 24h':'Free archive'}</span>
+     <strong>{row?.question||(status==='loading'?'Loading…':status==='error'?'Open archive':'No questions yet')}</strong>
+     <span aria-hidden="true">→</span>
+   </a>
+ }
  const label=paid?'Sponsored chatbot · last 24 hours':'Light Guide · free archive'
  return <section className="panel" style={{marginBlock:16,padding:18,overflowWrap:'anywhere'}}>
    <span className="eyebrow">LIGHTCHAIN INTELLIGENCE</span>
