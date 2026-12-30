@@ -24,7 +24,7 @@ export async function handleQuestions(req,res,storage) {
       if(!process.env.CRON_SECRET||req.headers.authorization!=='Bearer '+process.env.CRON_SECRET)return res.status(403).json({error:'Scheduler only'})
       return res.status(200).json({deleted:await purgeExpired(storage)})
     }
-    if(req.method==='GET'&&req.query.chat==='devs')return res.status(200).json(await publicDiscussions(storage,req.query.cursor))
+    if(req.method==='GET'&&req.query.chat==='devs')return res.status(200).json(await publicDiscussions(storage,req.query.cursor,req.query.waiting==='1'))
     if(req.method==='GET'&&req.query.chat==='public')return res.status(200).json(await history(storage,req.query.cursor,req.query.latest==='1',req.query.service==='sponsored'?'sponsored':'directory'))
     if(req.method==='GET'&&req.query.sponsor==='status')return res.status(200).json(await dailyStatus(storage,questionWallet(req),capacity()>0));
     if(req.method==='GET'&&req.query.forge==='feed')return res.status(200).json(await catalog());

@@ -20,6 +20,7 @@ export default function JobProof({job}) {
       : <p>The provider returned no job ID. This record is incomplete for review.</p>}
     <details className="proof-card">
     <summary><ShieldCheck size={16}/> Mainnet inference · {job.model}</summary>
+    {job.displayedFallback&&<p>The job returned no usable cited answer. The displayed fallback comes from Light Guide.</p>}
     <p>Review the question before sharing this record.</p>
     <p>{job.input}</p>
     {job.tx_hash && <p><a href={'https://mainnet.lightscan.app/tx/'+job.tx_hash} target="_blank" rel="noreferrer">View transaction <ExternalLink size={13}/></a></p>}

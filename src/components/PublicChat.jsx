@@ -3,6 +3,15 @@ import React,{useEffect,useState} from 'react'
 
 export default function PublicChat({devs=false,latest=false,paid=false,compact=false}){
  const day=useChatDay()
+ const [waiting,setWaiting]=useState(false)
+ const [shared,setShared]=useState(null)
+ async function share(row){
+   const url=new URL('#project/'+row.project+'/qa/'+row.id,location.href).href
+   try{
+     await navigator.clipboard.writeText(url)
+     setShared({id:row.id})
+   }catch{setShared({id:row.id,url})}
+ }
  const [rows,setRows]=useState([]),[cursor,setCursor]=useState(null)
  const [status,setStatus]=useState('loading')
  useEffect(()=>{
@@ -16,7 +25,7 @@ export default function PublicChat({devs=false,latest=false,paid=false,compact=f
      if(event?.detail&&!page)return
      setStatus('loading')
      try{
-       const url=(devs?'/api/questions?chat=devs':'/api/questions?chat=public&service='+(paid?'sponsored':'directory'))+(compact?'&latest=1':page?'&cursor='+encodeURIComponent(page):'')
+       const url=(devs?'/api/questions?chat=devs'+(waiting?'&waiting=1':''):'/api/questions?chat=public&service='+(paid?'sponsored':'directory'))+(compact?'&latest=1':page?'&cursor='+encodeURIComponent(page):'')
        const res=await fetch(url,{signal,cache:'no-store'})
        if(!res.ok)throw Error()
        const data=await res.json()
@@ -38,7 +47,7 @@ export default function PublicChat({devs=false,latest=false,paid=false,compact=f
    },30000):null
    document.addEventListener('visibilitychange',refresh)
    return ()=>{clearInterval(timer);window.removeEventListener('pageshow',restore);controller?.abort();document.removeEventListener('visibilitychange',refresh);window.removeEventListener('guide-public-answer',load)}
- },[latest,day,paid,compact,devs])
+ },[latest,day,paid,compact,devs,waiting])
  useEffect(()=>{
    if(!paid||!rows.length)return
    const expire=()=>setRows(old=>old.filter(r=>r.expiresAt>Date.now()))
@@ -54,7 +63,7 @@ export default function PublicChat({devs=false,latest=false,paid=false,compact=f
      <span aria-hidden="true">→</span>
    </a>
  }
- const label=devs?'Ask the Devs':paid?'Sponsored chatbot · last 24 hours':'Free Guide archive'
+ const label=devs?'Ask the Devs':paid?'Lightchain Intelligence · last 24 hours':'Free Guide archive'
  return <section className="panel public-history">
    <header className="history-head"><span className="eyebrow">LIGHTCHAIN INTELLIGENCE</span>
    {latest?<h2>{label}</h2>:<h1>{label}</h1>}
@@ -67,17 +76,27 @@ export default function PublicChat({devs=false,latest=false,paid=false,compact=f
 
    </nav>
    <p>{devs?'Public project questions and replies, including those still awaiting an answer.':paid?'Each answer expires 24 hours after posting.':'Free questions and answers stay public permanently.'}</p>
+   {devs&&<div>
+     <button className="secondary-link" aria-pressed={waiting} onClick={()=>{setRows([]);setCursor(null);setShared(null);setWaiting(v=>!v)}}>
+       {waiting?'Show all discussions':'Show unanswered questions'}
+     </button>
+     <p>Share a question with the project team. Verified responders can let Lightchain Intelligence cite their published reply.</p>
+   </div>}
    {rows.map((r,i)=><article key={r.date+'-'+i+'-'+r.question} style={{borderBottom:'1px solid #384361',paddingBlock:14}}>
      <small>{r.kind} · {new Date(r.date).toLocaleString()}</small>
      <details open={!latest||i===0}>
      <summary style={{cursor:'pointer',fontWeight:700,paddingBlock:10}}>{r.question}</summary>
      <div style={{whiteSpace:'pre-wrap'}}>{r.answer||'Awaiting a reply'}</div>
      {devs&&<a href={'#project/'+r.project+'/qa/'+r.id}>Open project discussion →</a>}
+     {devs&&!r.answer&&<div className="guide-choice">
+       <button type="button" onClick={()=>share(r)}>Copy question link</button>
+       {shared?.id===r.id&&(shared.url?<input aria-label="Question link" readOnly onFocus={e=>e.target.select()} value={shared.url}/>:<small role="status">Link copied</small>)}
+     </div>}
      {r.links?.map(link=><p key={link.n}><a href={link.url} target="_blank" rel="noopener noreferrer">[{link.n}] {link.name} · {link.label} ↗</a></p>)}
      {r.jobId&&<small>Job ID <code>{r.jobId}</code></small>}
      </details>
    </article>)}
-   {status==='ready'&&!rows.length&&<p>{devs||paid?'No public answers yet.':'No published free questions yet. Ask Free Light Guide to start the archive.'}</p>}
+   {status==='ready'&&!rows.length&&<p>{devs&&waiting?'No questions are waiting for replies.':devs||paid?'No public answers yet.':'No published free questions yet. Ask Free Light Guide to start the archive.'}</p>}
    {status==='loading'&&<p>Loading answers…</p>}
    {status==='error'&&<button onClick={()=>window.dispatchEvent(new Event('guide-public-answer'))}>Retry loading answers</button>}
    <div className="guide-choice">
