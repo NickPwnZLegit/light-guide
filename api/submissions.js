@@ -75,6 +75,9 @@ export default async function handler(req, res) {
   res.setHeader('X-Content-Type-Options', 'nosniff');
 
   try {
+    if(req.method==='GET' && req.query?.status==='demo'){
+      return send(res,200,{demo:process.env.VERCEL_ENV==='preview'});
+    }
     if(req.method==='GET' && req.query?.status==='owner'){
       if(!reviewer(req,res,'developer'))return;
       return send(res,200,{owner:true});
