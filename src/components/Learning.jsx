@@ -11,7 +11,7 @@ export default function Learning(){
  return <Centre key={token||'guest'} {...{token,connection,openWallet,staff:!!session}}/>;
 }
 function Centre({token,connection,openWallet,staff}){
- const [tab,setTab]=useState(()=>{try{return sessionStorage.getItem('guide-feedback')?'contribute':'overview'}catch{return 'overview'}}),[metrics,setMetrics]=useState(null),[items,setItems]=useState([]),[me,setMe]=useState(null);
+ const [tab,setTab]=useState(()=>{if(staff&&location.hash==='#learning/review')return 'review';try{return sessionStorage.getItem('guide-feedback')?'contribute':'overview'}catch{return 'overview'}}),[metrics,setMetrics]=useState(null),[items,setItems]=useState([]),[me,setMe]=useState(null);
  const [project,pick]=useState(()=>{try{const v=JSON.parse(sessionStorage.getItem('guide-feedback')||'{}');sessionStorage.removeItem('guide-feedback');return projects.some(p=>p.id===v.project)?v.project:''}catch{return ''}});
  const [kind,setKind]=useState('correction'),[busy,setBusy]=useState(false),[notice,tell]=useState(''),[error,fail]=useState('');
  const [compare,setCompare]=useState(['light-of-hope-social','pwnz']);

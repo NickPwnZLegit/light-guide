@@ -1,5 +1,6 @@
+import {demoInbox} from '../lib/demoInbox.js'
 import { get, head, list, put } from '@vercel/blob';
-import { timingSafeEqual } from 'node:crypto';
+import { reviewer, reviewStatus } from '../lib/submissionReview.js';
 
 const PREFIX = 'submissions/';
 const MAX_FILES = 5;
@@ -19,16 +20,6 @@ function validId(value) {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(value || ''));
 }
 
-function authorized(req, role) {
-  const expected = role === 'developer'
-    ? process.env.GUIDE_DEVELOPER_REVIEW_TOKEN
-    : process.env.LIGHTCHAIN_REVIEW_TOKEN;
-  if (!expected || expected.length < 32) return false;
-  const supplied = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
-  const a = Buffer.from(supplied);
-  const b = Buffer.from(expected);
-  return a.length === b.length && timingSafeEqual(a, b);
-}
 
 function validHttpsUrl(value, max = 500) {
   if (typeof value !== 'string' || value.length > max) return false;
@@ -79,22 +70,25 @@ async function verifyUploadedFiles(id, files) {
   return true;
 }
 
-function deriveReviewStatus(developer, lightchain) {
-  if (developer?.decision === 'reject' || lightchain?.decision === 'reject') return 'rejected';
-  if (developer?.decision === 'approve' && lightchain?.decision === 'approve') return 'approved';
-  return 'pending';
-}
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store, private');
   res.setHeader('X-Content-Type-Options', 'nosniff');
 
   try {
+    if(req.query?.demo)return await demoInbox(req,res,{get,list,put});
+    if(req.method==='GET' && req.query?.status==='demo'){
+      return send(res,200,{demo:process.env.VERCEL_ENV==='preview'});
+    }
+    if(req.method==='GET' && req.query?.status==='owner'){
+      if(!reviewer(req,res,'developer'))return;
+      return send(res,200,{owner:true});
+    }
     if (req.method === 'GET' && req.query?.status==='intake') {
-      return send(res,200,{open:process.env.PROJECT_SUBMISSIONS_ENABLED==='true' && Boolean(process.env.BLOB_READ_WRITE_TOKEN)});
+      return send(res,200,{demo:process.env.VERCEL_ENV==='preview',open:process.env.VERCEL_ENV!=='preview' && process.env.PROJECT_SUBMISSIONS_ENABLED==='true' && Boolean(process.env.BLOB_READ_WRITE_TOKEN)});
     }
     if (req.method === 'POST') {
-      if (process.env.PROJECT_SUBMISSIONS_ENABLED !== 'true') {
+      if (process.env.VERCEL_ENV==='preview'||process.env.PROJECT_SUBMISSIONS_ENABLED !== 'true') {
         return send(res, 503, { error: 'Public project submissions are not open yet.' });
       }
       const body = parseBody(req);
@@ -165,45 +159,33 @@ export default async function handler(req, res) {
     if (req.method === 'GET') {
       const role = String(req.query?.role || '');
       if (!['developer', 'lightchain'].includes(role)) return send(res, 400, { error: 'Reviewer role is required.' });
-      const envName = role === 'developer' ? 'GUIDE_DEVELOPER_REVIEW_TOKEN' : 'LIGHTCHAIN_REVIEW_TOKEN';
-      if (!process.env[envName] || process.env[envName].length < 32) {
-        return send(res, 503, { error: role === 'lightchain'
-          ? 'The Lightchain reviewer role is not configured yet. It will be enabled after Lightchain appoints an authorized reviewer.'
-          : 'The Guide developer reviewer is not configured.' });
-      }
-      if (!authorized(req, role)) return send(res, 401, { error: 'Reviewer access token is invalid.' });
+      if (!reviewer(req,res,role)) return;
 
       const blobs = await allSubmissionRecords();
       const records = [];
       for (const blob of blobs) {
         const record = await readJson(blob.pathname);
-        if (!record || !validId(record.id)) continue;
+        if (!record || !validId(record.id)) throw Error('Unreadable project record');
         const [developer, lightchain] = await Promise.all([
-          readJson(PREFIX + record.id + '/reviews/developer.json'),
+          readJson(PREFIX + record.id + '/reviews/owner.json'),
           readJson(PREFIX + record.id + '/reviews/lightchain.json')
         ]);
-        const approvals = { developer, lightchain };
+        const approvals = { developer:developer && {...developer,address:undefined}, lightchain };
         records.push({
           ...record,
           approvals,
-          reviewStatus: deriveReviewStatus(developer, lightchain)
+          reviewStatus: reviewStatus(developer, lightchain)
         });
       }
       records.sort((a, b) => String(b.submittedAt).localeCompare(String(a.submittedAt)));
-      return send(res, 200, { submissions: records });
+      return send(res, 200, { submissions: records, intake:process.env.PROJECT_SUBMISSIONS_ENABLED==='true' });
     }
 
     if (req.method === 'PATCH') {
       const body = parseBody(req);
       const { id, role, decision, note } = body;
       if (!['developer', 'lightchain'].includes(role)) return send(res, 400, { error: 'Reviewer role is required.' });
-      const envName = role === 'developer' ? 'GUIDE_DEVELOPER_REVIEW_TOKEN' : 'LIGHTCHAIN_REVIEW_TOKEN';
-      if (!process.env[envName] || process.env[envName].length < 32) {
-        return send(res, 503, { error: role === 'lightchain'
-          ? 'The Lightchain reviewer role is not configured yet.'
-          : 'The Guide developer reviewer is not configured.' });
-      }
-      if (!authorized(req, role)) return send(res, 401, { error: 'Reviewer access token is invalid.' });
+      if (!reviewer(req,res,role)) return;
       if (!validId(id) || !['approve', 'reject'].includes(decision)) {
         return send(res, 400, { error: 'Invalid review decision.' });
       }
@@ -211,8 +193,9 @@ export default async function handler(req, res) {
       const record = await readJson(PREFIX + id + '/record.json');
       if (!record) return send(res, 404, { error: 'Submission not found.' });
 
-      const pathname = PREFIX + id + '/reviews/' + role + '.json';
+      const pathname = PREFIX + id + '/reviews/' + (role==='developer'?'owner':role) + '.json';
       const review = {
+        ...(role==='developer'?{method:'owner-wallet',address:process.env.GUIDE_SUBMISSION_OWNER}:{}),
         role,
         decision,
         note: String(note || '').trim().slice(0, 1000),
@@ -240,3 +223,4 @@ export default async function handler(req, res) {
     return send(res, 500, { error: 'Unable to process the submission request.' });
   }
 }
+

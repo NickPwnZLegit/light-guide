@@ -1,3 +1,4 @@
+import {isOwner} from '../lib/submissionReview.js';
 import * as blob from '@vercel/blob';
 import {badgeWallet,login,questionWallet,authorize} from '../lib/guide.js';
 import {journey} from '../lib/journey.js';
@@ -19,6 +20,8 @@ export default async function handler(req,res){
       const adminAction=['v7-review','v7-review-list','v5-stats','v5-announce','v5-review-list','v5-review','v5-quest-create'].includes(input.action);
       const admin=adminAction?authorize(req,res):null;
       if(adminAction&&!admin)return;
+      if(adminAction&&/^v[57]-review/.test(input.action)&&!isOwner(admin.address))
+        return res.status(403).json({error:'Only the designated administrator can review submissions.'});
       const result=await journey(input,blob,publicAction?null:questionWallet(req),admin);
       return res.status(200).json(result);
     }

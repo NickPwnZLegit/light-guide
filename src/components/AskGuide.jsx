@@ -47,7 +47,7 @@ function useBudget(){
 export function HomeChats({onOpen}){
   const budget=useBudget()
   const {connection,openWallet}=useWallet()
-  return <section className="home-chats" aria-label="Ask Light Guide or Lightchain AI">
+  return <section className="home-chats" aria-label="Ask Light Guide or Lightchain Intelligence">
     <div className="chat-pair">
       <Chat home budget={budget} onOpen={onOpen}/>
       <Chat home budget={budget} onOpen={onOpen} sponsor/>
@@ -208,11 +208,11 @@ function Chat({project,onOpen,context,sponsor=false,home=false,budget}) {
       if(data.published)window.dispatchEvent(new Event('guide-public-answer'))
       else if(sponsor)setError('The public archive could not save this answer.')
       records=data.records||[];alternatives=data.alternatives||[];
-      if(!data.unsupported && records.length && data.answer && !data.answer.startsWith('Unknown from'))sync(text,records[0]?.id||project?.id);
+      if(!data.fallback && !data.unsupported && records.length && data.answer && !data.answer.startsWith('Unknown from'))sync(text,records[0]?.id||project?.id);
       if(sponsor&&data.quota?.accepted&&!data.lightchain){
         setError(previous=>[previous,'The provider returned no job ID. This answer cannot verify a live call.'].filter(Boolean).join(' '))
       }
-      reply(data.answer,!sponsor||!!data.quota?.accepted,data.developerSources,data.lightchain ? {...data.lightchain,input:text,project:project?.id||null,answer:data.answer,sources:[...(data.sources||[]),...(data.developerSources||[]).map(r=>r.name+" · "+(r.role==="website"?"public website excerpt":(r.role||"developer")+" answer")+" "+r.date)],received:new Date().toISOString()} : null);
+      reply(data.answer,!data.fallback&&(!sponsor||!!data.quota?.accepted),data.developerSources,data.lightchain ? {...data.lightchain,input:text,project:project?.id||null,answer:data.fallback?null:data.answer,...(data.fallback?{displayedFallback:data.answer}:{}),sources:[...(data.sources||[]),...(data.developerSources||[]).map(r=>r.name+" · "+(r.role==="website"?"public website excerpt":(r.role||"developer")+" answer")+" "+r.date)],received:new Date().toISOString()} : null);
     } catch (err) {
       if (currentVersion!==version.current) return;
       reply("AI unavailable. No automatic retry. Check the message below.");
@@ -226,7 +226,7 @@ function Chat({project,onOpen,context,sponsor=false,home=false,budget}) {
 
   const left=sponsor?current?.wallet?.sponsored:current?.wallet?.free
   const limit=sponsor?1:5
-  const title=sponsor?'Lightchain AI':'Free Light Guide'
+  const title=sponsor?'Lightchain Intelligence':'Free Light Guide'
   return <section id={home?(sponsor?'home-lightchain':'home-guide'):context!==undefined?"ask-context":"ask-guide"} className="ask-guide-section">
     {home?<header>
       <h2><a href={sponsor?'#chatbot':'#guide'}>{title} ↗</a></h2>
@@ -234,12 +234,12 @@ function Chat({project,onOpen,context,sponsor=false,home=false,budget}) {
       <div className="chat-limit" aria-live="polite">
         <span>{sponsor&&enabled===false?'Paused':left==null?limit+' per wallet daily':left+' / '+limit+' left'}
         {sponsor&&enabled&&remaining!=null?' · '+remaining+' / 5 shared left':''}</span>
-        {connection&&!sponsor&&current&&!current.wallet&&<button disabled={loading} onClick={verifyCounts}>Verify counts</button>}
+        {connection&&current&&!current.wallet&&<button disabled={loading} onClick={verifyCounts}>Verify counts</button>}
       </div>
     </header>:<>
 
     <div className="ask-guide-heading">
-      <div><span className="eyebrow">LIGHTCHAIN INTELLIGENCE</span><h2>Ask <em>{sponsor?'the sponsored chatbot':project ? 'about '+project.name : 'Light Guide'}</em></h2><p>Daily limits reset at midnight UTC. {sponsor?'Light Guide pays for Mainnet AI calls. Each dispatched call counts, even on timeout.':'Free directory questions use published sources.'}</p></div>
+      <div><span className="eyebrow">LIGHTCHAIN INTELLIGENCE</span><h2>Ask <em>{sponsor?'Lightchain Intelligence':project ? 'about '+project.name : 'Light Guide'}</em></h2><p>Daily limits reset at midnight UTC. {sponsor?'Light Guide pays for Mainnet AI calls. Each dispatched call counts, even on timeout.':'Free directory questions use published sources.'}</p></div>
       <span className="ai-mark"><Bot size={25}/></span>
     </div>
     <nav className="guide-choice" aria-label="Question tools">
@@ -290,13 +290,13 @@ function Chat({project,onOpen,context,sponsor=false,home=false,budget}) {
       </>}
       <div className="ask-guide-messages"  aria-live="polite">
         {messages.length === 0 && <div className="ask-guide-empty"><Bot size={30}/><b>{connection?'Your questions start here.':'Connect your wallet to ask questions.'}</b><span>{connection?'Sign a wallet message if prompted. No payment required.':'You can still browse the directory and public Q&A without connecting.'}</span>{!connection&&<button onClick={openWallet}>Connect wallet</button>}</div>}
-        {messages.map((message, index) => <article key={index} className={message.role === 'user' ? 'chat-message user-message' : 'chat-message assistant-message'}><b>{message.role === 'user' ? 'You' : message.ai?'Lightchain AI':'Directory'}</b>{message.role==='user' && <BadgeStrip badges={progress?.badges}/>}<p>{message.content}</p>{message.alternatives?.length>0&&<section className="guide-alternatives"><strong>Other platforms to explore</strong>{message.alternatives.map(p=><button key={p.id} onClick={()=>onOpen(p)}><b>{p.name} →</b><span>{p.summary}</span><small>{p.status} · Check availability</small></button>)}</section>}{message.role==='assistant'&&<SourceCheck records={message.records} replies={message.developerSources}/>}{message.archived&&<a className="archive-confirm" href="#answers">Saved to Free Guide archive →</a>}{message.job && <JobProof job={message.job}/>}{message.records?.length>0 && <details className="guide-sources"><summary>View sources · {message.records.length+(message.developerSources?.length||0)}</summary><Evidence records={message.records} onOpen={onOpen} replies={message.developerSources}/></details>}{message.role==='assistant'&&<a className="lg-feedback" href="#learning" onClick={()=>{try{sessionStorage.setItem('guide-feedback',JSON.stringify({project:project?.id||message.records?.find(p=>p.id)?.id||''}))}catch{}}}>Review or improve this answer →</a>}</article>)}
+        {messages.map((message, index) => <article key={index} className={message.role === 'user' ? 'chat-message user-message' : 'chat-message assistant-message'}><b>{message.role === 'user' ? 'You' : message.ai?'Lightchain Intelligence':message.job?.displayedFallback?'Light Guide':'Directory'}</b>{message.role==='user' && <BadgeStrip badges={progress?.badges}/>}<p>{message.content}</p>{message.alternatives?.length>0&&<section className="guide-alternatives"><strong>Other platforms to explore</strong>{message.alternatives.map(p=><button key={p.id} onClick={()=>onOpen(p)}><b>{p.name} →</b><span>{p.summary}</span><small>{p.status} · Check availability</small></button>)}</section>}{message.role==='assistant'&&<SourceCheck records={message.records} replies={message.developerSources}/>}{message.archived&&<a className="archive-confirm" href="#answers">Saved to Free Guide archive →</a>}{message.job && <JobProof job={message.job}/>}{message.records?.length>0 && <details className="guide-sources"><summary>View sources · {message.records.length+(message.developerSources?.length||0)}</summary><Evidence records={message.records} onOpen={onOpen} replies={message.developerSources}/></details>}{message.role==='assistant'&&<a className="lg-feedback" href="#learning" onClick={()=>{try{sessionStorage.setItem('guide-feedback',JSON.stringify({project:project?.id||message.records?.find(p=>p.id)?.id||''}))}catch{}}}>Review or improve this answer →</a>}</article>)}
         {loading && <div className="chat-message assistant-message"><b>Ask the Guide</b><p className="thinking">Working on your answer…</p></div>}
         <div ref={bottomRef}/>
       </div>
       {error && <div className="ask-guide-error" role="alert">{error}</div>}
 
-      <form className="ask-guide-form" onSubmit={sendMessage} style={{flexWrap:"wrap"}}><small style={{width:"100%"}}>{useAI?"Admin test · excluded from public history":sponsor?"Public for 24 hours. Mainnet AI receives your question and public sources. Topic and citation counts may remain. Leave out personal details and secrets.":"Free Q&A is published permanently. Leave out personal details, secrets and addresses."}</small><textarea aria-label={home?title+' question':'Guide question'} value={draft} onChange={e => setDraft(e.target.value)} placeholder={home?(sponsor?'Ask Lightchain AI…':'Ask about a project…'):connection?'Ask a question about a project or technology…':'Connect your wallet to ask questions…'} rows={2} maxLength={4000} disabled={loading||!connection}/><button type="submit" disabled={blocked || !connection || !draft.trim() || (useAI && (!model || !session || status!=='ready' || (quota?.remaining===0 && quota.day===new Date().toISOString().slice(0,10)))) || loading} aria-label={useAI?'Send admin question':sponsor?'Ask sponsored chatbot':'Ask free Light Guide'}><Send size={17}/></button></form>
+      <form className="ask-guide-form" onSubmit={sendMessage} style={{flexWrap:"wrap"}}><small style={{width:"100%"}}>{useAI?"Admin test · excluded from public history":sponsor?"Public for 24 hours. Mainnet AI receives your question and public sources. Topic and citation counts may remain. Leave out personal details and secrets.":"Free Q&A is published permanently. Leave out personal details, secrets and addresses."}</small><textarea aria-label={home?title+' question':'Guide question'} value={draft} onChange={e => setDraft(e.target.value)} placeholder={home?(sponsor?'Ask Lightchain Intelligence…':'Ask about a project…'):connection?'Ask a question about a project or technology…':'Connect your wallet to ask questions…'} rows={2} maxLength={4000} disabled={loading||!connection}/><button type="submit" disabled={blocked || !connection || !draft.trim() || (useAI && (!model || !session || status!=='ready' || (quota?.remaining===0 && quota.day===new Date().toISOString().slice(0,10)))) || loading} aria-label={useAI?'Send admin question':sponsor?'Ask sponsored chatbot':'Ask free Light Guide'}><Send size={17}/></button></form>
       {!home&&
       <p className="ask-guide-disclaimer">Mainnet integration preview. AI responses can be inaccurate and are not endorsements. Do not enter secrets, wallet credentials, or private information. Free directory questions never use LCAI. Sponsored and admin inference may consume the API key's prepaid LCAI balance.</p>}
     </div>

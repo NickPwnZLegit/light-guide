@@ -1,3 +1,4 @@
+import ReviewPractice from './components/ReviewPractice'
 import PublicChat from './components/PublicChat'
 import Arena from './components/Arena'
 import Forge,{ForgePreview} from './components/Forge'
@@ -83,7 +84,7 @@ export default function App() {
   const selectedProject=target==='project'?projects.find(p=>p.id===id):null
   const publicId=target==='passport'?id:null
   const activePage=target==='project'&&!selectedProject?'explore':['explore','categories','category'].includes(target)?'explore':
-    ({'ask-guide':'guide',guide:'guide',chatbot:'chatbot','chatbot-answers':'chatbot-answers',answers:'answers','dev-answers':'dev-answers',arena:'arena',forge:'forge',admin:'admin',lightvault:'lightvault',finance:'finance',learning:'learning',academy:'academy',activity:'activity',studio:'studio',journey:'journey',passport:'journey',demo:'demo','dex-scanner':'scanner','submit-project':'submit','review-queue':'review'})[target] || 'home'
+    ({'review-demo':'review-demo','ask-guide':'guide',guide:'guide',chatbot:'chatbot','chatbot-answers':'chatbot-answers',answers:'answers','dev-answers':'dev-answers',arena:'arena',forge:'forge',admin:'admin',lightvault:'lightvault',finance:'finance',learning:'learning',academy:'academy',activity:'activity',studio:'studio',journey:'journey',passport:'journey',demo:'demo','dex-scanner':'scanner','submit-project':'submit','review-queue':'review'})[target] || 'home'
   const networkById = id => networks.find(n => n.id === id)
   const [directory,setDirectory]=useState({query:'',category:'',order:'hub'})
   const openProject = project => { location.hash = 'project/'+project.id; };
@@ -112,7 +113,7 @@ export default function App() {
 
   return <div className="app-shell">
     <Navigation path={path} project={selectedProject} onOpen={openProject} goHome={goHome}/>
-    {['guide','chatbot','answers','chatbot-answers','dev-answers'].includes(activePage)?<main key={activePage} className="page-wrap standalone-page">
+    {activePage==='review-demo'?<ReviewPractice/>:['guide','chatbot','answers','chatbot-answers','dev-answers'].includes(activePage)?<main key={activePage} className="page-wrap standalone-page">
       {['guide','chatbot'].includes(activePage)&&<AskGuide sponsor={activePage==='chatbot'} onOpen={openProject}/>}
       <PublicChat devs={activePage==='dev-answers'} paid={activePage.startsWith('chatbot')} latest={!activePage.endsWith('answers')}/>
     </main>:activePage==='arena'?<Arena key={path} source={path.split('/')[1]}/>:activePage==='forge'?<Forge key={path+connection?.address} selectedToken={path.split('/')[1]}/>:activePage==='lightvault'?<LightVault/>:activePage==='finance'?<main className="page-wrap"><Finance key={path+connection?.address} view={path.split('/')[1]}/></main>:activePage==='admin'?<main className="page-wrap"><Admin/></main>:activePage==='learning'?<main className="page-wrap"><Learning/></main>:['academy','activity','studio'].includes(activePage)?<main className="page-wrap"><Hub key={path} page={activePage}/></main>:activePage === 'journey' ? <Journey key={location.hash} publicId={publicId} onOpen={openProject}/> : activePage === 'demo' ? <GuideDemo onOpen={openProject}/> : activePage === 'scanner' ? <main className="page-wrap standalone-page"><DexScanner/></main> : activePage === 'submit' ? <main className="page-wrap standalone-page"><ProjectSubmission categories={categories}/></main> : activePage === 'review' ? <main className="page-wrap standalone-page"><ReviewerPortal/></main> : selectedProject ? <main className="page-wrap"><ProjectDetail key={path} section={path.split('/')[2]} project={selectedProject} network={networkById(selectedProject.networkId)} categories={categories} onBack={()=>location.hash="explore"}/>{(!path.split("/")[2] || path.split("/")[2]==="overview" || path.split("/")[2]==="intelligence")&&<AskGuide key={selectedProject.id} project={selectedProject} onOpen={openProject}/>}</main> :

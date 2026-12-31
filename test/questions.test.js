@@ -155,3 +155,18 @@ test('Q&A filters search question and answer text together, with status and proj
   assert.deepEqual(filterThreads(rows,'token mainnet').map(r=>r.id),['1']);
   assert.deepEqual(filterThreads(rows,'missing'),[]);
 });
+
+test('every reviewed Hub dApp allows signed free questions and rejects guest writes',async()=>{
+ const db=store()
+ const hub=projects.filter(p=>p.listingType==='lightchain-hub')
+ assert.ok(hub.length>0)
+ for(const {id} of hub){
+   const prompt={project:id,action:'community-post',requestId:crypto.randomUUID(),text:'Which features are available?'}
+   await assert.rejects(questions(prompt,db,{}),/Free posting/)
+   await questions(prompt,db,{},undefined,null,wallet.address)
+   const board=await questions({project:id,action:'list'},db,{})
+   assert.equal(board.enabled,false)
+   assert.equal(board.threads[0].text,prompt.text)
+   assert.ok(!JSON.stringify(board).includes(wallet.address))
+ }
+})

@@ -16,7 +16,7 @@ export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store, private');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   if (req.method !== 'POST') return send(res, 405, { error: 'Method not allowed.' });
-  if (process.env.PROJECT_SUBMISSIONS_ENABLED !== 'true') {
+  if (process.env.VERCEL_ENV==='preview'||process.env.PROJECT_SUBMISSIONS_ENABLED !== 'true') {
     return send(res, 503, { error: 'Project submission uploads are not open yet.' });
   }
 
@@ -75,3 +75,4 @@ export default async function handler(req, res) {
     return send(res, 400, { error: error?.message || 'Unable to authorize upload.' });
   }
 }
+

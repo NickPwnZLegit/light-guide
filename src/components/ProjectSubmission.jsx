@@ -1,3 +1,4 @@
+import {DemoForm} from './DemoDesk'
 import React, { useEffect,useState } from 'react';
 import { upload } from '@vercel/blob/client';
 import { CheckCircle2, Send, ShieldCheck, FileUp, UploadCloud, X, Clock3 } from 'lucide-react';
@@ -9,6 +10,7 @@ const freshId = () => globalThis.crypto?.randomUUID?.() || 'xxxxxxxx-xxxx-4xxx-y
 
 export default function ProjectSubmission({categories}) {
   const [form,setForm]=useState({name:'',url:'',description:'',contact:'',status:'',categories:[],network:'mainnet',chainId:'9200',contract:'',transaction:'',docs:'',repository:''});
+  const [demo,setDemo]=useState(false)
   const [open,setOpen]=useState(null);
   useEffect(()=>{
     try {
@@ -17,7 +19,7 @@ export default function ProjectSubmission({categories}) {
       if(typeof draft?.name==='string'&&typeof draft.description==='string')
         setForm(old=>({...old,name:draft.name.slice(0,100),description:draft.description.slice(0,1500)}))
     } catch {}
-    fetch('/api/submissions?status=intake').then(r=>r.ok?r.json():{}).then(data=>setOpen(data.open===true)).catch(()=>setOpen(false));
+    fetch('/api/submissions?status=intake').then(r=>r.ok?r.json():{}).then(data=>{setDemo(data.demo===true);setOpen(data.open===true)}).catch(()=>setOpen(false));
   },[]);
   const [files,setFiles]=useState([]);
   const [busy,setBusy]=useState(false);
@@ -66,6 +68,7 @@ export default function ProjectSubmission({categories}) {
     } catch(e) { setError(e.message||'Unable to submit the project. Please try again.'); }
     finally { setBusy(false); }
   }
+  if(demo)return <DemoForm/>
   return <section className="submission-page" id="submit-project">
     <a className="secondary-link" href="#arena">Build a starter in App Arena →</a><div className="submission-heading"><span className="eyebrow">LIGHTCHAIN BUILDER PORTAL</span><h1>Submit your <em>project.</em></h1><p>For developers building on Lightchain. Provide verifiable on-chain evidence so reviewers can confirm ecosystem membership before a project is considered.</p></div>
     {!open && <p role="status" className="submission-policy">{open===null?'Checking intake…':'Submissions are paused. You can review the requirements below. No files will be uploaded.'}</p>}

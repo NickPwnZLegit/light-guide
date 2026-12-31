@@ -19,6 +19,13 @@ async function api(project,body,token) {
 const stamp=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
 export default function AskDevs({project}) {
   const {sync}=useBadges();
+  const [invite,setInvite]=useState(null)
+  async function copyInvite(){
+    const url=new URL('#project/'+encodeURIComponent(project)+'/qa',location.href).href
+    const message='Join your project’s public Q&A on Light Guide. Share a question with your community or reply as a verified team member. You decide whether Lightchain Intelligence can cite your answer. '+url
+    try{await navigator.clipboard.writeText(message);setInvite({copied:true})}
+    catch{setInvite({message})}
+  }
   const [shareBadges,setShareBadges]=useState(false),[sharePassport,setSharePassport]=useState(false);
   const [board,setBoard]=useState(null);
   const [search,setSearch]=useState(''),[filter,setFilter]=useState('all');
@@ -126,7 +133,14 @@ export default function AskDevs({project}) {
     <header className="qa-header"><MessagesSquare size={20}/><h4>Ask the Devs</h4>
       <button type="button" aria-label="Refresh discussion" disabled={busy} onClick={refresh}><RefreshCw size={16}/></button>
     </header>
-    <p>Browse public questions and answers. Developer and administrator replies are free.</p>
+    <p>Verified developers and administrators can reply for free.</p>
+    <details className="guide-sources">
+      <summary>Invite the project team</summary>
+      <p>Invite the team to answer questions and choose which replies Lightchain Intelligence can cite.</p>
+      <button type="button" className="secondary-link" onClick={copyInvite}>Copy invitation</button>
+      {invite?.copied&&<small role="status"> Invitation copied. Nothing was sent.</small>}
+      {invite?.message&&<textarea aria-label="Project invitation" rows={5} readOnly value={invite.message} onFocus={e=>e.target.select()}/>}
+    </details>
     {admin&&<span className="qa-chip qa-answered">Verified administrator</span>}
     <div className="qa-toolbar">
       <button className="qa-primary" aria-expanded={compose} onClick={()=>{setCompose(v=>!v);if(!compose)requestAnimationFrame(()=>composer.current?.scrollIntoView({block:"nearest"}))}}>{compose?'Close question form':'+ Ask a question'}</button>
