@@ -1,3 +1,4 @@
+import {demoInbox} from '../lib/demoInbox.js'
 import { get, head, list, put } from '@vercel/blob';
 import { reviewer, reviewStatus } from '../lib/submissionReview.js';
 
@@ -75,6 +76,7 @@ export default async function handler(req, res) {
   res.setHeader('X-Content-Type-Options', 'nosniff');
 
   try {
+    if(req.query?.demo)return await demoInbox(req,res,{get,list,put});
     if(req.method==='GET' && req.query?.status==='demo'){
       return send(res,200,{demo:process.env.VERCEL_ENV==='preview'});
     }
@@ -83,10 +85,10 @@ export default async function handler(req, res) {
       return send(res,200,{owner:true});
     }
     if (req.method === 'GET' && req.query?.status==='intake') {
-      return send(res,200,{open:process.env.PROJECT_SUBMISSIONS_ENABLED==='true' && Boolean(process.env.BLOB_READ_WRITE_TOKEN)});
+      return send(res,200,{demo:process.env.VERCEL_ENV==='preview',open:process.env.VERCEL_ENV!=='preview' && process.env.PROJECT_SUBMISSIONS_ENABLED==='true' && Boolean(process.env.BLOB_READ_WRITE_TOKEN)});
     }
     if (req.method === 'POST') {
-      if (process.env.PROJECT_SUBMISSIONS_ENABLED !== 'true') {
+      if (process.env.VERCEL_ENV==='preview'||process.env.PROJECT_SUBMISSIONS_ENABLED !== 'true') {
         return send(res, 503, { error: 'Public project submissions are not open yet.' });
       }
       const body = parseBody(req);

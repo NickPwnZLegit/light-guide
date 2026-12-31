@@ -1,6 +1,6 @@
 import {sha256,toUtf8Bytes,verifyMessage,hexlify,randomBytes} from 'ethers'
 
-// Presentation gate for synthetic examples only. Never use this for API permissions.
+// Preview owner identifier. Only the server can issue a signed inbox session.
 const demoId='0xf1fdc3f830c999a46fade84f008474215f9c00c162764fa1f32593d599d76b00'
 export const demoWallet=address=>sha256(toUtf8Bytes(address.toLowerCase()))===demoId
 export async function verifyDemo({address,wallet},origin){

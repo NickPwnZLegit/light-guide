@@ -1,3 +1,4 @@
+import {notice} from './DemoDesk'
 import React,{useState,useEffect} from 'react'
 import {samples,steps,advance} from '../data/reviewDemo'
 const labels={
@@ -36,6 +37,8 @@ export default function ReviewPractice(){
    <span className="eyebrow">LIGHT GUIDE · V9.2</span>
    <h1>Project review walkthrough</h1>
    {enabled===null?<p>Checking preview…</p>:!enabled?<p>This exercise is only available on the review preview.</p>:<>
+   <p><strong>{notice}</strong></p>
+   <a href="#submit-project">Send a demo to the private inbox →</a>
    <p>Practice every step with one fictional application. No wallet, payment or live submission. Your choices stay on this page.</p>
    <h2>{sample.name}</h2><p>{sample.description}</p>
    <PracticeSteps item={item} update={change=>setItem(old=>({...old,...change}))} sample={sample}/>

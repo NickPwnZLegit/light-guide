@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "build": "vite build",
+    "build": "vite build && node scripts/reviewAssets.mjs",
     "preview": "vite preview --host 127.0.0.1",
     "test": "node --test"
   },
@@ -17,7 +17,10 @@
     "lucide-react": "latest",
     "react": "latest",
     "react-dom": "latest",
-    "vite": "latest"
+    "vite": "latest",
+    "pdfjs-dist": "5.4.624",
+    "tesseract.js": "6.0.1",
+    "tesseract.js-core": "6.1.2",
+    "@tesseract.js-data/eng": "1.0.0"
   }
 }
-
