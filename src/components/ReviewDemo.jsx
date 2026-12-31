@@ -1,3 +1,4 @@
+import {PracticeSteps} from './ReviewPractice'
 import React,{useEffect,useState} from 'react'
 import {demoWallet,verifyDemo,samples} from '../data/reviewDemo'
 
@@ -36,18 +37,15 @@ export default function ReviewDemo({connection,children}){
      <button disabled={state==='signing'} onClick={unlock}>{state==='signing'?'Check your wallet…':'Sign to open practice inbox'}</button>
      {state==='failed'&&<p role="alert">Could not verify the demo signature. Check the selected wallet and retry.</p>}
    </>:<>
-     <p>{samples.length-Object.values(reviews).filter(r=>r.decision).length} awaiting your review · {samples.length} samples</p>
+     <p>{samples.filter((_,i)=>(reviews[i]?.stage||'inbox')==='inbox').length} awaiting your review · {samples.length} samples</p>
      <nav className="journey-tabs" aria-label="Sample applications">
        {samples.map((s,i)=><button key={s.name} aria-pressed={i===index} onClick={()=>select(i)}>{s.name}</button>)}
      </nav>
      <h3>{sample.name}</h3><small>{sample.topic} · {sample.network}</small>
      <p>{sample.description}</p>
      <label>Private practice note<textarea rows={3} maxLength={1000} value={item.note||''} onChange={e=>update({note:e.target.value})}/></label>
-     <div className="journey-tabs">
-       {['Recommend','Request changes','Decline'].map(v=><button key={v} aria-pressed={item.decision===v} onClick={()=>update({decision:v})}>{v}</button>)}
-     </div>
-     <p role="status">Your practice decision · {item.decision||'Pending'}</p>
-     <p>Independent team approval · No approval recorded</p>
+     <PracticeSteps item={{stage:'inbox',...item}} update={update} sample={sample}/>
+     <p>Practice only · No actual team approval recorded</p>
      <button onClick={()=>{setReviews({});select(0);setState('locked')}}>Clear and lock</button>
    </>}
  </section>

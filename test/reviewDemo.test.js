@@ -22,3 +22,21 @@ test('demo asks only for a fresh message signature and refuses mismatched signer
  assert.equal(await verifyDemo({wallet,address:signer.address},'https://example.test'),true)
  assert.equal(await verifyDemo({wallet,address:Wallet.createRandom().address},'https://example.test'),false)
 })
+
+import {advance,steps} from '../src/data/reviewDemo.js'
+test('practice intake requires both simulated reviews, with no direct publish action',()=>{
+ const run=(...events)=>events.reduce(advance,'draft')
+ assert.equal(run('Submit sample','Recommend','Simulate second approval','Preview listing'),'preview')
+ for(const stage of Object.keys(steps)){
+   if(stage!=='eligible')assert.throws(()=>advance(stage,'Preview listing'))
+   assert.throws(()=>advance(stage,'Publish'))
+ }
+})
+test('revisions require a fresh review and rejection closes a sample',()=>{
+ assert.equal(advance('revision','Submit revised sample'),'inbox')
+ assert.equal(advance('inbox','Request changes'),'revision')
+ assert.equal(advance('team','Simulate return'),'revision')
+ assert.equal(advance('team','Simulate rejection'),'declined')
+ assert.equal(advance('inbox','Decline'),'declined')
+ assert.deepEqual(Object.keys(steps.declined),[])
+})
